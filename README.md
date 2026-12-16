@@ -23,6 +23,8 @@ Mỗi bài gồm:
   - **Kênh giai điệu**: lưới 10 nốt trong âm giai (Bell, Saw lead, Flute, Pluck), nút **gợi ý giai điệu** (phách mạnh rơi vào nốt hợp âm).
   - **Nhiều pattern (A–D)**: nhân bản để tạo biến thể; 8 preset thể loại có sẵn hợp âm + giai điệu.
   - **Chế độ Bài hát**: ghép đoạn Intro/Verse/Chorus/Drop… – mỗi đoạn chọn pattern, số ô nhịp và **lớp nhạc cụ** (trống/bass/hợp âm/giai điệu); dựng nhanh từ mẫu của **Bố cục bài hát** (hoặc bấm “Dựng bài này trong Beat Studio” ngay trong công cụ đó); timeline + thời lượng.
+  - **Hiệu ứng (FX)**: **sidechain** (bass + hợp âm “nhún” theo kick, có đồ thị đường âm lượng), **reverb** cho giai điệu/hợp âm, **delay** theo nhịp (1/8, 1/8 chấm, 1/4 – hiện ra ms theo BPM); gói nhanh Khô / Vừa / Club-EDM / Không gian; mỗi preset thể loại có FX riêng.
+  - **Automation theo đoạn**: Lọc mở dần (low-pass 250 Hz → 18 kHz), Lọc đóng dần, Cắt trầm dần (high-pass lên 1 kHz) + **Riser** noise ở 4 ô nhịp cuối; mẫu bố cục tự gán (Intro/Build-up mở lọc, Build-up có riser, Outro đóng lọc). Khi xuất MIDI, automation thành **CC74**, reverb thành **CC91**.
   - **Mixer** 4 kênh nhạc cụ + trống; **lưu beat**, **xuất WAV** (pattern hoặc cả bài) và **xuất MIDI** 4 track (trống GM kênh 10, bass, hợp âm, giai điệu) để mở trong DAW.
 - **Synth Lab**: oscillator (sine/triangle/saw/square), unison/detune, low-pass filter + resonance + filter envelope, ADSR; preset Sub bass, Pluck, Supersaw, Pad, Acid…
 - **Luyện tai EQ**: đoán dải tần bị tăng/giảm (4/8/10 dải) trên pink noise, vòng trống hoặc hợp âm; vẽ đường cong Bell/HPF/LPF và nghe thử.
@@ -53,7 +55,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 113 kiểm thử: dữ liệu, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, xuất WAV/MIDI, giao diện sáng/tối
+flutter test           # 127 kiểm thử: dữ liệu, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 
@@ -63,9 +65,9 @@ AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV 
 lib/
   data/         Nội dung khóa học (level_basic/advanced/expert.dart) + từ điển + progressions (vòng hợp âm gợi ý)
   models/       Level, Lesson, Block (lý thuyết), PracticeTask, QuizQuestion, Beat (Pattern, SongSection)
-  services/     dsp.dart (synth, trống, biquad EQ, WAV), beat_engine (bass/hợp âm/giai điệu, dựng bài, WAV/MIDI), beat_store,
+  services/     dsp.dart (synth, trống, biquad EQ, reverb, delay, WAV), beat_engine (bass/hợp âm/giai điệu, dựng bài, WAV/MIDI), beat_store,
                 progress_service (XP, streak), reminder_service, file_share, audio_service, music_theory
-  tools/        11 công cụ thực hành + tool_registry (Beat Studio: sequencer_tool, beat_song_view, beat_sheets)
+  tools/        11 công cụ thực hành + tool_registry (Beat Studio: sequencer_tool, beat_song_view, beat_fx_panel, beat_sheets)
   screens/      Trang chủ, cấp độ, bài học, quiz, từ điển, tiến độ
   widgets/      Bàn phím piano, hiển thị khối lý thuyết
 ```

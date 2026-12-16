@@ -237,11 +237,11 @@ abstract final class BeatEngine {
     }
   }
 
-  static void _renderBar(Beat b, BarPlay play, Float32List buf, int offset, bool wrap) {
+  static void _renderBar(Beat b, BarPlay play, _Buses bus, int offset, bool wrap) {
     final p = play.pattern;
     final step = stepSec(b);
     int at(int i) => offset + (stepTime(b, i) * kSampleRate).round();
-    // Trống
+    // Trống (bus khô). Kick còn là nguồn kích sidechain.
     if (play.layers.contains(Layer.drums)) {
       for (final d in DrumSound.values) {
         final k = trackKey(d);
@@ -250,39 +250,46 @@ abstract final class BeatEngine {
         final g = _drumGain[d]! * b.vol(k) / 0.8;
         for (var i = 0; i < Pattern.steps; i++) {
           final v = p.drums[d]![i];
-          if (v > 0) _mix(buf, sample, at(i), v * g, wrap);
+          if (v <= 0) continue;
+          _mix(bus.dry, sample, at(i), v * g, wrap);
+          if (d == DrumSound.kick) bus.kicks.add((at(i), v));
         }
       }
     }
     final chordDeg = p.chordAt(play.bar);
-    // Bass đi theo nốt gốc của hợp âm.
+    // Bass đi theo nốt gốc của hợp âm (bus sidechain).
     if (_on(b, play, Layer.bass, bassTrack)) {
       final g = 0.55 * b.vol(bassTrack) / 0.8;
       for (var i = 0; i < Pattern.steps; i++) {
         final row = p.bass[i];
         if (row < 0) continue;
         final hold = noteLength(p.bass, i) * step * 0.92;
-        _mix(buf, bassNote(b.bassSound, b.bassMidi(row, chordDegree: chordDeg), hold), at(i), g, wrap);
+        _mix(bus.duck, bassNote(b.bassSound, b.bassMidi(row, chordDegree: chordDeg), hold), at(i), g, wrap);
       }
     }
-    // Hợp âm
+    // Hợp âm (bus sidechain + gửi reverb)
     if (_on(b, play, Layer.chords, chordTrack)) {
       final g = 0.32 * b.vol(chordTrack) / 0.8;
       final notes = b.chordMidis(chordDeg);
       for (var i = 0; i < Pattern.steps; i++) {
         if (!p.chordHits[i]) continue;
         final hold = chordLength(p, i) * step * 0.95;
-        _mix(buf, chordNote(b.chordSound, notes, hold), at(i), g, wrap);
+        final note = chordNote(b.chordSound, notes, hold);
+        _mix(bus.duck, note, at(i), g, wrap);
+        if (b.chordReverb > 0) _mix(bus.reverb, note, at(i), g * b.chordReverb, wrap);
       }
     }
-    // Giai điệu
+    // Giai điệu (bus khô + gửi reverb/delay)
     if (_on(b, play, Layer.melody, melodyTrack)) {
       final g = 0.3 * b.vol(melodyTrack) / 0.8;
       for (var i = 0; i < Pattern.steps; i++) {
         final row = p.melody[i];
         if (row < 0) continue;
         final hold = noteLength(p.melody, i, max: 8) * step * 0.9;
-        _mix(buf, leadNote(b.leadSound, b.melodyMidi(row), hold), at(i), g, wrap);
+        final note = leadNote(b.leadSound, b.melodyMidi(row), hold);
+        _mix(bus.dry, note, at(i), g, wrap);
+        if (b.leadReverb > 0) _mix(bus.reverb, note, at(i), g * b.leadReverb, wrap);
+        if (b.leadDelay > 0) _mix(bus.delay, note, at(i), g * b.leadDelay, wrap);
       }
     }
   }
@@ -293,24 +300,138 @@ abstract final class BeatEngine {
     }
   }
 
+  // ---------------------------------------------------------------- hiệu ứng
+  /// Đường “nhún” sidechain: hệ số âm lượng (0..1) cho từng mẫu, tụt khi kick đánh rồi hồi lại trong ~nửa phách.
+  static Float32List sidechainCurve(Beat b, List<(int, double)> kicks, int length, {bool wrap = true}) {
+    final env = Float32List(length)..fillRange(0, length, 1);
+    if (b.sidechain <= 0 || kicks.isEmpty) return env;
+    final attack = (0.004 * kSampleRate).round();
+    final release = (60 / b.bpm * 0.55 * kSampleRate).round();
+    for (final (pos, vel) in kicks) {
+      final depth = b.sidechain * math.min(1.0, vel);
+      for (var k = 0; k < attack + release; k++) {
+        var j = pos + k;
+        if (j >= length) {
+          if (!wrap) break;
+          j %= length;
+        }
+        final double g;
+        if (k < attack) {
+          g = 1 - depth * (k / attack);
+        } else {
+          final t = (k - attack) / release;
+          g = 1 - depth * (1 - math.pow(t, 0.7).toDouble());
+        }
+        if (g < env[j]) env[j] = g;
+      }
+    }
+    return env;
+  }
+
+  /// Chạy hiệu ứng có “đuôi” trên [input]. Với vòng lặp chạy 2 lượt để đuôi của vòng trước tràn sang đầu vòng.
+  static Float32List _runFx(Float32List input, double Function(double) process, bool loop) {
+    if (loop) {
+      for (var i = 0; i < input.length; i++) {
+        process(input[i]);
+      }
+    }
+    final out = Float32List(input.length);
+    for (var i = 0; i < input.length; i++) {
+      out[i] = process(input[i]);
+    }
+    return out;
+  }
+
+  /// Tần số cắt (Hz) của automation [auto] tại tiến độ [t] (0..1) trong đoạn.
+  static double autoCutoff(SectionAuto auto, double t) => switch (auto) {
+    SectionAuto.filterOpen => 250 * math.pow(18000 / 250, math.pow(t, 1.4)).toDouble(),
+    SectionAuto.filterClose => 250 * math.pow(18000 / 250, math.pow(1 - t, 1.4)).toDouble(),
+    SectionAuto.highPassRise => 20 * math.pow(1000 / 20, t * t).toDouble(),
+    SectionAuto.none => 0,
+  };
+
+  /// Áp automation bộ lọc của từng đoạn lên bản mix và thêm riser.
+  static void _automate(Beat b, List<BarPlay> plan, Float32List mix, int bar) {
+    var start = 0;
+    while (start < plan.length) {
+      final sec = plan[start].section;
+      var end = start;
+      while (end < plan.length && plan[end].section == sec) {
+        end++;
+      }
+      if (sec >= 0 && sec < b.song.length) {
+        final s = b.song[sec];
+        final int a = start * bar, z = math.min(mix.length, end * bar), n = z - a;
+        if (s.auto != SectionAuto.none && n > 0) {
+          final lp = s.auto == SectionAuto.highPassRise ? null : Biquad.lowPass(18000, q: 1.1);
+          final hp = s.auto == SectionAuto.highPassRise ? Biquad.highPass(20, q: 0.9) : null;
+          for (var i = a; i < z; i++) {
+            if ((i - a) % 32 == 0) {
+              final f = autoCutoff(s.auto, (i - a) / n);
+              lp?.setLowPass(f, q: 1.1);
+              hp?.setHighPass(f, q: 0.9);
+            }
+            mix[i] = (lp ?? hp)!.process(mix[i]);
+          }
+        }
+        if (s.riser && n > 0) {
+          final int rb = math.min(4, end - start) * bar;
+          final int r0 = z - math.min(rb, n);
+          final f = Biquad.lowPass(400, q: 2.5);
+          final rnd = math.Random(sec + 7);
+          final len = z - r0;
+          for (var i = r0; i < z; i++) {
+            final t = (i - r0) / len;
+            if ((i - r0) % 32 == 0) f.setLowPass(400 * math.pow(30, t).toDouble(), q: 2.5);
+            mix[i] += f.process(rnd.nextDouble() * 2 - 1) * 0.22 * t * t;
+          }
+        }
+      }
+      start = end;
+    }
+  }
+
   /// Dựng một danh sách ô nhịp. [loop] = độ dài đúng bằng số ô nhịp, đuôi vòng về đầu;
   /// ngược lại thêm 2 giây đuôi cho reverb/release rồi fade.
   static Float32List renderPlan(Beat b, List<BarPlay> plan, {bool loop = true}) {
     final bar = barSamples(b);
     final tail = loop ? 0 : 2 * kSampleRate;
-    final buf = Float32List(math.max(1, plan.length * bar + tail));
+    final bus = _Buses(math.max(1, plan.length * bar + tail));
     for (var i = 0; i < plan.length; i++) {
-      _renderBar(b, plan[i], buf, i * bar, loop);
+      _renderBar(b, plan[i], bus, i * bar, loop);
     }
-    _limit(buf);
-    if (!loop) {
-      // Fade nhẹ phần đuôi để tránh click.
-      final n = math.min(tail, buf.length);
-      for (var i = 0; i < n; i++) {
-        buf[buf.length - 1 - i] *= i / n;
+    final mix = bus.dry;
+    // Sidechain: bass + hợp âm nhún theo kick.
+    final env = sidechainCurve(b, bus.kicks, mix.length, wrap: loop);
+    for (var i = 0; i < mix.length; i++) {
+      mix[i] += bus.duck[i] * env[i];
+    }
+    // Delay (vọng theo nốt) rồi reverb; tiếng vọng cũng được gửi nhẹ vào reverb.
+    if (b.leadDelay > 0) {
+      final d = Delay(60 / b.bpm * b.delayTime.beats, feedback: 0.42);
+      final wet = _runFx(bus.delay, d.process, loop);
+      for (var i = 0; i < mix.length; i++) {
+        mix[i] += wet[i] * 0.8;
+        bus.reverb[i] += wet[i] * 0.25;
       }
     }
-    return buf;
+    if (b.leadReverb > 0 || b.chordReverb > 0) {
+      final r = Reverb(size: 0.82);
+      final wet = _runFx(bus.reverb, r.process, loop);
+      for (var i = 0; i < mix.length; i++) {
+        mix[i] += wet[i] * 0.9;
+      }
+    }
+    _automate(b, plan, mix, bar);
+    _limit(mix);
+    if (!loop) {
+      // Fade nhẹ phần đuôi để tránh click.
+      final n = math.min(tail, mix.length);
+      for (var i = 0; i < n; i++) {
+        mix[mix.length - 1 - i] *= i / n;
+      }
+    }
+    return mix;
   }
 
   /// Vòng lặp của pattern đang chỉnh (độ dài = số hợp âm × 1 ô nhịp).
@@ -365,7 +486,9 @@ abstract final class BeatEngine {
     final melody = <_Ev>[
       _Ev(0, [0xFF, 0x03, ..._text('Melody')]),
       _Ev(0, [0xC2, _leadProgram[b.leadSound]!]),
+      _Ev(0, [0xB2, 91, (b.leadReverb * 127).round()]), // CC91 = reverb send
     ];
+    chords.add(_Ev(0, [0xB1, 91, (b.chordReverb * 127).round()]));
     const stepTicks = ppq ~/ 4;
     for (var bar = 0; bar < plan.length; bar++) {
       final play = plan[bar];
@@ -417,6 +540,40 @@ abstract final class BeatEngine {
           melody
             ..add(_Ev(t, [0x92, note, 95]))
             ..add(_Ev(t + noteLength(p.melody, i, max: 8) * stepTicks - 2, [0x82, note, 0]));
+        }
+      }
+    }
+    // Automation lọc → CC74 (Brightness/cutoff) trên bass, hợp âm, giai điệu; 4 điểm mỗi ô nhịp.
+    final barTicks = Pattern.steps * stepTicks;
+    var automated = false;
+    for (var bar = 0; bar < plan.length; bar++) {
+      final sec = plan[bar].section;
+      final auto = sec >= 0 && sec < b.song.length ? b.song[sec].auto : SectionAuto.none;
+      final lowPass = auto == SectionAuto.filterOpen || auto == SectionAuto.filterClose;
+      if (!lowPass) {
+        if (automated) {
+          for (final (ch, tr) in [(0, bass), (1, chords), (2, melody)]) {
+            tr.add(_Ev(bar * barTicks, [0xB0 | ch, 74, 127]));
+          }
+          automated = false;
+        }
+        continue;
+      }
+      automated = true;
+      var first = bar, last = bar;
+      while (first > 0 && plan[first - 1].section == sec) {
+        first--;
+      }
+      while (last + 1 < plan.length && plan[last + 1].section == sec) {
+        last++;
+      }
+      final total = (last - first + 1) * 4;
+      for (var q = 0; q < 4; q++) {
+        final t = ((bar - first) * 4 + q) / total;
+        final f = autoCutoff(auto, t);
+        final v = (127 * math.log(f / 250) / math.log(18000 / 250)).round().clamp(0, 127);
+        for (final (ch, tr) in [(0, bass), (1, chords), (2, melody)]) {
+          tr.add(_Ev(bar * barTicks + q * barTicks ~/ 4, [0xB0 | ch, 74, v]));
         }
       }
     }
@@ -532,6 +689,13 @@ abstract final class BeatEngine {
     }
     return out;
   }
+}
+
+/// Các bus trộn: khô, bị sidechain, gửi reverb, gửi delay; cùng vị trí các nhát kick.
+class _Buses {
+  final Float32List dry, duck, reverb, delay;
+  final kicks = <(int, double)>[];
+  _Buses(int n) : dry = Float32List(n), duck = Float32List(n), reverb = Float32List(n), delay = Float32List(n);
 }
 
 class _Ev {

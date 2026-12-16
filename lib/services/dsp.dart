@@ -59,18 +59,29 @@ class Biquad {
   double _x1 = 0, _x2 = 0, _y1 = 0, _y2 = 0;
 
   Biquad.lowPass(double freq, {double q = 0.707, int sr = kSampleRate}) {
-    final w = 2 * math.pi * freq / sr;
+    setLowPass(freq, q: q, sr: sr);
+  }
+
+  Biquad.highPass(double freq, {double q = 0.707, int sr = kSampleRate}) {
+    setHighPass(freq, q: q, sr: sr);
+  }
+
+  /// Đổi tần số cắt mà vẫn giữ trạng thái — dùng cho automation (filter sweep).
+  void setLowPass(double freq, {double q = 0.707, int sr = kSampleRate}) {
+    final w = 2 * math.pi * freq.clamp(10, sr * 0.45) / sr;
     final alpha = math.sin(w) / (2 * q);
     final c = math.cos(w);
     _set((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha);
   }
 
-  Biquad.highPass(double freq, {double q = 0.707, int sr = kSampleRate}) {
-    final w = 2 * math.pi * freq / sr;
+  void setHighPass(double freq, {double q = 0.707, int sr = kSampleRate}) {
+    final w = 2 * math.pi * freq.clamp(10, sr * 0.45) / sr;
     final alpha = math.sin(w) / (2 * q);
     final c = math.cos(w);
     _set((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alpha, -2 * c, 1 - alpha);
   }
+
+  void reset() => _x1 = _x2 = _y1 = _y2 = 0;
 
   Biquad.peak(double freq, double gainDb, {double q = 1.0, int sr = kSampleRate}) {
     final a = math.pow(10, gainDb / 40).toDouble();
@@ -407,5 +418,61 @@ void fade(Float32List s, {double ms = 10}) {
     final g = i / n;
     s[i] *= g;
     s[s.length - 1 - i] *= g;
+  }
+}
+
+/// Reverb kiểu Schroeder/Freeverb (mono): 4 comb song song + 2 all-pass nối tiếp.
+class Reverb {
+  static const _combLen = [1116, 1188, 1277, 1356];
+  static const _apLen = [556, 441];
+  final List<Float32List> _comb;
+  final List<int> _ci = [0, 0, 0, 0];
+  final List<double> _store = [0, 0, 0, 0];
+  final List<Float32List> _ap;
+  final List<int> _ai = [0, 0];
+  final double feedback;
+  final double damp;
+
+  Reverb({double size = 0.8, this.damp = 0.35})
+    : feedback = 0.7 + 0.28 * size.clamp(0, 1),
+      _comb = [for (final l in _combLen) Float32List(l)],
+      _ap = [for (final l in _apLen) Float32List(l)];
+
+  double process(double x) {
+    var out = 0.0;
+    for (var k = 0; k < 4; k++) {
+      final buf = _comb[k];
+      final y = buf[_ci[k]];
+      _store[k] = y * (1 - damp) + _store[k] * damp;
+      buf[_ci[k]] = x * 0.25 + _store[k] * feedback;
+      if (++_ci[k] >= buf.length) _ci[k] = 0;
+      out += y;
+    }
+    for (var k = 0; k < 2; k++) {
+      final buf = _ap[k];
+      final bo = buf[_ai[k]];
+      buf[_ai[k]] = out + bo * 0.5;
+      out = bo - out;
+      if (++_ai[k] >= buf.length) _ai[k] = 0;
+    }
+    return out;
+  }
+}
+
+/// Delay có feedback; tiếng vọng tối dần nhờ low-pass một cực trong vòng hồi tiếp.
+class Delay {
+  final Float32List _buf;
+  int _i = 0;
+  double _lp = 0;
+  final double feedback;
+
+  Delay(double seconds, {this.feedback = 0.4}) : _buf = Float32List(math.max(1, (seconds * kSampleRate).round()));
+
+  double process(double x) {
+    final y = _buf[_i];
+    _lp = _lp * 0.35 + y * 0.65;
+    _buf[_i] = x + _lp * feedback;
+    if (++_i >= _buf.length) _i = 0;
+    return y;
   }
 }

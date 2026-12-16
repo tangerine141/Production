@@ -45,6 +45,29 @@ enum Layer {
   const Layer(this.label);
 }
 
+/// Automation cho cả đoạn: bộ lọc quét dần từ đầu tới cuối đoạn.
+enum SectionAuto {
+  none('Không', 'Đoạn chơi bình thường.'),
+  filterOpen('Lọc mở dần', 'Low-pass mở từ ~250 Hz lên trọn dải: tiếng “bí” rồi sáng dần — chuẩn cho Intro, Build-up.'),
+  filterClose('Lọc đóng dần', 'Low-pass đóng dần về ~250 Hz: nhạc tối và xa dần — hợp với Outro, Breakdown.'),
+  highPassRise('Cắt trầm dần', 'High-pass leo từ 20 Hz lên ~1 kHz: bass và kick mỏng dần, tạo cảm giác “hút” trước Drop.');
+
+  final String label;
+  final String tip;
+  const SectionAuto(this.label, this.tip);
+}
+
+/// Thời gian delay theo nốt nhạc (tính bằng phách).
+enum DelayTime {
+  eighth('1/8', 0.5),
+  dotted('1/8 chấm', 0.75),
+  quarter('1/4', 1.0);
+
+  final String label;
+  final double beats;
+  const DelayTime(this.label, this.beats);
+}
+
 /// Tên kênh dùng cho mixer (6 kênh trống + bass + hợp âm + giai điệu).
 const bassTrack = 'bass';
 const chordTrack = 'chords';
@@ -153,17 +176,35 @@ class SongSection {
   int bars;
   final Set<Layer> layers;
 
-  SongSection({required this.label, this.pattern = 0, this.bars = 8, Set<Layer>? layers}) : layers = layers ?? {...Layer.values};
+  /// Automation bộ lọc trên cả đoạn.
+  SectionAuto auto;
 
-  SongSection copy() => SongSection(label: label, pattern: pattern, bars: bars, layers: {...layers});
+  /// Thêm tiếng riser (noise quét lên) ở tối đa 4 ô nhịp cuối đoạn.
+  bool riser;
 
-  Map<String, dynamic> toJson() => {'label': label, 'pattern': pattern, 'bars': bars, 'layers': layers.map((e) => e.name).toList()};
+  SongSection({required this.label, this.pattern = 0, this.bars = 8, Set<Layer>? layers, this.auto = SectionAuto.none, this.riser = false})
+    : layers = layers ?? {...Layer.values};
+
+  SongSection copy() => SongSection(label: label, pattern: pattern, bars: bars, layers: {...layers}, auto: auto, riser: riser);
+
+  bool get hasFx => auto != SectionAuto.none || riser;
+
+  Map<String, dynamic> toJson() => {
+    'label': label,
+    'pattern': pattern,
+    'bars': bars,
+    'layers': layers.map((e) => e.name).toList(),
+    'auto': auto.name,
+    'riser': riser,
+  };
 
   factory SongSection.fromJson(Map<String, dynamic> j) => SongSection(
     label: j['label'] as String? ?? 'Đoạn',
     pattern: (j['pattern'] as num?)?.toInt() ?? 0,
     bars: ((j['bars'] as num?)?.toInt() ?? 8).clamp(1, 64),
     layers: {for (final n in (j['layers'] as List?) ?? Layer.values.map((e) => e.name)) ...Layer.values.where((e) => e.name == n)},
+    auto: SectionAuto.values.where((e) => e.name == j['auto']).firstOrNull ?? SectionAuto.none,
+    riser: j['riser'] as bool? ?? false,
   );
 
   /// Gợi ý pattern & lớp nhạc cụ cho từng loại đoạn (dùng khi áp mẫu bố cục).
@@ -179,7 +220,12 @@ class SongSection {
       'Outro' => (0, {Layer.drums, Layer.chords}),
       _ => (0, {...Layer.values}),
     };
-    return SongSection(label: name, pattern: pattern, bars: bars, layers: layers);
+    final auto = switch (name) {
+      'Intro' || 'Build-up' => SectionAuto.filterOpen,
+      'Outro' => SectionAuto.filterClose,
+      _ => SectionAuto.none,
+    };
+    return SongSection(label: name, pattern: pattern, bars: bars, layers: layers, auto: auto, riser: name == 'Build-up');
   }
 }
 
@@ -201,6 +247,17 @@ class Beat {
   BassSound bassSound;
   ChordSound chordSound;
   LeadSound leadSound;
+
+  /// Sidechain: mức “nhún” của bass & hợp âm mỗi khi kick đánh (0 = tắt, 1 = tụt hẳn).
+  double sidechain;
+
+  /// Lượng gửi vào reverb của giai điệu và hợp âm (0..1).
+  double leadReverb;
+  double chordReverb;
+
+  /// Lượng gửi vào delay của giai điệu (0..1) và thời gian delay theo nốt.
+  double leadDelay;
+  DelayTime delayTime;
   final Map<String, double> volume;
   final Set<String> muted;
   DateTime savedAt;
@@ -218,6 +275,11 @@ class Beat {
     this.bassSound = BassSound.sub808,
     this.chordSound = ChordSound.keys,
     this.leadSound = LeadSound.bell,
+    this.sidechain = 0.35,
+    this.leadReverb = 0.3,
+    this.chordReverb = 0.15,
+    this.leadDelay = 0.2,
+    this.delayTime = DelayTime.dotted,
     Map<String, double>? volume,
     Set<String>? muted,
     DateTime? savedAt,
@@ -294,6 +356,13 @@ class Beat {
     'bassSound': bassSound.name,
     'chordSound': chordSound.name,
     'leadSound': leadSound.name,
+    'fx': {
+      'sidechain': sidechain,
+      'leadReverb': leadReverb,
+      'chordReverb': chordReverb,
+      'leadDelay': leadDelay,
+      'delayTime': delayTime.name,
+    },
     'volume': volume,
     'muted': muted.toList(),
     'savedAt': savedAt.toIso8601String(),
@@ -308,6 +377,8 @@ class Beat {
           ];
     if (patterns.isEmpty) patterns.add(Pattern());
     T pick<T extends Enum>(List<T> values, Object? name, T fallback) => values.where((e) => e.name == name).firstOrNull ?? fallback;
+    final fx = (j['fx'] as Map<String, dynamic>?) ?? const {};
+    double fxv(String k, double d) => ((fx[k] as num?)?.toDouble() ?? d).clamp(0, 1).toDouble();
     final songSections = [for (final s in (j['song'] as List?) ?? const []) SongSection.fromJson(s as Map<String, dynamic>)]
       ..removeWhere((s) => s.pattern >= patterns.length);
     return Beat(
@@ -323,6 +394,11 @@ class Beat {
       bassSound: pick(BassSound.values, j['bassSound'], BassSound.sub808),
       chordSound: pick(ChordSound.values, j['chordSound'], ChordSound.keys),
       leadSound: pick(LeadSound.values, j['leadSound'], LeadSound.bell),
+      sidechain: fxv('sidechain', 0.35),
+      leadReverb: fxv('leadReverb', 0.3),
+      chordReverb: fxv('chordReverb', 0.15),
+      leadDelay: fxv('leadDelay', 0.2),
+      delayTime: pick(DelayTime.values, fx['delayTime'], DelayTime.dotted),
       volume: {for (final e in ((j['volume'] as Map<String, dynamic>?) ?? {}).entries) e.key: (e.value as num).toDouble()},
       muted: {...((j['muted'] as List?) ?? const []).cast<String>()},
       savedAt: DateTime.tryParse(j['savedAt'] as String? ?? '') ?? DateTime.now(),

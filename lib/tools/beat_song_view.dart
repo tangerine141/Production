@@ -116,11 +116,20 @@ class SongView extends StatelessWidget {
                         border: playingSection == i ? Border.all(color: s.text, width: 2) : null,
                       ),
                       alignment: Alignment.center,
-                      child: Text(
-                        beat.patterns[beat.song[i].pattern].name,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (beat.song[i].hasFx)
+                            Positioned.fill(
+                              child: CustomPaint(painter: AutoPainter(beat.song[i].auto, riser: beat.song[i].riser)),
+                            ),
+                          Text(
+                            beat.patterns[beat.song[i].pattern].name,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -128,7 +137,10 @@ class SongView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text('Cao = nhiều lớp nhạc cụ hơn · màu = pattern', style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11)),
+          Text(
+            'Cao = nhiều lớp nhạc cụ hơn · màu = pattern · nét trắng = automation',
+            style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11),
+          ),
           const SizedBox(height: 10),
           for (var i = 0; i < beat.song.length; i++)
             () {
@@ -179,6 +191,52 @@ class SongView extends StatelessWidget {
       ),
     );
   }
+}
+
+const autoIcons = {
+  SectionAuto.none: Icons.horizontal_rule_rounded,
+  SectionAuto.filterOpen: Icons.trending_up_rounded,
+  SectionAuto.filterClose: Icons.trending_down_rounded,
+  SectionAuto.highPassRise: Icons.north_east_rounded,
+};
+
+/// Vẽ đường automation (và riser) lên khối của đoạn trên timeline.
+class AutoPainter extends CustomPainter {
+  final SectionAuto auto;
+  final bool riser;
+  AutoPainter(this.auto, {this.riser = false});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    if (auto != SectionAuto.none) {
+      final path = Path();
+      for (var i = 0; i <= 24; i++) {
+        final t = i / 24;
+        final v = switch (auto) {
+          SectionAuto.filterOpen => t * t,
+          SectionAuto.filterClose => (1 - t) * (1 - t),
+          _ => t * t * t,
+        };
+        final x = size.width * t, y = size.height - 3 - (size.height - 6) * v;
+        i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+      canvas.drawPath(path, p);
+    }
+    if (riser) {
+      final x0 = size.width * 0.5;
+      for (var k = 0; k < 3; k++) {
+        final dx = x0 + k * size.width * 0.15;
+        canvas.drawLine(Offset(dx, size.height - 2), Offset(dx + size.width * 0.12, 3), p..strokeWidth = 1);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(AutoPainter old) => old.auto != auto || old.riser != riser;
 }
 
 class _SectionCard extends StatelessWidget {
@@ -335,6 +393,80 @@ class _SectionCard extends StatelessWidget {
                       onChanged();
                     },
                   ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                PopupMenuButton<SectionAuto>(
+                  tooltip: 'Automation của đoạn',
+                  initialValue: sec.auto,
+                  onSelected: (v) {
+                    sec.auto = v;
+                    onChanged();
+                  },
+                  itemBuilder: (_) => [
+                    for (final a in SectionAuto.values)
+                      PopupMenuItem(
+                        value: a,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(autoIcons[a], color: a == sec.auto ? s.primary : null),
+                          title: Text(a.label),
+                          subtitle: Text(a.tip, style: const TextStyle(fontSize: 11)),
+                        ),
+                      ),
+                  ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: sec.auto == SectionAuto.none ? null : s.tertiary.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 20),
+                      border: Border.all(color: sec.auto == SectionAuto.none ? s.cardBorder : s.tertiary),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(autoIcons[sec.auto], size: 16, color: sec.auto == SectionAuto.none ? s.textMuted : s.text),
+                        const SizedBox(width: 6),
+                        Text(
+                          sec.auto == SectionAuto.none ? 'Automation' : sec.auto.label,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: sec.auto == SectionAuto.none ? FontWeight.w400 : FontWeight.w700,
+                            color: sec.auto == SectionAuto.none ? s.textMuted : s.text,
+                          ),
+                        ),
+                        Icon(Icons.arrow_drop_down_rounded, size: 18, color: s.textMuted),
+                      ],
+                    ),
+                  ),
+                ),
+                FilterChip(
+                  visualDensity: VisualDensity.compact,
+                  showCheckmark: false,
+                  avatar: Icon(Icons.north_east_rounded, size: 15, color: sec.riser ? Colors.white : s.textMuted),
+                  label: Text(
+                    'Riser',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: sec.riser ? FontWeight.w700 : FontWeight.w400,
+                      color: sec.riser ? Colors.white : s.textMuted,
+                    ),
+                  ),
+                  selectedColor: s.tertiary,
+                  side: BorderSide(color: sec.riser ? s.tertiary : s.cardBorder),
+                  tooltip: 'Tiếng “vút” noise quét lên ở 4 ô nhịp cuối đoạn — báo hiệu sắp tới cao trào',
+                  selected: sec.riser,
+                  onSelected: (v) {
+                    sec.riser = v;
+                    onChanged();
+                  },
+                ),
               ],
             ),
           ],

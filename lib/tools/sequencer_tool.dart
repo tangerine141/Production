@@ -15,6 +15,7 @@ import '../services/progress_service.dart';
 import '../theme/app_style.dart';
 import 'arrange_tool.dart' show Section;
 import 'beat_sheets.dart';
+import 'beat_fx_panel.dart';
 import 'beat_song_view.dart';
 
 class _Preset {
@@ -191,6 +192,18 @@ const _presets = [
 ];
 
 /// Nạp nội dung preset vào [p]; nếu [globals] thì đổi cả tempo, giọng, âm sắc của beat.
+/// Hiệu ứng mặc định theo thể loại: (sidechain, reverb giai điệu, reverb hợp âm, delay, thời gian delay).
+const _presetFx = <String, (double, double, double, double, DelayTime)>{
+  'House': (0.6, 0.3, 0.2, 0.25, DelayTime.dotted),
+  'Techno': (0.55, 0.25, 0.25, 0.3, DelayTime.dotted),
+  'Drum & Bass': (0.4, 0.3, 0.25, 0.2, DelayTime.eighth),
+  'Reggaeton': (0.3, 0.25, 0.15, 0.2, DelayTime.eighth),
+  'Pop / Rock': (0.25, 0.3, 0.15, 0.15, DelayTime.quarter),
+  'Trap': (0.15, 0.4, 0.2, 0.25, DelayTime.dotted),
+  'Boom bap': (0.1, 0.2, 0.1, 0.1, DelayTime.quarter),
+  'Lofi': (0.2, 0.45, 0.3, 0.2, DelayTime.dotted),
+};
+
 void _applyPreset(Beat b, Pattern p, _Preset pr, {required bool globals}) {
   for (final d in DrumSound.values) {
     final row = pr.rows[d] ?? '................';
@@ -221,6 +234,15 @@ void _applyPreset(Beat b, Pattern p, _Preset pr, {required bool globals}) {
       ..bassSound = pr.sound
       ..chordSound = pr.chordSound
       ..leadSound = pr.lead;
+    final fx = _presetFx[pr.name];
+    if (fx != null) {
+      b
+        ..sidechain = fx.$1
+        ..leadReverb = fx.$2
+        ..chordReverb = fx.$3
+        ..leadDelay = fx.$4
+        ..delayTime = fx.$5;
+    }
   }
 }
 
@@ -683,6 +705,8 @@ class _SequencerToolState extends State<SequencerTool> {
         const SizedBox(height: 14),
         _tempo(),
         const SizedBox(height: 8),
+        FxPanel(beat: beat, onChanged: _changed),
+        const SizedBox(height: 8),
         _mixer(tt),
         const SizedBox(height: 12),
         Card(
@@ -691,7 +715,8 @@ class _SequencerToolState extends State<SequencerTool> {
             child: Text(
               mode == _Mode.song
                   ? 'Mẹo: bài hay cần tương phản. Verse bớt lớp (bỏ giai điệu), Chorus/Drop bật đủ lớp với pattern B dày hơn. '
-                        'Bridge/Breakdown tắt trống để người nghe “thở” trước cao trào cuối.'
+                        'Bridge/Breakdown tắt trống để người nghe “thở” trước cao trào cuối. '
+                        'Build-up: lọc mở dần + riser để “kéo” người nghe vào Drop.'
                   : 'Gợi ý: phách chính ở bước 1, 5, 9, 13 (số đậm). Bass nên “khóa” với kick. '
                         'Giai điệu dễ nhớ khi lặp lại một motif ngắn và rơi vào nốt của hợp âm ở phách mạnh.',
               style: tt.bodySmall,
