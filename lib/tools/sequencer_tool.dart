@@ -1,27 +1,53 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/progressions.dart';
 import '../models/beat.dart';
 import '../services/audio_service.dart';
 import '../services/beat_engine.dart';
 import '../services/beat_store.dart';
 import '../services/dsp.dart';
-import '../services/file_share.dart';
 import '../services/music_theory.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
+import 'arrange_tool.dart' show Section;
+import 'beat_sheets.dart';
+import 'beat_song_view.dart';
 
 class _Preset {
   final String name;
   final int bpm;
   final double swing;
   final Map<DrumSound, String> rows; // 'x' = mạnh, 'o' = nhẹ, '.' = tắt
-  final String bass; // '0'..'7' = bậc âm giai, '.' = nghỉ
+  final String bass; // '0'..'7' = bậc tính từ nốt gốc hợp âm, '.' = nghỉ
   final int key;
   final bool minor;
   final BassSound sound;
-  const _Preset(this.name, this.bpm, this.swing, this.rows, this.bass, this.key, this.minor, this.sound);
+  final List<int> progression;
+  final String chordRhythm; // 'x' = đánh hợp âm
+  final ChordSound chordSound;
+  final String melody; // '0'..'9' = bậc âm giai, '.' = nghỉ
+  final LeadSound lead;
+  final bool chord7;
+  const _Preset(
+    this.name,
+    this.bpm,
+    this.swing,
+    this.rows,
+    this.bass,
+    this.key,
+    this.minor,
+    this.sound, {
+    required this.progression,
+    required this.chordRhythm,
+    required this.chordSound,
+    this.melody = '................',
+    this.lead = LeadSound.bell,
+    this.chord7 = false,
+  });
 }
 
 const _presets = [
@@ -39,6 +65,11 @@ const _presets = [
     9,
     true,
     BassSound.pluck,
+    progression: [0, 5, 2, 6],
+    chordRhythm: '..x...x...x...x.',
+    chordSound: ChordSound.stab,
+    melody: '4...4.2.0...2...',
+    lead: LeadSound.pluck,
   ),
   _Preset(
     'Boom bap',
@@ -50,10 +81,14 @@ const _presets = [
       DrumSound.closedHat: 'x.o.x.o.x.o.x.o.',
       DrumSound.perc: '...............o',
     },
-    '0......0..3.....',
+    '0......0..4.....',
     2,
     true,
     BassSound.sub808,
+    progression: [0, 3],
+    chordRhythm: 'x.......x.......',
+    chordSound: ChordSound.keys,
+    chord7: true,
   ),
   _Preset(
     'Trap',
@@ -70,16 +105,42 @@ const _presets = [
     4,
     true,
     BassSound.sub808,
+    progression: [0, 5],
+    chordRhythm: 'x...............',
+    chordSound: ChordSound.pad,
+    melody: '7..6..4...4.2...',
+    lead: LeadSound.bell,
   ),
   _Preset(
     'Pop / Rock',
     110,
     0,
     {DrumSound.kick: 'x.......x.x.....', DrumSound.snare: '....x.......x...', DrumSound.closedHat: 'x.o.x.o.x.o.x.o.'},
-    '0...0...4...5...',
+    '0...0...0...4...',
     0,
     false,
     BassSound.pluck,
+    progression: [0, 4, 5, 3],
+    chordRhythm: 'x...x...x...x...',
+    chordSound: ChordSound.keys,
+    melody: '4.4.5.4.2...0...',
+    lead: LeadSound.flute,
+  ),
+  _Preset(
+    'Lofi',
+    80,
+    0.5,
+    {DrumSound.kick: 'x......x..x.....', DrumSound.snare: '....x.......x...', DrumSound.closedHat: 'x.o.x.o.x.o.x.o.'},
+    '0.......4.......',
+    0,
+    false,
+    BassSound.pluck,
+    progression: [3, 2, 1, 0],
+    chordRhythm: 'x.........x.....',
+    chordSound: ChordSound.keys,
+    melody: '4...2...1.0.....',
+    lead: LeadSound.flute,
+    chord7: true,
   ),
   _Preset(
     'Techno',
@@ -95,50 +156,88 @@ const _presets = [
     9,
     true,
     BassSound.acid,
+    progression: [0],
+    chordRhythm: '...x.......x..x.',
+    chordSound: ChordSound.stab,
   ),
   _Preset(
     'Reggaeton',
     95,
     0,
     {DrumSound.kick: 'x...x...x...x...', DrumSound.snare: '...x..x....x..x.', DrumSound.closedHat: 'o.o.o.o.o.o.o.o.'},
-    '0..0..0.5..5..5.',
+    '0..0..0.0..0..0.',
     2,
     true,
     BassSound.sub808,
+    progression: [0, 6, 5, 6],
+    chordRhythm: 'x..x..x...x..x..',
+    chordSound: ChordSound.pluck,
+    melody: '..4.4.2...2.0...',
+    lead: LeadSound.pluck,
   ),
   _Preset(
     'Drum & Bass',
     172,
     0,
     {DrumSound.kick: 'x.........x.....', DrumSound.snare: '....x.......x...', DrumSound.closedHat: 'o.o.o.o.o.o.o.o.'},
-    '0.........0..3..',
+    '0.........0..2..',
     4,
     true,
     BassSound.reese,
+    progression: [0, 5, 3, 4],
+    chordRhythm: 'x...............',
+    chordSound: ChordSound.pad,
   ),
 ];
 
-Beat _fromPreset(_Preset p) {
-  final b = Beat(name: p.name, bpm: p.bpm.toDouble(), swing: p.swing, keyRoot: p.key, minor: p.minor, bassSound: p.sound);
+/// Nạp nội dung preset vào [p]; nếu [globals] thì đổi cả tempo, giọng, âm sắc của beat.
+void _applyPreset(Beat b, Pattern p, _Preset pr, {required bool globals}) {
   for (final d in DrumSound.values) {
-    final row = p.rows[d] ?? '................';
-    for (var i = 0; i < Beat.steps; i++) {
-      b.drums[d]![i] = switch (row[i]) {
+    final row = pr.rows[d] ?? '................';
+    for (var i = 0; i < Pattern.steps; i++) {
+      p.drums[d]![i] = switch (row[i]) {
         'x' => 1.0,
         'o' => 0.55,
         _ => 0.0,
       };
     }
   }
-  for (var i = 0; i < Beat.steps; i++) {
-    b.bass[i] = int.tryParse(p.bass[i]) ?? -1;
+  for (var i = 0; i < Pattern.steps; i++) {
+    p.bass[i] = int.tryParse(pr.bass[i]) ?? -1;
+    p.melody[i] = int.tryParse(pr.melody[i]) ?? -1;
+    p.chordHits[i] = pr.chordRhythm[i] == 'x';
   }
+  p.progression
+    ..clear()
+    ..addAll(pr.progression);
+  if (globals) {
+    b
+      ..name = pr.name
+      ..bpm = pr.bpm.toDouble()
+      ..swing = pr.swing
+      ..keyRoot = pr.key
+      ..minor = pr.minor
+      ..chord7 = pr.chord7
+      ..bassSound = pr.sound
+      ..chordSound = pr.chordSound
+      ..leadSound = pr.lead;
+  }
+}
+
+Beat _fromPreset(_Preset p) {
+  final b = Beat();
+  _applyPreset(b, b.pattern, p, globals: true);
   return b;
 }
 
-/// Beat Studio: trống 16 bước + bassline + mixer, lưu beat và xuất WAV/MIDI.
+enum _Mode { pattern, song }
+
+/// Beat Studio: trống + bass + hợp âm + giai điệu theo pattern, ghép pattern thành bài,
+/// mixer, lưu beat và xuất WAV/MIDI.
 class SequencerTool extends StatefulWidget {
-  const SequencerTool({super.key});
+  /// Bố cục bài để dựng ngay khi mở (từ công cụ “Bố cục bài hát”).
+  final List<Section>? initialSections;
+  const SequencerTool({super.key, this.initialSections});
 
   @override
   State<SequencerTool> createState() => _SequencerToolState();
@@ -147,23 +246,31 @@ class SequencerTool extends StatefulWidget {
 class _SequencerToolState extends State<SequencerTool> {
   static const tracks = DrumSound.values;
   Beat beat = _fromPreset(_presets.first);
+  _Mode mode = _Mode.pattern;
   bool playing = false;
+  _Mode playMode = _Mode.pattern;
   int step = -1;
+  int playBar = -1; // ô nhịp đang phát (trong vòng pattern hoặc trong bài)
   DateTime? _start;
   Timer? _ticker;
   Timer? _debounce;
   Timer? _draftTimer;
   double _loopSec = 0;
+  final _rnd = math.Random();
 
   @override
   void initState() {
     super.initState();
     BeatStore.instance.load();
+    if (widget.initialSections != null) mode = _Mode.song;
     BeatStore.instance.loadDraft().then((d) {
-      if (d != null && !d.isEmpty && mounted) {
-        beat = d;
-        _changed(saveDraft: false);
+      if (!mounted) return;
+      if (d != null && !d.isEmpty) beat = d;
+      if (widget.initialSections != null) {
+        final created = applySections(beat, widget.initialSections!);
+        if (created) _message('Đã tạo pattern B cho điệp khúc (nhân bản từ A). Hãy làm B “dày” hơn!');
       }
+      _changed(saveDraft: widget.initialSections != null);
     });
   }
 
@@ -177,12 +284,21 @@ class _SequencerToolState extends State<SequencerTool> {
     super.dispose();
   }
 
+  Pattern get pat => beat.pattern;
+  double get _stepSec => BeatEngine.stepSec(beat);
+  double get _barSec => BeatEngine.barSec(beat);
+
+  void _message(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
   void _loadBeat(Beat b) {
     beat = b.copy();
     _changed();
   }
-
-  double get _stepSec => BeatEngine.stepSec(beat);
 
   void _changed({bool saveDraft = true}) {
     setState(() {});
@@ -192,64 +308,191 @@ class _SequencerToolState extends State<SequencerTool> {
     }
     if (!playing) return;
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 180), _restart);
+    _debounce = Timer(Duration(milliseconds: playMode == _Mode.song ? 400 : 180), _restart);
   }
 
+  // ---------------------------------------------------------------- phát
   Future<void> _restart() async {
-    // Giữ nguyên vị trí tương đối trong ô nhịp để chỉnh pattern không bị “nhảy” về đầu.
-    var fraction = 0.0;
+    if (playMode == _Mode.song && beat.song.isEmpty) return _stop();
+    // Giữ nguyên vị trí tương đối để chỉnh khi đang phát không bị “nhảy” về đầu.
+    var pos = 0.0;
     if (_start != null && _loopSec > 0) {
       final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
-      fraction = (el % _loopSec) / _loopSec;
+      pos = playMode == _Mode.song ? el : (el % _loopSec);
     }
-    final data = BeatEngine.renderBar(beat);
-    _loopSec = data.length / kSampleRate;
-    final pos = fraction * _loopSec;
-    _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
-    await AudioService.instance.playLoop(data, startAt: Duration(microseconds: (pos * 1e6).round()));
+    if (playMode == _Mode.song) {
+      final data = BeatEngine.renderSong(beat);
+      _loopSec = beat.songBars * _barSec;
+      if (pos >= _loopSec) pos = 0;
+      _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
+      if (pos == 0) {
+        await AudioService.instance.playTrack(data);
+      } else {
+        // Bỏ phần đã phát rồi phát tiếp từ vị trí cũ.
+        final from = (pos * kSampleRate).round().clamp(0, data.length - 1);
+        await AudioService.instance.playTrack(data.sublist(from));
+      }
+    } else {
+      final old = _loopSec;
+      final data = BeatEngine.renderLoop(beat);
+      _loopSec = data.length / kSampleRate;
+      if (old > 0 && old != _loopSec) pos = pos % _loopSec;
+      _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
+      await AudioService.instance.playLoop(data, startAt: Duration(microseconds: (pos * 1e6).round()));
+    }
+  }
+
+  Future<void> _stop() async {
+    _ticker?.cancel();
+    await AudioService.instance.stopLoop();
+    _start = null;
+    _loopSec = 0;
+    if (!mounted) return;
+    setState(() {
+      playing = false;
+      step = -1;
+      playBar = -1;
+    });
   }
 
   Future<void> _togglePlay() async {
-    if (playing) {
-      _ticker?.cancel();
-      await AudioService.instance.stopLoop();
-      _start = null;
-      setState(() {
-        playing = false;
-        step = -1;
-      });
+    if (playing) return _stop();
+    if (mode == _Mode.song && beat.song.isEmpty) {
+      _message('Hãy thêm đoạn hoặc chọn một mẫu bố cục trước khi phát cả bài.');
       return;
     }
-    setState(() => playing = true);
+    setState(() {
+      playing = true;
+      playMode = mode;
+    });
     await _restart();
     _ticker = Timer.periodic(const Duration(milliseconds: 20), (_) {
       if (_start == null) return;
       final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
-      final s = (el / _stepSec).floor() % Beat.steps;
-      if (s != step) setState(() => step = s);
+      if (playMode == _Mode.song && el >= _loopSec) {
+        _stop();
+        return;
+      }
+      final s = (el / _stepSec).floor() % Pattern.steps;
+      final bar = playMode == _Mode.song ? (el / _barSec).floor() : (el / _barSec).floor() % pat.bars;
+      if (s != step || bar != playBar) {
+        setState(() {
+          step = s;
+          playBar = bar;
+        });
+      }
     });
   }
 
+  /// Ô nhịp đang phát → (đoạn, ô nhịp trong pattern) khi phát cả bài.
+  (int section, int barInPattern) get _songPos {
+    if (playMode != _Mode.song || playBar < 0) return (-1, -1);
+    var acc = 0;
+    for (var i = 0; i < beat.song.length; i++) {
+      if (playBar < acc + beat.song[i].bars) return (i, playBar - acc);
+      acc += beat.song[i].bars;
+    }
+    return (-1, -1);
+  }
+
+  /// Hợp âm (vị trí trong vòng) đang vang của pattern đang chỉnh.
+  int get _activeChordSlot {
+    if (!playing) return -1;
+    if (playMode == _Mode.pattern) return playBar;
+    final (sec, b) = _songPos;
+    if (sec < 0 || beat.song[sec].pattern != beat.current) return -1;
+    return b % pat.bars;
+  }
+
+  bool get _showStep => playing && (playMode == _Mode.pattern || (_songPos.$1 >= 0 && beat.song[_songPos.$1].pattern == beat.current));
+
+  void _audition(Float32List data) {
+    if (!playing) AudioService.instance.playOnce(data);
+  }
+
+  // ---------------------------------------------------------------- chỉnh pattern
   void _toggle(DrumSound t, int i) {
-    beat.drums[t]![i] = beat.drums[t]![i] > 0 ? 0 : 1.0;
+    pat.drums[t]![i] = pat.drums[t]![i] > 0 ? 0 : 1.0;
     _changed();
   }
 
   void _cycleVelocity(DrumSound t, int i) {
-    final v = beat.drums[t]![i];
-    beat.drums[t]![i] = v == 0 ? 0.55 : (v > 0.8 ? 0.55 : 1.0);
+    final v = pat.drums[t]![i];
+    pat.drums[t]![i] = v == 0 ? 0.55 : (v > 0.8 ? 0.55 : 1.0);
     _changed();
   }
 
   void _setBass(int i, int row) {
-    beat.bass[i] = beat.bass[i] == row ? -1 : row;
-    if (!playing && beat.bass[i] >= 0) {
-      AudioService.instance.playOnce(BeatEngine.bassNote(beat.bassSound, beat.bassMidi(row), _stepSec * 2));
+    pat.bass[i] = pat.bass[i] == row ? -1 : row;
+    if (pat.bass[i] >= 0) {
+      _audition(BeatEngine.bassNote(beat.bassSound, beat.bassMidi(row, chordDegree: pat.chordAt(0)), _stepSec * 2));
     }
     _changed();
   }
 
-  // ---------------------------------------------------------------- Lưu / mở / xuất
+  void _setMelody(int i, int row) {
+    pat.melody[i] = pat.melody[i] == row ? -1 : row;
+    if (pat.melody[i] >= 0) _audition(BeatEngine.leadNote(beat.leadSound, beat.melodyMidi(row), _stepSec * 2));
+    _changed();
+  }
+
+  void _setProgression(List<int> degrees, {bool? sevenths}) {
+    pat.progression
+      ..clear()
+      ..addAll(degrees);
+    if (sevenths != null) beat.chord7 = sevenths;
+    if (!pat.chordHits.contains(true)) pat.chordHits[0] = true;
+    _changed();
+  }
+
+  /// Nghe thử vòng hợp âm (mỗi hợp âm ngân cả ô nhịp).
+  void _auditionProgression(List<int> degrees, {bool? sevenths}) {
+    final tmp = beat.copy()..chord7 = sevenths ?? beat.chord7;
+    final p = Pattern(progression: degrees, chordHits: List.generate(Pattern.steps, (i) => i == 0));
+    final data = BeatEngine.renderPlan(tmp, [
+      for (var i = 0; i < degrees.length; i++) BarPlay(p, i, {Layer.chords}),
+    ], loop: false);
+    AudioService.instance.playOnce(data);
+  }
+
+  void _addPattern() {
+    if (beat.patterns.length >= Beat.maxPatterns) return;
+    final name = String.fromCharCode('A'.codeUnitAt(0) + beat.patterns.length);
+    beat.patterns.add(pat.copy(name: name));
+    beat.current = beat.patterns.length - 1;
+    _changed();
+    _message('Đã tạo pattern $name (bản sao của ${beat.patterns[beat.current - 1].name}). Thay đổi để tạo đoạn mới!');
+  }
+
+  Future<void> _deletePattern() async {
+    if (beat.patterns.length <= 1) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Xóa pattern ${pat.name}?'),
+        content: const Text('Các đoạn trong bài dùng pattern này cũng bị xóa.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final idx = beat.current;
+    beat.patterns.removeAt(idx);
+    beat.song.removeWhere((s) => s.pattern == idx);
+    for (final s in beat.song) {
+      if (s.pattern > idx) s.pattern--;
+    }
+    // Đặt lại tên A, B, C… theo thứ tự.
+    for (var i = 0; i < beat.patterns.length; i++) {
+      beat.patterns[i].name = String.fromCharCode('A'.codeUnitAt(0) + i);
+    }
+    beat.current = (idx - 1).clamp(0, beat.patterns.length - 1);
+    _changed();
+  }
+
+  // ---------------------------------------------------------------- lưu / mở / xuất
   Future<void> _save() async {
     final ctrl = TextEditingController(text: beat.name);
     final name = await showDialog<String>(
@@ -276,8 +519,7 @@ class _SequencerToolState extends State<SequencerTool> {
     ProgressService.instance.addCapped('beat', Xp.beatSaved, 3);
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(overwrite ? 'Đã cập nhật “${beat.name}”' : 'Đã lưu “${beat.name}” vào Beat của tôi')));
+    _message(overwrite ? 'Đã cập nhật “${beat.name}”' : 'Đã lưu “${beat.name}” vào Beat của tôi');
   }
 
   Future<void> _openLibrary() async {
@@ -285,7 +527,7 @@ class _SequencerToolState extends State<SequencerTool> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (c) => _BeatLibrary(
+      builder: (c) => BeatLibrary(
         onOpen: (b) {
           Navigator.pop(c);
           _loadBeat(b);
@@ -299,7 +541,67 @@ class _SequencerToolState extends State<SequencerTool> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (c) => _ExportSheet(beat: beat),
+      builder: (c) => ExportSheet(beat: beat, preferSong: mode == _Mode.song),
+    );
+  }
+
+  Future<void> _showSuggestions() async {
+    final ideas = beat.minor ? minorProgressions : majorProgressions;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) {
+        final tt = Theme.of(c).textTheme;
+        final s = c.style;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.75),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: Text('Gợi ý vòng hợp âm', style: tt.titleLarge),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Text(
+                  'Giọng ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} · bấm ▶ để nghe, bấm dòng để dùng.',
+                  style: tt.bodySmall?.copyWith(color: s.textMuted),
+                ),
+              ),
+              for (final idea in ideas)
+                () {
+                  final chords = diatonicChords(beat.keyRoot, beat.scale, sevenths: idea.sevenths);
+                  return ListTile(
+                    title: Text(idea.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          idea.degrees.map((d) => chords[d].name).join('  –  '),
+                          style: TextStyle(color: s.primary, fontWeight: FontWeight.w700, fontSize: 15),
+                        ),
+                        Text('${idea.degrees.map((d) => chords[d].roman).join('–')} · ${idea.mood}', style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Nghe ${idea.name}',
+                      icon: const Icon(Icons.play_circle_outline_rounded),
+                      onPressed: () => _auditionProgression(idea.degrees, sevenths: idea.sevenths),
+                    ),
+                    onTap: () {
+                      Navigator.pop(c);
+                      _setProgression(idea.degrees, sevenths: idea.sevenths);
+                      _message('Đã dùng vòng ${idea.name}: ${idea.degrees.map((d) => chords[d].name).join(' – ')}');
+                    },
+                  );
+                }(),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -309,6 +611,7 @@ class _SequencerToolState extends State<SequencerTool> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final s = context.style;
+    final songSec = beat.songBars * _barSec;
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
       children: [
@@ -320,7 +623,7 @@ class _SequencerToolState extends State<SequencerTool> {
                 children: [
                   Text(beat.name, style: tt.titleLarge, overflow: TextOverflow.ellipsis),
                   Text(
-                    '${beat.bpm.round()} BPM · ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} · ${beat.bassSound.label}',
+                    '${beat.bpm.round()} BPM · ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} · ${beat.patterns.length} pattern',
                     style: tt.bodySmall?.copyWith(color: s.textMuted),
                   ),
                 ],
@@ -329,7 +632,7 @@ class _SequencerToolState extends State<SequencerTool> {
             FilledButton.icon(
               onPressed: _togglePlay,
               icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
-              label: Text(playing ? 'Dừng' : 'Phát'),
+              label: Text(playing ? 'Dừng' : (mode == _Mode.song ? 'Phát bài' : 'Phát')),
             ),
           ],
         ),
@@ -351,67 +654,46 @@ class _SequencerToolState extends State<SequencerTool> {
           ],
         ),
         const SizedBox(height: 14),
-        Text('Mẫu theo thể loại', style: tt.labelLarge),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final p in _presets) ActionChip(label: Text(p.name), onPressed: () => _loadBeat(_fromPreset(p))),
-            ActionChip(
-              avatar: const Icon(Icons.clear, size: 16),
-              label: const Text('Xóa'),
-              onPressed: () {
-                for (final t in tracks) {
-                  beat.drums[t]!.fillRange(0, Beat.steps, 0);
-                }
-                beat.bass.fillRange(0, Beat.steps, -1);
-                beat.name = 'Beat mới';
-                _changed();
-              },
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<_Mode>(
+            showSelectedIcon: false,
+            segments: [
+              const ButtonSegment(value: _Mode.pattern, icon: Icon(Icons.grid_view_rounded), label: Text('Pattern')),
+              ButtonSegment(
+                value: _Mode.song,
+                icon: const Icon(Icons.queue_music_rounded),
+                label: Text(
+                  beat.song.isEmpty ? 'Bài hát' : 'Bài hát · ${(songSec ~/ 60)}:${(songSec % 60).round().toString().padLeft(2, '0')}',
+                ),
+              ),
+            ],
+            selected: {mode},
+            onSelectionChanged: (v) {
+              if (playing) _stop();
+              setState(() => mode = v.first);
+            },
+          ),
         ),
-        const SizedBox(height: 12),
-        Text('BPM: ${beat.bpm.round()}  ·  1 ô nhịp = ${(60 / beat.bpm * 4).toStringAsFixed(2)} s'),
-        Slider(
-          min: 60,
-          max: 180,
-          divisions: 120,
-          value: beat.bpm,
-          onChanged: (v) {
-            beat.bpm = v.roundToDouble();
-            _changed();
-          },
-        ),
-        Text('Swing: ${(beat.swing * 100).round()}%  (≈ ${(50 + beat.swing * 25).round()}% theo cách tính của DAW)'),
-        Slider(
-          value: beat.swing,
-          onChanged: (v) {
-            beat.swing = v;
-            _changed();
-          },
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Chạm tên kênh để tắt tiếng, giữ để nghe thử.',
-          style: tt.bodySmall?.copyWith(color: s.textMuted),
-        ),
+        const SizedBox(height: 14),
+        if (mode == _Mode.song)
+          SongView(beat: beat, playingSection: playing ? _songPos.$1 : -1, onChanged: _changed, onMessage: _message)
+        else
+          ..._patternEditor(cs, tt, s),
+        const SizedBox(height: 14),
+        _tempo(),
         const SizedBox(height: 8),
-        _stepNumbers(cs),
-        for (final t in tracks) _row(t, cs),
-        const SizedBox(height: 18),
-        _bassSection(cs, tt),
-        const SizedBox(height: 12),
         _mixer(tt),
         const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              'Gợi ý: phách chính nằm ở bước 1, 5, 9, 13 (số đậm). Snare/clap ở bước 5 và 13 tạo backbeat; '
-              'chỉ ở bước 9 tạo cảm giác half-time (trap). Bass nên “khóa” với kick: đặt nốt bass trùng hoặc ngay sau kick, '
-              'và để kick nhỏ hơn một chút trong mixer nếu hai thứ dẫm lên nhau.',
+              mode == _Mode.song
+                  ? 'Mẹo: bài hay cần tương phản. Verse bớt lớp (bỏ giai điệu), Chorus/Drop bật đủ lớp với pattern B dày hơn. '
+                        'Bridge/Breakdown tắt trống để người nghe “thở” trước cao trào cuối.'
+                  : 'Gợi ý: phách chính ở bước 1, 5, 9, 13 (số đậm). Bass nên “khóa” với kick. '
+                        'Giai điệu dễ nhớ khi lặp lại một motif ngắn và rơi vào nốt của hợp âm ở phách mạnh.',
               style: tt.bodySmall,
             ),
           ),
@@ -420,17 +702,126 @@ class _SequencerToolState extends State<SequencerTool> {
     );
   }
 
+  Widget _tempo() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('BPM: ${beat.bpm.round()}  ·  1 ô nhịp = ${_barSec.toStringAsFixed(2)} s'),
+      Slider(
+        min: 60,
+        max: 180,
+        divisions: 120,
+        value: beat.bpm,
+        onChanged: (v) {
+          beat.bpm = v.roundToDouble();
+          _changed();
+        },
+      ),
+      Text('Swing: ${(beat.swing * 100).round()}%  (≈ ${(50 + beat.swing * 25).round()}% theo cách tính của DAW)'),
+      Slider(
+        value: beat.swing,
+        onChanged: (v) {
+          beat.swing = v;
+          _changed();
+        },
+      ),
+    ],
+  );
+
+  List<Widget> _patternEditor(ColorScheme cs, TextTheme tt, StyleTokens s) => [
+    // Chọn pattern
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (var i = 0; i < beat.patterns.length; i++)
+          ChoiceChip(
+            label: Text('Pattern ${beat.patterns[i].name}'),
+            selected: beat.current == i,
+            onSelected: (_) {
+              beat.current = i;
+              _changed();
+            },
+          ),
+        if (beat.patterns.length < Beat.maxPatterns)
+          ActionChip(avatar: const Icon(Icons.copy_rounded, size: 16), label: const Text('Nhân bản'), onPressed: _addPattern),
+        if (beat.patterns.length > 1)
+          IconButton(tooltip: 'Xóa pattern ${pat.name}', onPressed: _deletePattern, icon: const Icon(Icons.delete_outline_rounded)),
+      ],
+    ),
+    const SizedBox(height: 12),
+    Text(beat.patterns.length > 1 ? 'Mẫu thể loại (nạp vào pattern ${pat.name})' : 'Mẫu theo thể loại', style: tt.labelLarge),
+    const SizedBox(height: 6),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final p in _presets)
+          ActionChip(
+            label: Text(p.name),
+            onPressed: () {
+              _applyPreset(beat, pat, p, globals: beat.patterns.length == 1);
+              _changed();
+            },
+          ),
+        ActionChip(
+          avatar: const Icon(Icons.clear, size: 16),
+          label: const Text('Xóa'),
+          onPressed: () {
+            for (final t in tracks) {
+              pat.drums[t]!.fillRange(0, Pattern.steps, 0);
+            }
+            pat.bass.fillRange(0, Pattern.steps, -1);
+            pat.melody.fillRange(0, Pattern.steps, -1);
+            pat.chordHits.fillRange(0, Pattern.steps, false);
+            if (beat.patterns.length == 1) beat.name = 'Beat mới';
+            _changed();
+          },
+        ),
+      ],
+    ),
+    const SizedBox(height: 16),
+    _sectionHeader(Icons.grid_on_rounded, 'Trống', s.primary, tt),
+    Text(
+      'Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Chạm tên kênh để tắt tiếng, giữ để nghe thử.',
+      style: tt.bodySmall?.copyWith(color: s.textMuted),
+    ),
+    const SizedBox(height: 8),
+    _stepNumbers(cs),
+    for (final t in tracks) _row(t, cs),
+    const SizedBox(height: 20),
+    ..._chordSection(cs, tt, s),
+    const SizedBox(height: 20),
+    ..._bassSection(cs, tt, s),
+    const SizedBox(height: 20),
+    ..._melodySection(cs, tt, s),
+  ];
+
+  Widget _sectionHeader(IconData icon, String title, Color color, TextTheme tt, {String? track}) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        Icon(icon, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        ),
+        if (track != null) _trackLabel(track, 'Bật tiếng', Theme.of(context).colorScheme),
+      ],
+    ),
+  );
+
   Widget _stepNumbers(ColorScheme cs) => Row(
     children: [
       const SizedBox(width: 78),
-      for (var i = 0; i < Beat.steps; i++)
+      for (var i = 0; i < Pattern.steps; i++)
         Expanded(
           child: Center(
             child: Text(
               i % 4 == 0 ? '${i ~/ 4 + 1}' : '·',
               style: TextStyle(
                 fontSize: 11,
-                color: i == step ? cs.primary : cs.onSurfaceVariant,
+                color: _showStep && i == step ? cs.primary : cs.onSurfaceVariant,
                 fontWeight: i % 4 == 0 ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -450,7 +841,7 @@ class _SequencerToolState extends State<SequencerTool> {
             : (i ~/ 4).isEven
             ? cs.onSurface.withValues(alpha: 0.10)
             : cs.onSurface.withValues(alpha: 0.06),
-        border: i == step ? Border.all(color: cs.tertiary, width: 2) : null,
+        border: _showStep && i == step ? Border.all(color: cs.tertiary, width: 2) : null,
       ),
     );
   }
@@ -470,7 +861,11 @@ class _SequencerToolState extends State<SequencerTool> {
             Icon(isMuted ? Icons.volume_off : Icons.volume_up, size: 14, color: isMuted ? cs.error : cs.onSurfaceVariant),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(label, style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
+              child: Text(
+                isMuted && label == 'Bật tiếng' ? 'Đang tắt' : label,
+                style: const TextStyle(fontSize: 12),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -485,14 +880,14 @@ class _SequencerToolState extends State<SequencerTool> {
       child: Row(
         children: [
           _trackLabel(trackKey(t), t.label, cs, onLongPress: () => AudioService.instance.playOnce(drum(t))),
-          for (var i = 0; i < Beat.steps; i++)
+          for (var i = 0; i < Pattern.steps; i++)
             Expanded(
               child: GestureDetector(
                 onTap: () => _toggle(t, i),
                 onLongPress: () => _cycleVelocity(t, i),
                 child: AspectRatio(
                   aspectRatio: 0.8,
-                  child: _cell(on: beat.drums[t]![i] > 0, strength: beat.drums[t]![i] > 0.8 ? 1 : 0.5, i: i, muted: isMuted, cs: cs),
+                  child: _cell(on: pat.drums[t]![i] > 0, strength: pat.drums[t]![i] > 0.8 ? 1 : 0.5, i: i, muted: isMuted, cs: cs),
                 ),
               ),
             ),
@@ -501,125 +896,351 @@ class _SequencerToolState extends State<SequencerTool> {
     );
   }
 
-  Widget _bassSection(ColorScheme cs, TextTheme tt) {
-    final s = context.style;
-    final isMuted = beat.muted.contains(bassTrack);
-    // Những bước được “ngân” bởi nốt trước (hiển thị nhạt).
-    final sustain = List.filled(Beat.steps, -1);
-    for (var i = 0; i < Beat.steps; i++) {
-      if (beat.bass[i] < 0) continue;
-      final n = BeatEngine.bassLength(beat, i);
-      for (var k = 1; k < n; k++) {
-        sustain[i + k] = beat.bass[i];
+  /// Một hàng ô bấm (dùng cho bass, giai điệu, nhịp hợp âm).
+  Widget _gridRow({
+    required Widget label,
+    required bool Function(int i) on,
+    required double Function(int i) strength,
+    required void Function(int i) onTap,
+    required bool muted,
+    required Color color,
+    required ColorScheme cs,
+    double height = 20,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 1.5),
+    child: Row(
+      children: [
+        SizedBox(width: 78, child: label),
+        for (var i = 0; i < Pattern.steps; i++)
+          Expanded(
+            child: GestureDetector(
+              onTap: () => onTap(i),
+              child: SizedBox(
+                height: height,
+                child: _cell(on: on(i), strength: strength(i), i: i, muted: muted, cs: cs, color: color),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  List<Widget> _chordSection(ColorScheme cs, TextTheme tt, StyleTokens s) {
+    final color = s.tertiary;
+    final active = _activeChordSlot;
+    // Bước đang ngân của hợp âm (hiển thị nhạt).
+    final held = List.filled(Pattern.steps, false);
+    for (var i = 0; i < Pattern.steps; i++) {
+      if (!pat.chordHits[i]) continue;
+      for (var k = 1; k < BeatEngine.chordLength(pat, i); k++) {
+        held[i + k] = true;
       }
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.graphic_eq_rounded, color: s.secondary),
-            const SizedBox(width: 8),
+    return [
+      _sectionHeader(Icons.piano_rounded, 'Hợp âm', color, tt, track: chordTrack),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          DropdownButton<int>(
+            value: beat.keyRoot,
+            underline: const SizedBox.shrink(),
+            items: [for (var k = 0; k < 12; k++) DropdownMenuItem(value: k, child: Text('Giọng ${noteNames[k]}'))],
+            onChanged: (v) {
+              beat.keyRoot = v ?? 0;
+              _changed();
+            },
+          ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: true, label: Text('Thứ')),
+              ButtonSegment(value: false, label: Text('Trưởng')),
+            ],
+            selected: {beat.minor},
+            onSelectionChanged: (v) {
+              beat.minor = v.first;
+              _changed();
+            },
+          ),
+          FilterChip(
+            label: const Text('Hợp âm 7'),
+            selected: beat.chord7,
+            onSelected: (v) {
+              beat.chord7 = v;
+              _changed();
+            },
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text('Vòng hợp âm (mỗi hợp âm 1 ô nhịp)', style: tt.labelLarge),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          for (var slot = 0; slot < pat.progression.length; slot++)
             Expanded(
-              child: Text('Bassline', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            ),
-            _trackLabel(bassTrack, 'Bass', cs),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            DropdownButton<int>(
-              value: beat.keyRoot,
-              underline: const SizedBox.shrink(),
-              items: [for (var k = 0; k < 12; k++) DropdownMenuItem(value: k, child: Text('Giọng ${noteNames[k]}'))],
-              onChanged: (v) {
-                beat.keyRoot = v ?? 0;
-                _changed();
-              },
-            ),
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: true, label: Text('Thứ')),
-                ButtonSegment(value: false, label: Text('Trưởng')),
-              ],
-              selected: {beat.minor},
-              onSelectionChanged: (v) {
-                beat.minor = v.first;
-                _changed();
-              },
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            for (final b in BassSound.values)
-              ChoiceChip(
-                label: Text(b.label),
-                selected: beat.bassSound == b,
-                onSelected: (_) {
-                  beat.bassSound = b;
-                  _changed();
-                },
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        for (var row = Beat.bassRows - 1; row >= 0; row--)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 1.5),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 78,
-                  child: Text(
-                    midiName(beat.bassMidi(row)),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: row % 7 == 0 ? FontWeight.w800 : FontWeight.w500,
-                      color: row % 7 == 0 ? s.secondary : cs.onSurfaceVariant,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: PopupMenuButton<int>(
+                  tooltip: 'Đổi hợp âm ô ${slot + 1}',
+                  onSelected: (v) {
+                    if (v < 0) {
+                      pat.progression.removeAt(slot);
+                    } else {
+                      pat.progression[slot] = v;
+                      _audition(BeatEngine.chordNote(beat.chordSound, beat.chordMidis(v), _barSec / 2));
+                    }
+                    _changed();
+                  },
+                  itemBuilder: (_) => [
+                    for (var d = 0; d < 7; d++) PopupMenuItem(value: d, child: Text('${beat.chordRoman(d)}  ·  ${beat.chordName(d)}')),
+                    if (pat.progression.length > 1) ...[const PopupMenuDivider(), const PopupMenuItem(value: -1, child: Text('Bỏ ô này'))],
+                  ],
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: active == slot ? color : color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 14),
+                      border: Border.all(color: color.withValues(alpha: 0.5)),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          beat.chordName(pat.progression[slot]),
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: active == slot ? Colors.white : s.text),
+                        ),
+                        Text(
+                          beat.chordRoman(pat.progression[slot]),
+                          style: TextStyle(fontSize: 11, color: active == slot ? Colors.white : s.textMuted),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                for (var i = 0; i < Beat.steps; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => _setBass(i, row),
-                      child: SizedBox(
-                        height: 20,
-                        child: _cell(
-                          on: beat.bass[i] == row || sustain[i] == row,
-                          strength: beat.bass[i] == row ? 1 : 0.35,
-                          i: i,
-                          muted: isMuted,
-                          cs: cs,
-                          color: s.secondary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
+            ),
+          if (pat.progression.length < Pattern.maxChords)
+            IconButton.outlined(
+              tooltip: 'Thêm hợp âm',
+              onPressed: () {
+                pat.progression.add(pat.progression.last);
+                _changed();
+              },
+              icon: const Icon(Icons.add),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          FilledButton.tonalIcon(
+            onPressed: _showSuggestions,
+            icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
+            label: const Text('Gợi ý vòng hợp âm'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _auditionProgression(List.of(pat.progression)),
+            icon: const Icon(Icons.hearing_rounded, size: 18),
+            label: const Text('Nghe vòng'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _gridRow(
+        label: Text('Nhịp đánh', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        on: (i) => pat.chordHits[i] || held[i],
+        strength: (i) => pat.chordHits[i] ? 1 : 0.3,
+        onTap: (i) {
+          pat.chordHits[i] = !pat.chordHits[i];
+          _changed();
+        },
+        muted: beat.muted.contains(chordTrack),
+        color: color,
+        cs: cs,
+        height: 26,
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final (name, rhythm) in chordRhythms)
+            ActionChip(
+              label: Text(name, style: const TextStyle(fontSize: 12)),
+              onPressed: () {
+                for (var i = 0; i < Pattern.steps; i++) {
+                  pat.chordHits[i] = rhythm[i] == 'x';
+                }
+                _changed();
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final c in ChordSound.values)
+            ChoiceChip(
+              label: Text(c.label),
+              selected: beat.chordSound == c,
+              onSelected: (_) {
+                beat.chordSound = c;
+                _changed();
+              },
+            ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _bassSection(ColorScheme cs, TextTheme tt, StyleTokens s) {
+    final isMuted = beat.muted.contains(bassTrack);
+    final sustain = List.filled(Pattern.steps, -1);
+    for (var i = 0; i < Pattern.steps; i++) {
+      if (pat.bass[i] < 0) continue;
+      for (var k = 1; k < BeatEngine.noteLength(pat.bass, i); k++) {
+        sustain[i + k] = pat.bass[i];
+      }
+    }
+    final firstChord = pat.chordAt(0);
+    return [
+      _sectionHeader(Icons.graphic_eq_rounded, 'Bassline', s.secondary, tt, track: bassTrack),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final b in BassSound.values)
+            ChoiceChip(
+              label: Text(b.label),
+              selected: beat.bassSound == b,
+              onSelected: (_) {
+                beat.bassSound = b;
+                _changed();
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      for (var row = Pattern.bassRows - 1; row >= 0; row--)
+        _gridRow(
+          label: Text(
+            '${row == 0 || row == 7 ? 'Gốc' : '${row + 1}'} · ${midiName(beat.bassMidi(row, chordDegree: firstChord))}',
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: row % 7 == 0 ? FontWeight.w800 : FontWeight.w500,
+              color: row % 7 == 0 ? s.secondary : cs.onSurfaceVariant,
             ),
           ),
-        const SizedBox(height: 4),
-        Text(
-          'Mỗi hàng là một nốt trong âm giai đã chọn (đậm = chủ âm). Nốt tự ngân tới nốt kế tiếp (tối đa 4 bước).',
-          style: tt.bodySmall?.copyWith(color: s.textMuted),
+          on: (i) => pat.bass[i] == row || sustain[i] == row,
+          strength: (i) => pat.bass[i] == row ? 1 : 0.35,
+          onTap: (i) => _setBass(i, row),
+          muted: isMuted,
+          color: s.secondary,
+          cs: cs,
         ),
-      ],
-    );
+      const SizedBox(height: 4),
+      Text(
+        'Bass đi theo hợp âm: hàng “Gốc” là nốt gốc của hợp âm đang chơi, các hàng khác tính theo bậc từ nốt gốc '
+        '(tên nốt hiển thị theo hợp âm đầu ${beat.chordName(firstChord)}). Nốt tự ngân tới nốt kế tiếp.',
+        style: tt.bodySmall?.copyWith(color: s.textMuted),
+      ),
+    ];
+  }
+
+  List<Widget> _melodySection(ColorScheme cs, TextTheme tt, StyleTokens s) {
+    final color = s.levelColor(0);
+    final isMuted = beat.muted.contains(melodyTrack);
+    final sustain = List.filled(Pattern.steps, -1);
+    for (var i = 0; i < Pattern.steps; i++) {
+      if (pat.melody[i] < 0) continue;
+      for (var k = 1; k < BeatEngine.noteLength(pat.melody, i, max: 8); k++) {
+        sustain[i + k] = pat.melody[i];
+      }
+    }
+    return [
+      _sectionHeader(Icons.music_note_rounded, 'Giai điệu', color, tt, track: melodyTrack),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final l in LeadSound.values)
+            ChoiceChip(
+              label: Text(l.label),
+              selected: beat.leadSound == l,
+              onSelected: (_) {
+                beat.leadSound = l;
+                _changed();
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      for (var row = Pattern.melodyRows - 1; row >= 0; row--)
+        _gridRow(
+          label: Text(
+            midiName(beat.melodyMidi(row)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: row % 7 == 0 ? FontWeight.w800 : FontWeight.w500,
+              color: row % 7 == 0 ? color : cs.onSurfaceVariant,
+            ),
+          ),
+          on: (i) => pat.melody[i] == row || sustain[i] == row,
+          strength: (i) => pat.melody[i] == row ? 1 : 0.35,
+          onTap: (i) => _setMelody(i, row),
+          muted: isMuted,
+          color: color,
+          cs: cs,
+          height: 18,
+        ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          FilledButton.tonalIcon(
+            onPressed: () {
+              final m = BeatEngine.suggestMelody(beat, pat, _rnd);
+              pat.melody.setAll(0, m);
+              _changed();
+            },
+            icon: const Icon(Icons.casino_outlined, size: 18),
+            label: const Text('Gợi ý giai điệu'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () {
+              pat.melody.fillRange(0, Pattern.steps, -1);
+              _changed();
+            },
+            icon: const Icon(Icons.clear, size: 18),
+            label: const Text('Xóa giai điệu'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Các hàng là nốt trong âm giai ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} (đậm = chủ âm) nên luôn “đúng giọng”. '
+        'Giai điệu 1 ô nhịp lặp lại trên mọi hợp âm — kiểu riff/motif rất phổ biến.',
+        style: tt.bodySmall?.copyWith(color: s.textMuted),
+      ),
+    ];
   }
 
   Widget _mixer(TextTheme tt) {
     final s = context.style;
-    final channels = [for (final d in tracks) (trackKey(d), d.label), (bassTrack, 'Bass')];
+    final channels = [
+      for (final d in tracks) (trackKey(d), d.label),
+      (bassTrack, 'Bass'),
+      (chordTrack, 'Hợp âm'),
+      (melodyTrack, 'Giai điệu'),
+    ];
     return Card(
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -653,195 +1274,6 @@ class _SequencerToolState extends State<SequencerTool> {
                 ],
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BeatLibrary extends StatelessWidget {
-  final ValueChanged<Beat> onOpen;
-  const _BeatLibrary({required this.onOpen});
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final s = context.style;
-    return ListenableBuilder(
-      listenable: BeatStore.instance,
-      builder: (context, _) {
-        final beats = BeatStore.instance.beats;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Beat của tôi', style: tt.titleLarge),
-              ),
-              if (beats.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                  child: Text(
-                    'Chưa có beat nào. Bấm “Lưu” để cất beat bạn đang làm vào đây.',
-                    style: tt.bodyMedium?.copyWith(color: s.textMuted),
-                  ),
-                )
-              else
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: [
-                      for (final b in beats)
-                        ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: s.primary.withValues(alpha: 0.15),
-                            child: Icon(Icons.music_note_rounded, color: s.primary),
-                          ),
-                          title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: Text(
-                            '${b.bpm.round()} BPM · ${noteNames[b.keyRoot]} ${b.minor ? 'thứ' : 'trưởng'} · '
-                            '${b.savedAt.day}/${b.savedAt.month}/${b.savedAt.year}',
-                          ),
-                          onTap: () => onOpen(b),
-                          trailing: IconButton(
-                            tooltip: 'Xóa ${b.name}',
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () async {
-                              final ok = await showDialog<bool>(
-                                context: context,
-                                builder: (c) => AlertDialog(
-                                  title: Text('Xóa “${b.name}”?'),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-                                    FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa')),
-                                  ],
-                                ),
-                              );
-                              if (ok == true) await BeatStore.instance.delete(b.name);
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ExportSheet extends StatefulWidget {
-  final Beat beat;
-  const _ExportSheet({required this.beat});
-
-  @override
-  State<_ExportSheet> createState() => _ExportSheetState();
-}
-
-class _ExportSheetState extends State<_ExportSheet> {
-  int bars = 4;
-  bool busy = false;
-
-  Future<void> _do(bool midi) async {
-    setState(() => busy = true);
-    final b = widget.beat;
-    final bytes = midi ? BeatEngine.exportMidi(b, bars: bars) : BeatEngine.exportWav(b, bars: bars);
-    final name = BeatEngine.fileName(b, midi ? 'mid' : 'wav');
-    final ok = await FileShare.share(bytes, name, midi ? 'audio/midi' : 'audio/wav', text: '${b.name} · ${b.bpm.round()} BPM');
-    if (!mounted) return;
-    setState(() => busy = false);
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    messenger
-      ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(ok ? 'Đã xuất $name' : 'Không xuất được file trên thiết bị này')));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final s = context.style;
-    final sec = 60 / widget.beat.bpm * 4 * bars;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Xuất beat', style: tt.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              'Độ dài: $bars ô nhịp ≈ ${sec.toStringAsFixed(1)} giây — lặp liền mạch.',
-              style: tt.bodySmall?.copyWith(color: s.textMuted),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 1, label: Text('1 ô nhịp')),
-                  ButtonSegment(value: 4, label: Text('4 ô nhịp')),
-                  ButtonSegment(value: 8, label: Text('8 ô nhịp')),
-                ],
-                selected: {bars},
-                onSelectionChanged: (v) => setState(() => bars = v.first),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _option(
-              icon: Icons.graphic_eq_rounded,
-              title: 'WAV – file âm thanh',
-              subtitle: '44.1 kHz/16-bit. Nghe ngay, gửi bạn bè, kéo vào DAW làm loop.',
-              onTap: busy ? null : () => _do(false),
-            ),
-            const SizedBox(height: 10),
-            _option(
-              icon: Icons.piano_rounded,
-              title: 'MIDI – nốt nhạc cho DAW',
-              subtitle: 'Track trống (General MIDI, kênh 10) + track bass. Mở trong FL Studio, Ableton, Logic… để thay tiếng.',
-              onTap: busy ? null : () => _do(true),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _option({required IconData icon, required String title, required String subtitle, VoidCallback? onTap}) {
-    final s = context.style;
-    return Material(
-      color: Color.alphaBlend(s.card, s.cardHigh),
-      borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(icon, color: s.primary, size: 28),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: TextStyle(fontSize: 12, color: s.textMuted)),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: s.textMuted),
-            ],
-          ),
         ),
       ),
     );

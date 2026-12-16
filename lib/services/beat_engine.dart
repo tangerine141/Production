@@ -4,6 +4,15 @@ import 'dart:typed_data';
 import '../models/beat.dart';
 import 'dsp.dart';
 
+/// Một ô nhịp sẽ được phát: pattern nào, ô thứ mấy trong vòng hợp âm, lớp nào bật.
+class BarPlay {
+  final Pattern pattern;
+  final int bar; // vị trí trong vòng hợp âm
+  final Set<Layer> layers;
+  final int section; // chỉ số đoạn trong bài (-1 = không thuộc bài)
+  const BarPlay(this.pattern, this.bar, this.layers, {this.section = -1});
+}
+
 /// Dựng âm thanh và xuất file cho [Beat].
 abstract final class BeatEngine {
   static const _drumGain = {
@@ -16,34 +25,132 @@ abstract final class BeatEngine {
   };
 
   static double stepSec(Beat b) => 60 / b.bpm / 4;
+  static double barSec(Beat b) => 60 / b.bpm * 4;
+  static int barSamples(Beat b) => (barSec(b) * kSampleRate).round();
 
-  /// Vị trí (giây) của bước [i], đã tính swing (bước lẻ bị đẩy trễ).
+  /// Vị trí (giây) của bước [i] trong ô nhịp, đã tính swing (bước lẻ bị đẩy trễ).
   static double stepTime(Beat b, int i) => (i + (i.isOdd ? b.swing * 0.5 : 0)) * stepSec(b);
 
-  /// Độ dài (số bước) của nốt bass ở bước [i]: kéo tới nốt kế tiếp, tối đa 4 bước.
-  static int bassLength(Beat b, int i) {
+  /// Độ dài (số bước) của nốt ở bước [i] trong [line]: kéo tới nốt kế tiếp, tối đa [max] bước, dừng ở cuối ô nhịp.
+  static int noteLength(List<int> line, int i, {int max = 4}) {
     var n = 1;
-    while (n < 4 && b.bass[(i + n) % Beat.steps] < 0 && i + n < Beat.steps) {
+    while (n < max && i + n < Pattern.steps && line[i + n] < 0) {
       n++;
     }
     return n;
   }
 
-  static final Map<String, Float32List> _bassCache = {};
+  /// Giữ tương thích: độ dài nốt bass của pattern đang chỉnh.
+  static int bassLength(Beat b, int i) => noteLength(b.bass, i);
+
+  /// Hợp âm đánh ở bước [i] ngân tới lần đánh kế tiếp (hoặc hết ô nhịp).
+  static int chordLength(Pattern p, int i) {
+    var n = 1;
+    while (i + n < Pattern.steps && !p.chordHits[i + n]) {
+      n++;
+    }
+    return n;
+  }
+
+  // ---------------------------------------------------------------- âm sắc
+  static final Map<String, Float32List> _cache = {};
+
+  static Float32List _cached(String key, Float32List Function() make) {
+    if (_cache.length > 512) _cache.clear();
+    return _cache.putIfAbsent(key, make);
+  }
 
   /// Một nốt bass đã dựng sẵn (có cache).
-  static Float32List bassNote(BassSound sound, int midi, double seconds) {
-    final key = '${sound.name}:$midi:${seconds.toStringAsFixed(3)}';
-    if (_bassCache.length > 256) _bassCache.clear();
-    return _bassCache.putIfAbsent(key, () => _renderBass(sound, midi, seconds));
-  }
+  static Float32List bassNote(BassSound sound, int midi, double seconds) =>
+      _cached('b:${sound.name}:$midi:${seconds.toStringAsFixed(3)}', () => _renderBass(sound, midi, seconds));
+
+  static Float32List chordNote(ChordSound sound, List<int> notes, double seconds) =>
+      _cached('c:${sound.name}:${notes.join(',')}:${seconds.toStringAsFixed(3)}', () {
+        final patch = switch (sound) {
+          ChordSound.keys => const SynthPatch(
+            wave: Wave.triangle,
+            cutoff: 3500,
+            amp: Adsr(attack: 0.004, decay: 0.9, sustain: 0.35, release: 0.25),
+          ),
+          ChordSound.pad => const SynthPatch(
+            wave: Wave.saw,
+            unison: 3,
+            detuneCents: 12,
+            cutoff: 1400,
+            resonance: 0.8,
+            amp: Adsr(attack: 0.25, decay: 0.4, sustain: 0.85, release: 0.6),
+          ),
+          ChordSound.pluck => const SynthPatch(
+            wave: Wave.saw,
+            unison: 2,
+            detuneCents: 8,
+            cutoff: 600,
+            resonance: 1.4,
+            filterEnvAmount: 3.5,
+            filterEnv: Adsr(attack: 0.001, decay: 0.25, sustain: 0, release: 0.15),
+            amp: Adsr(attack: 0.001, decay: 0.35, sustain: 0.1, release: 0.15),
+          ),
+          ChordSound.stab => const SynthPatch(
+            wave: Wave.saw,
+            unison: 3,
+            detuneCents: 15,
+            cutoff: 1200,
+            resonance: 1.2,
+            filterEnvAmount: 2.5,
+            filterEnv: Adsr(attack: 0.001, decay: 0.12, sustain: 0, release: 0.08),
+            amp: Adsr(attack: 0.002, decay: 0.15, sustain: 0.0, release: 0.08),
+          ),
+        };
+        final hold = sound == ChordSound.stab ? math.min(seconds, 0.22) : seconds;
+        return renderNotes([for (final n in notes) midiToFreq(n)], patch, hold: hold);
+      });
+
+  static Float32List leadNote(LeadSound sound, int midi, double seconds) =>
+      _cached('l:${sound.name}:$midi:${seconds.toStringAsFixed(3)}', () {
+        final f = midiToFreq(midi);
+        if (sound == LeadSound.bell) {
+          // Chuông FM đơn giản: sine điều chế bởi sine tỉ lệ 3.5, tắt dần.
+          final n = ((seconds + 0.6) * kSampleRate).round();
+          final out = Float32List(n);
+          for (var i = 0; i < n; i++) {
+            final t = i / kSampleRate;
+            final env = math.min(1.0, t / 0.002) * math.exp(-t * 3.2);
+            final mod = math.sin(2 * math.pi * f * 3.5 * t) * 2.2 * math.exp(-t * 6);
+            out[i] = math.sin(2 * math.pi * f * t + mod) * env;
+          }
+          normalize(out, peakDb: -3);
+          return out;
+        }
+        final patch = switch (sound) {
+          LeadSound.saw => const SynthPatch(
+            wave: Wave.saw,
+            unison: 2,
+            detuneCents: 10,
+            cutoff: 3000,
+            amp: Adsr(attack: 0.005, decay: 0.2, sustain: 0.7, release: 0.12),
+          ),
+          LeadSound.flute => const SynthPatch(
+            wave: Wave.sine,
+            cutoff: 20000,
+            amp: Adsr(attack: 0.04, decay: 0.2, sustain: 0.8, release: 0.15),
+          ),
+          _ => const SynthPatch(
+            wave: Wave.square,
+            cutoff: 900,
+            filterEnvAmount: 3,
+            filterEnv: Adsr(attack: 0.001, decay: 0.2, sustain: 0, release: 0.1),
+            amp: Adsr(attack: 0.001, decay: 0.3, sustain: 0.15, release: 0.12),
+          ),
+        };
+        return renderNotes([f], patch, hold: seconds);
+      });
 
   static Float32List _renderBass(BassSound sound, int midi, double hold) {
     final f = midiToFreq(midi);
     switch (sound) {
       case BassSound.sub808:
         // Sine có “pitch drop” ở đầu nốt + bão hòa nhẹ — tiếng 808 kinh điển.
-        final rel = 0.06;
+        const rel = 0.06;
         final n = ((hold + rel) * kSampleRate).round();
         final out = Float32List(n);
         var phase = 0.0;
@@ -100,53 +207,127 @@ abstract final class BeatEngine {
     }
   }
 
-  /// Dựng 1 ô nhịp (16 bước). Phần đuôi âm thanh vòng về đầu để lặp liền mạch.
-  static Float32List renderBar(Beat b) {
+  // ---------------------------------------------------------------- kế hoạch phát
+  /// [bars] ô nhịp của pattern [p] (mặc định: pattern đang chỉnh), lặp vòng hợp âm.
+  static List<BarPlay> patternPlan(Beat b, {Pattern? p, int? bars}) {
+    final pat = p ?? b.pattern;
+    return [
+      for (var i = 0; i < (bars ?? pat.bars); i++) BarPlay(pat, i % pat.bars, {...Layer.values}),
+    ];
+  }
+
+  /// Toàn bộ bài theo các đoạn.
+  static List<BarPlay> songPlan(Beat b) => [
+    for (var s = 0; s < b.song.length; s++)
+      for (var i = 0; i < b.song[s].bars; i++)
+        BarPlay(b.patterns[b.song[s].pattern.clamp(0, b.patterns.length - 1)], i, b.song[s].layers, section: s),
+  ];
+
+  static bool _on(Beat b, BarPlay play, Layer layer, String track) => play.layers.contains(layer) && !b.muted.contains(track);
+
+  /// Trộn nguồn vào buffer; [wrap] = phần đuôi quay về đầu (dùng cho vòng lặp).
+  static void _mix(Float32List dst, Float32List src, int start, double gain, bool wrap) {
+    for (var i = 0; i < src.length; i++) {
+      var j = start + i;
+      if (j >= dst.length) {
+        if (!wrap) return;
+        j %= dst.length;
+      }
+      dst[j] += src[i] * gain;
+    }
+  }
+
+  static void _renderBar(Beat b, BarPlay play, Float32List buf, int offset, bool wrap) {
+    final p = play.pattern;
     final step = stepSec(b);
-    final len = (step * Beat.steps * kSampleRate).round();
-    final buf = Float32List(len);
-    for (final d in DrumSound.values) {
-      final k = trackKey(d);
-      if (b.muted.contains(k)) continue;
-      final sample = drum(d);
-      final g = _drumGain[d]! * b.vol(k) / 0.8;
-      for (var i = 0; i < Beat.steps; i++) {
-        final v = b.drums[d]![i];
-        if (v <= 0) continue;
-        mixInto(buf, sample, (stepTime(b, i) * kSampleRate).round(), v * g);
+    int at(int i) => offset + (stepTime(b, i) * kSampleRate).round();
+    // Trống
+    if (play.layers.contains(Layer.drums)) {
+      for (final d in DrumSound.values) {
+        final k = trackKey(d);
+        if (b.muted.contains(k)) continue;
+        final sample = drum(d);
+        final g = _drumGain[d]! * b.vol(k) / 0.8;
+        for (var i = 0; i < Pattern.steps; i++) {
+          final v = p.drums[d]![i];
+          if (v > 0) _mix(buf, sample, at(i), v * g, wrap);
+        }
       }
     }
-    if (!b.muted.contains(bassTrack)) {
+    final chordDeg = p.chordAt(play.bar);
+    // Bass đi theo nốt gốc của hợp âm.
+    if (_on(b, play, Layer.bass, bassTrack)) {
       final g = 0.55 * b.vol(bassTrack) / 0.8;
-      for (var i = 0; i < Beat.steps; i++) {
-        final row = b.bass[i];
+      for (var i = 0; i < Pattern.steps; i++) {
+        final row = p.bass[i];
         if (row < 0) continue;
-        final hold = bassLength(b, i) * step * 0.92;
-        mixInto(buf, bassNote(b.bassSound, b.bassMidi(row), hold), (stepTime(b, i) * kSampleRate).round(), g);
+        final hold = noteLength(p.bass, i) * step * 0.92;
+        _mix(buf, bassNote(b.bassSound, b.bassMidi(row, chordDegree: chordDeg), hold), at(i), g, wrap);
       }
     }
-    // Limiter mềm để tránh clipping.
+    // Hợp âm
+    if (_on(b, play, Layer.chords, chordTrack)) {
+      final g = 0.32 * b.vol(chordTrack) / 0.8;
+      final notes = b.chordMidis(chordDeg);
+      for (var i = 0; i < Pattern.steps; i++) {
+        if (!p.chordHits[i]) continue;
+        final hold = chordLength(p, i) * step * 0.95;
+        _mix(buf, chordNote(b.chordSound, notes, hold), at(i), g, wrap);
+      }
+    }
+    // Giai điệu
+    if (_on(b, play, Layer.melody, melodyTrack)) {
+      final g = 0.3 * b.vol(melodyTrack) / 0.8;
+      for (var i = 0; i < Pattern.steps; i++) {
+        final row = p.melody[i];
+        if (row < 0) continue;
+        final hold = noteLength(p.melody, i, max: 8) * step * 0.9;
+        _mix(buf, leadNote(b.leadSound, b.melodyMidi(row), hold), at(i), g, wrap);
+      }
+    }
+  }
+
+  static void _limit(Float32List buf) {
     for (var i = 0; i < buf.length; i++) {
       buf[i] = (2 / math.pi) * math.atan(buf[i] * 1.4);
+    }
+  }
+
+  /// Dựng một danh sách ô nhịp. [loop] = độ dài đúng bằng số ô nhịp, đuôi vòng về đầu;
+  /// ngược lại thêm 2 giây đuôi cho reverb/release rồi fade.
+  static Float32List renderPlan(Beat b, List<BarPlay> plan, {bool loop = true}) {
+    final bar = barSamples(b);
+    final tail = loop ? 0 : 2 * kSampleRate;
+    final buf = Float32List(math.max(1, plan.length * bar + tail));
+    for (var i = 0; i < plan.length; i++) {
+      _renderBar(b, plan[i], buf, i * bar, loop);
+    }
+    _limit(buf);
+    if (!loop) {
+      // Fade nhẹ phần đuôi để tránh click.
+      final n = math.min(tail, buf.length);
+      for (var i = 0; i < n; i++) {
+        buf[buf.length - 1 - i] *= i / n;
+      }
     }
     return buf;
   }
 
-  /// Dựng [bars] ô nhịp liên tiếp (file loop chuẩn, độ dài chính xác theo BPM).
-  static Float32List render(Beat b, {int bars = 1}) {
-    final bar = renderBar(b);
-    if (bars == 1) return bar;
-    final out = Float32List(bar.length * bars);
-    for (var i = 0; i < bars; i++) {
-      out.setAll(i * bar.length, bar);
-    }
-    return out;
-  }
+  /// Vòng lặp của pattern đang chỉnh (độ dài = số hợp âm × 1 ô nhịp).
+  static Float32List renderLoop(Beat b, {Pattern? p}) => renderPlan(b, patternPlan(b, p: p));
 
-  static Uint8List exportWav(Beat b, {int bars = 4}) => encodeWav(render(b, bars: bars));
+  /// 1 ô nhịp đầu của pattern đang chỉnh (giữ cho tương thích).
+  static Float32List renderBar(Beat b) => renderPlan(b, patternPlan(b, bars: 1));
+
+  /// Dựng [bars] ô nhịp pattern liên tiếp (file loop chuẩn, độ dài chính xác theo BPM).
+  static Float32List render(Beat b, {int bars = 1}) => renderPlan(b, patternPlan(b, bars: bars));
+
+  static Float32List renderSong(Beat b) => renderPlan(b, songPlan(b), loop: false);
+
+  static Uint8List exportWav(Beat b, {int bars = 4, bool song = false}) => encodeWav(song ? renderSong(b) : render(b, bars: bars));
 
   // =================================================================
-  // MIDI (Standard MIDI File, format 1): track tempo, track trống (kênh 10), track bass.
+  // MIDI (Standard MIDI File, format 1): tempo, trống (kênh 10), bass, hợp âm, giai điệu.
   static const ppq = 96;
   static const _gmDrum = {
     DrumSound.kick: 36,
@@ -156,10 +337,15 @@ abstract final class BeatEngine {
     DrumSound.openHat: 46,
     DrumSound.perc: 37,
   };
+  static const _chordProgram = {ChordSound.keys: 4, ChordSound.pad: 89, ChordSound.pluck: 46, ChordSound.stab: 62};
+  static const _leadProgram = {LeadSound.bell: 10, LeadSound.saw: 81, LeadSound.flute: 73, LeadSound.pluck: 46};
 
-  static int _tick(Beat b, int bar, int i) => bar * Beat.steps * (ppq ~/ 4) + ((i + (i.isOdd ? b.swing * 0.5 : 0)) * (ppq ~/ 4)).round();
+  static int _tick(Beat b, int bar, int i) => bar * Pattern.steps * (ppq ~/ 4) + ((i + (i.isOdd ? b.swing * 0.5 : 0)) * (ppq ~/ 4)).round();
 
-  static Uint8List exportMidi(Beat b, {int bars = 4}) {
+  static Uint8List exportMidi(Beat b, {int bars = 4, bool song = false}) =>
+      midiFromPlan(b, song ? songPlan(b) : patternPlan(b, bars: bars));
+
+  static Uint8List midiFromPlan(Beat b, List<BarPlay> plan) {
     final tempoTrack = <_Ev>[
       _Ev(0, [0xFF, 0x03, ..._text(b.name)]),
       _Ev(0, [0xFF, 0x51, 0x03, ..._u24((60000000 / b.bpm).round())]),
@@ -172,52 +358,90 @@ abstract final class BeatEngine {
       _Ev(0, [0xFF, 0x03, ..._text('Bass')]),
       _Ev(0, [0xC0, 38]), // GM: Synth Bass 1
     ];
+    final chords = <_Ev>[
+      _Ev(0, [0xFF, 0x03, ..._text('Chords')]),
+      _Ev(0, [0xC1, _chordProgram[b.chordSound]!]),
+    ];
+    final melody = <_Ev>[
+      _Ev(0, [0xFF, 0x03, ..._text('Melody')]),
+      _Ev(0, [0xC2, _leadProgram[b.leadSound]!]),
+    ];
     const stepTicks = ppq ~/ 4;
-    for (var bar = 0; bar < bars; bar++) {
-      for (final d in DrumSound.values) {
-        if (b.muted.contains(trackKey(d))) continue;
-        for (var i = 0; i < Beat.steps; i++) {
-          final v = b.drums[d]![i];
-          if (v <= 0) continue;
-          final t = _tick(b, bar, i);
-          final vel = (v * 110 * b.vol(trackKey(d)) / 0.8).round().clamp(1, 127);
-          drums
-            ..add(_Ev(t, [0x99, _gmDrum[d]!, vel]))
-            ..add(_Ev(t + stepTicks ~/ 2, [0x89, _gmDrum[d]!, 0]));
+    for (var bar = 0; bar < plan.length; bar++) {
+      final play = plan[bar];
+      final p = play.pattern;
+      final chordDeg = p.chordAt(play.bar);
+      if (play.layers.contains(Layer.drums)) {
+        for (final d in DrumSound.values) {
+          if (b.muted.contains(trackKey(d))) continue;
+          for (var i = 0; i < Pattern.steps; i++) {
+            final v = p.drums[d]![i];
+            if (v <= 0) continue;
+            final t = _tick(b, bar, i);
+            final vel = (v * 110 * b.vol(trackKey(d)) / 0.8).round().clamp(1, 127);
+            drums
+              ..add(_Ev(t, [0x99, _gmDrum[d]!, vel]))
+              ..add(_Ev(t + stepTicks ~/ 2, [0x89, _gmDrum[d]!, 0]));
+          }
         }
       }
-      if (!b.muted.contains(bassTrack)) {
-        for (var i = 0; i < Beat.steps; i++) {
-          final row = b.bass[i];
+      if (_on(b, play, Layer.bass, bassTrack)) {
+        for (var i = 0; i < Pattern.steps; i++) {
+          final row = p.bass[i];
           if (row < 0) continue;
           final t = _tick(b, bar, i);
-          final note = b.bassMidi(row);
+          final note = b.bassMidi(row, chordDegree: chordDeg);
           bass
             ..add(_Ev(t, [0x90, note, 100]))
-            ..add(_Ev(t + bassLength(b, i) * stepTicks - 2, [0x80, note, 0]));
+            ..add(_Ev(t + noteLength(p.bass, i) * stepTicks - 2, [0x80, note, 0]));
+        }
+      }
+      if (_on(b, play, Layer.chords, chordTrack)) {
+        for (var i = 0; i < Pattern.steps; i++) {
+          if (!p.chordHits[i]) continue;
+          final t = _tick(b, bar, i);
+          final len = chordLength(p, i) * stepTicks - 2;
+          for (final n in b.chordMidis(chordDeg)) {
+            chords
+              ..add(_Ev(t, [0x91, n, 85]))
+              ..add(_Ev(t + len, [0x81, n, 0]));
+          }
+        }
+      }
+      if (_on(b, play, Layer.melody, melodyTrack)) {
+        for (var i = 0; i < Pattern.steps; i++) {
+          final row = p.melody[i];
+          if (row < 0) continue;
+          final t = _tick(b, bar, i);
+          final note = b.melodyMidi(row);
+          melody
+            ..add(_Ev(t, [0x92, note, 95]))
+            ..add(_Ev(t + noteLength(p.melody, i, max: 8) * stepTicks - 2, [0x82, note, 0]));
         }
       }
     }
     final out = BytesBuilder()
       ..add(_text('MThd', raw: true))
       ..add(_u32(6))
-      ..add([0, 1, 0, 3, ppq >> 8, ppq & 0xFF]);
-    for (final tr in [tempoTrack, drums, bass]) {
+      ..add([0, 1, 0, 5, ppq >> 8, ppq & 0xFF]);
+    for (final tr in [tempoTrack, drums, bass, chords, melody]) {
       out.add(_track(tr));
     }
     return out.toBytes();
   }
 
   static List<int> _track(List<_Ev> evs) {
-    // Sắp theo thời gian; note-off trước note-on khi trùng thời điểm.
-    evs.sort((a, b) {
-      final c = a.tick.compareTo(b.tick);
+    // Sắp theo thời gian; note-off trước note-on khi trùng thời điểm (sort ổn định nhờ chỉ số gốc).
+    final indexed = [for (var i = 0; i < evs.length; i++) (i, evs[i])];
+    indexed.sort((a, b) {
+      final c = a.$2.tick.compareTo(b.$2.tick);
       if (c != 0) return c;
-      return _isOff(a).compareTo(_isOff(b)) * -1;
+      final o = _isOff(b.$2).compareTo(_isOff(a.$2));
+      return o != 0 ? o : a.$1.compareTo(b.$1);
     });
     final data = <int>[];
     var last = 0;
-    for (final e in evs) {
+    for (final (_, e) in indexed) {
       data
         ..addAll(_vlq(e.tick - last))
         ..addAll(e.bytes);
@@ -265,9 +489,48 @@ abstract final class BeatEngine {
     return sb.toString();
   }
 
-  static String fileName(Beat b, String ext) {
+  static String fileName(Beat b, String ext, {bool song = false}) {
     final base = asciiName(b.name).replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
-    return '${base.isEmpty ? 'beat' : base}_${b.bpm.round()}bpm.$ext';
+    return '${base.isEmpty ? 'beat' : base}${song ? '_full' : ''}_${b.bpm.round()}bpm.$ext';
+  }
+
+  // =================================================================
+  /// Gợi ý giai điệu: nhịp điệu mẫu + nốt ưu tiên nốt trong hợp âm đầu, đi liền bậc.
+  static List<int> suggestMelody(Beat b, Pattern p, math.Random rnd) {
+    const rhythms = [
+      'x.x.x...x.x.x...',
+      'x..x..x.x..x..x.',
+      'x...x.x.x...x...',
+      '..x.x..x..x.x...',
+      'x.x...x.x.x.x...',
+      'x..x....x..x.x..',
+    ];
+    final rhythm = rhythms[rnd.nextInt(rhythms.length)];
+    final c = p.chordAt(0);
+    // Các bậc thuộc hợp âm đầu, quy về khoảng 0..9.
+    final chordTones = <int>{
+      for (final t in [0, 2, 4, 7, 9]) (c + t) % 7,
+      for (final t in [0, 2, 4]) (c + t) % 7 + 7,
+    }.where((d) => d < Pattern.melodyRows).toList()..sort();
+    final out = List.filled(Pattern.steps, -1);
+    var cur = chordTones[rnd.nextInt(chordTones.length)];
+    var count = 0;
+    for (var i = 0; i < Pattern.steps; i++) {
+      if (rhythm[i] != 'x') continue;
+      final strong = i % 4 == 0;
+      if (count > 0) {
+        if (strong) {
+          // Phách mạnh: nhảy tới nốt hợp âm gần nhất.
+          chordTones.sort((a, b2) => (a - cur).abs().compareTo((b2 - cur).abs()));
+          cur = chordTones[rnd.nextInt(math.min(2, chordTones.length))];
+        } else {
+          cur = (cur + (rnd.nextBool() ? 1 : -1) * (rnd.nextInt(3) == 0 ? 2 : 1)).clamp(0, Pattern.melodyRows - 1);
+        }
+      }
+      out[i] = cur;
+      count++;
+    }
+    return out;
   }
 }
 

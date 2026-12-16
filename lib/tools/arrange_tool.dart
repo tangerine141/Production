@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_style.dart';
+import 'sequencer_tool.dart';
+import 'tool_registry.dart';
 
 /// Một đoạn trong bố cục bài hát.
 class Section {
@@ -27,15 +29,15 @@ const sectionTips = {
   'B': 'Ý nhạc tương phản (đổi hợp âm/giai điệu).',
 };
 
-class _Template {
+class SongTemplate {
   final String name;
   final int bpm;
   final List<Section> sections;
-  const _Template(this.name, this.bpm, this.sections);
+  const SongTemplate(this.name, this.bpm, this.sections);
 }
 
-final _templates = [
-  _Template('Pop / V-pop', 100, [
+final songTemplates = [
+  SongTemplate('Pop / V-pop', 100, [
     Section('Intro', 8, 2),
     Section('Verse', 16, 2),
     Section('Pre-chorus', 8, 3),
@@ -47,7 +49,7 @@ final _templates = [
     Section('Chorus', 16, 5),
     Section('Outro', 8, 1),
   ]),
-  _Template('EDM / House', 126, [
+  SongTemplate('EDM / House', 126, [
     Section('Intro', 16, 2),
     Section('Breakdown', 16, 2),
     Section('Build-up', 8, 4),
@@ -57,7 +59,7 @@ final _templates = [
     Section('Drop', 16, 5),
     Section('Outro', 16, 2),
   ]),
-  _Template('Hip-hop / Trap', 140, [
+  SongTemplate('Hip-hop / Trap', 140, [
     Section('Intro', 4, 2),
     Section('Hook', 8, 5),
     Section('Verse', 16, 3),
@@ -66,7 +68,7 @@ final _templates = [
     Section('Hook', 8, 5),
     Section('Outro', 4, 1),
   ]),
-  _Template('Lofi', 80, [
+  SongTemplate('Lofi', 80, [
     Section('Intro', 4, 1),
     Section('A', 8, 2),
     Section('A', 8, 3),
@@ -74,7 +76,7 @@ final _templates = [
     Section('A', 8, 2),
     Section('Outro', 4, 1),
   ]),
-  _Template('Ballad', 72, [
+  SongTemplate('Ballad', 72, [
     Section('Intro', 4, 1),
     Section('Verse', 8, 2),
     Section('Verse', 8, 2),
@@ -100,7 +102,7 @@ const _short = {
   'Outro': 'Out',
 };
 
-const _palette = [
+const sectionPalette = [
   ('Intro', 2),
   ('Verse', 2),
   ('Pre-chorus', 3),
@@ -141,8 +143,8 @@ class _ArrangeToolState extends State<ArrangeTool> {
 
   void _load(int i) {
     template = i;
-    bpm = _templates[i].bpm.toDouble();
-    sections = [for (final s in _templates[i].sections) s.copy()];
+    bpm = songTemplates[i].bpm.toDouble();
+    sections = [for (final s in songTemplates[i].sections) s.copy()];
     selected = null;
   }
 
@@ -165,8 +167,8 @@ class _ArrangeToolState extends State<ArrangeTool> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (var i = 0; i < _templates.length; i++)
-              ChoiceChip(label: Text(_templates[i].name), selected: template == i, onSelected: (_) => setState(() => _load(i))),
+            for (var i = 0; i < songTemplates.length; i++)
+              ChoiceChip(label: Text(songTemplates[i].name), selected: template == i, onSelected: (_) => setState(() => _load(i))),
           ],
         ),
         const SizedBox(height: 12),
@@ -237,13 +239,28 @@ class _ArrangeToolState extends State<ArrangeTool> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final (name, e) in _palette)
+            for (final (name, e) in sectionPalette)
               ActionChip(
                 avatar: const Icon(Icons.add, size: 16),
                 label: Text(name),
                 onPressed: () => setState(() => sections.add(Section(name, 8, e))),
               ),
           ],
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: sections.isEmpty
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ToolScreen(
+                      tool: toolById('sequencer')!,
+                      child: SequencerTool(initialSections: [for (final s in sections) s.copy()]),
+                    ),
+                  ),
+                ),
+          icon: const Icon(Icons.queue_music_rounded),
+          label: const Text('Dựng bài này trong Beat Studio'),
         ),
         const SizedBox(height: 16),
         Card(

@@ -131,7 +131,10 @@ void openTool(BuildContext context, String id) {
 
 class ToolScreen extends StatefulWidget {
   final ToolInfo tool;
-  const ToolScreen({super.key, required this.tool});
+
+  /// Nội dung thay thế (vd. Beat Studio mở sẵn một bố cục bài).
+  final Widget? child;
+  const ToolScreen({super.key, required this.tool, this.child});
 
   @override
   State<ToolScreen> createState() => _ToolScreenState();
@@ -158,7 +161,7 @@ class _ToolScreenState extends State<ToolScreen> {
           ],
         ),
       ),
-      body: SafeArea(top: false, child: MaxWidth(child: tool.builder(context))),
+      body: SafeArea(top: false, child: MaxWidth(child: widget.child ?? tool.builder(context))),
     );
   }
 }

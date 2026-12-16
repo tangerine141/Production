@@ -174,17 +174,17 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('Drum Sequencer: phát vòng đúng độ dài, đổi pattern giữ nhịp, dừng', (t) async {
+  testWidgets('Beat Studio: phát vòng đúng độ dài, đổi pattern giữ nhịp, dừng', (t) async {
     await openTool(t, 'sequencer');
     await tapText(t, 'Trap'); // 140 BPM
     await tapText(t, 'Phát');
     await t.pump(const Duration(milliseconds: 300));
     expect(played.last.$1, 'loop');
-    expect(played.last.$2.length / kSampleRate, closeTo(60 / 140 * 4, 0.001));
+    expect(played.last.$2.length / kSampleRate, closeTo(60 / 140 * 4 * 2, 0.001)); // Trap: vòng 2 hợp âm = 2 ô nhịp
     await tapText(t, 'House'); // đổi BPM khi đang phát → render lại
     await t.pump(const Duration(milliseconds: 400));
     expect(played.where((e) => e.$1 == 'loop').length, greaterThanOrEqualTo(2));
-    expect(played.last.$2.length / kSampleRate, closeTo(60 / 124 * 4, 0.001));
+    expect(played.last.$2.length / kSampleRate, closeTo(60 / 124 * 4 * 4, 0.001)); // House: Am–F–C–G
     await tapText(t, 'Dừng');
     expect(stops, greaterThan(0));
     await t.pump(const Duration(seconds: 1));

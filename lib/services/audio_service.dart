@@ -44,6 +44,18 @@ class AudioService {
     }
   }
 
+  /// Phát một bản dài một lần (cả bài) trên kênh loop, để nút Dừng dùng chung.
+  Future<void> playTrack(Float32List samples) async {
+    if (testHook != null) return testHook!('track', samples, Duration.zero);
+    try {
+      await _loop.stop();
+      await _loop.setReleaseMode(ReleaseMode.stop);
+      await _loop.play(BytesSource(encodeWav(samples), mimeType: 'audio/wav'));
+    } catch (e) {
+      debugPrint('Audio error: $e');
+    }
+  }
+
   Future<void> stopLoop() async {
     if (testHook != null) return testStopHook?.call();
     try {

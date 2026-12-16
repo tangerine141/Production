@@ -262,7 +262,7 @@ void main() {
       b.drums[DrumSound.perc]![3] = 1; // bước lẻ → bị swing đẩy trễ
       final m = parseMidi(BeatEngine.exportMidi(b, bars: 2));
       expect(m.format, 1);
-      expect(m.tracks, 3);
+      expect(m.tracks, 5); // tempo, trống, bass, hợp âm, giai điệu
       expect(m.tempo, (60000000 / 90).round());
       final drumHits = b.drums.values.fold<int>(0, (a, r) => a + r.where((v) => v > 0).length);
       final drums = m.notes.where((n) => n.$1 == 1).toList();
@@ -371,10 +371,10 @@ void main() {
       await open(t);
       await t.tap(find.text('Xóa'));
       await t.pumpAndSettle();
-      // Hàng A3 (chủ âm cao): bấm ô đầu tiên.
-      final label = find.text('A3');
+      // Hàng “Gốc · A3” (nốt gốc cao của hợp âm Am): bấm ô đầu tiên.
+      final label = find.text('Gốc · A3');
       await t.scrollUntilVisible(label, 200, scrollable: find.byType(Scrollable).first);
-      await t.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await t.ensureVisible(label);
       await t.pumpAndSettle();
       final row = t.getRect(label);
       await t.tapAt(Offset(row.left + 78 + 6, row.center.dy));
