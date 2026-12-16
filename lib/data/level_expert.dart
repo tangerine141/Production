@@ -357,7 +357,7 @@ const expertLevel = Level(
           goal: 'Thấy kick và bass tách bạch.',
           toolId: 'sequencer',
           steps: [
-            'Dùng preset Trap trong Drum Sequencer để có nhịp kick.',
+            'Dùng preset Trap trong Beat Studio để có nhịp kick.',
             'Trong DAW: tạo 808 bằng sine + pitch env, tune theo giọng bài.',
             'Sidechain 808 từ kick (GR 3–6 dB, release ngắn).',
             'Saturation 808, kiểm tra trên loa điện thoại.',

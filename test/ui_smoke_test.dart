@@ -17,21 +17,29 @@ void main() {
     await ProgressService.instance.load();
   });
 
-  for (final style in AppStyleId.values) {
+  final allThemes = [...appStyles.values, ...darkStyles.values];
+  final variants = [for (final s in AppStyleId.values) (s, ThemeMode.light), (AppStyleId.pastel, ThemeMode.dark)];
+  for (final (style, mode) in variants) {
     for (final size in const [Size(360, 740), Size(1280, 800)]) {
-      testWidgets('Trang chủ – ${style.name} (${size.width.toInt()}px)', (tester) async {
+      testWidgets('Trang chủ – ${style.name}${mode == ThemeMode.dark ? ' tối' : ''} (${size.width.toInt()}px)', (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await StyleController.instance.set(style);
+        await StyleController.instance.setMode(mode);
+        addTearDown(() => StyleController.instance.setMode(ThemeMode.light));
         await tester.pumpWidget(const ProductionAcademyApp());
         await tester.pumpAndSettle();
         expect(find.text('Production Academy'), findsOneWidget);
+        expect(
+          Theme.of(tester.element(find.text('Production Academy'))).brightness,
+          mode == ThemeMode.dark ? Brightness.dark : Brightness.light,
+        );
         for (final (icon, title) in [
           (Icons.tune_outlined, 'Phòng thực hành'),
           (Icons.menu_book_outlined, 'Từ điển thuật ngữ'),
           (Icons.insights_outlined, 'Tiến độ của bạn'),
-          (Icons.home_outlined, 'Lộ trình học'),
+          (Icons.home_outlined, 'Production Academy'),
         ]) {
           await tester.tap(find.byIcon(icon).last);
           await tester.pumpAndSettle();
@@ -55,18 +63,26 @@ void main() {
   });
 
   for (final t in tools) {
-    testWidgets('Công cụ ${t.name} dựng không lỗi', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildTheme(appStyles[AppStyleId.values[tools.indexOf(t) % 5]]!),
-          home: ToolScreen(tool: t),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-    });
+    for (final theme in [allThemes[tools.indexOf(t) % 5], darkStyles[AppStyleId.pastel]!]) {
+      testWidgets('Công cụ ${t.name} dựng không lỗi – ${theme.name} ${theme.brightness.name}', (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(theme),
+            home: ToolScreen(tool: t),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        // Cuộn tới cuối để dựng toàn bộ nội dung (bắt lỗi tràn bố cục).
+        final list = find.byType(Scrollable);
+        if (list.evaluate().isNotEmpty) {
+          await tester.drag(list.first, const Offset(0, -20000));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+      });
+    }
   }
 
   for (final (level, lesson) in allLessons()) {
@@ -76,7 +92,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildTheme(appStyles[AppStyleId.values[lesson.id.hashCode % 5]]!),
+          theme: buildTheme(allThemes[lesson.id.hashCode % allThemes.length]),
           home: LessonScreen(level: level, lesson: lesson),
         ),
       );

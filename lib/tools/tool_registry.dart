@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/progress_service.dart';
 import '../widgets/styled.dart';
 
+import 'arrange_tool.dart';
+import 'checklist_tool.dart';
 import 'chords_tool.dart';
 import 'compressor_tool.dart';
 import 'eq_trainer_tool.dart';
@@ -25,8 +28,8 @@ class ToolInfo {
 final List<ToolInfo> tools = [
   ToolInfo(
     'sequencer',
-    'Drum Sequencer',
-    'Lập trình trống 16 bước, swing, preset theo thể loại — có âm thanh.',
+    'Beat Studio',
+    'Trống 16 bước + bassline + mixer. Lưu beat, xuất WAV/MIDI.',
     Icons.grid_on_rounded,
     const Color(0xFFEF5350),
     (_) => const SequencerTool(),
@@ -62,6 +65,22 @@ final List<ToolInfo> tools = [
     Icons.piano_rounded,
     const Color(0xFF66BB6A),
     (_) => const ChordsTool(),
+  ),
+  ToolInfo(
+    'arrange',
+    'Bố cục bài hát',
+    'Mẫu cấu trúc Pop, EDM, Trap, Lofi… tính thời lượng theo BPM, đường năng lượng.',
+    Icons.view_timeline_rounded,
+    const Color(0xFF5C6BC0),
+    (_) => const ArrangeTool(),
+  ),
+  ToolInfo(
+    'checklist',
+    'Checklist Mix & Master',
+    'Từng bước mix và master chuẩn, tick khi làm xong, có giải thích.',
+    Icons.checklist_rounded,
+    const Color(0xFF26A69A),
+    (_) => const ChecklistTool(),
   ),
   ToolInfo(
     'piano',
@@ -110,9 +129,22 @@ void openTool(BuildContext context, String id) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => ToolScreen(tool: t)));
 }
 
-class ToolScreen extends StatelessWidget {
+class ToolScreen extends StatefulWidget {
   final ToolInfo tool;
   const ToolScreen({super.key, required this.tool});
+
+  @override
+  State<ToolScreen> createState() => _ToolScreenState();
+}
+
+class _ToolScreenState extends State<ToolScreen> {
+  ToolInfo get tool => widget.tool;
+
+  @override
+  void initState() {
+    super.initState();
+    ProgressService.instance.recordToolOpened(tool.id);
+  }
 
   @override
   Widget build(BuildContext context) {

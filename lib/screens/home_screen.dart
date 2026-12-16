@@ -26,7 +26,12 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [LearnPage(onSeeTools: () => setState(() => tab = 1)), const ToolsPage(), const GlossaryScreen(), const ProgressScreen()];
+    final pages = [
+      LearnPage(onSeeTools: () => setState(() => tab = 1), onSeeProgress: () => setState(() => tab = 3)),
+      const ToolsPage(),
+      const GlossaryScreen(),
+      const ProgressScreen(),
+    ];
     final wide = MediaQuery.sizeOf(context).width >= 900;
     const dests = [
       (Icons.home_outlined, Icons.home_rounded, 'Học'),
@@ -71,7 +76,8 @@ class _HomeShellState extends State<HomeShell> {
 // =====================================================================
 class LearnPage extends StatelessWidget {
   final VoidCallback? onSeeTools;
-  const LearnPage({super.key, this.onSeeTools});
+  final VoidCallback? onSeeProgress;
+  const LearnPage({super.key, this.onSeeTools, this.onSeeProgress});
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +114,8 @@ class LearnPage extends StatelessWidget {
                         ],
                       ),
                     ),
+                    _StreakChip(streak: p.streak, active: p.studiedToday, onTap: onSeeProgress),
+                    const SizedBox(width: 8),
                     IconButton.filledTonal(
                       tooltip: 'Đổi giao diện',
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StylePickerScreen())),
@@ -118,6 +126,8 @@ class LearnPage extends StatelessWidget {
                 const SizedBox(height: 18),
                 _HeroCard(next: next, completed: completed, total: lessons.length),
                 const SizedBox(height: 14),
+                DailyGoalCard(onTap: onSeeProgress),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     _StatTile(icon: Icons.menu_book_rounded, color: s.primary, value: '$completed/${lessons.length}', label: 'Bài học'),
@@ -163,6 +173,189 @@ class LearnPage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _StreakChip extends StatelessWidget {
+  final int streak;
+  final bool active;
+  final VoidCallback? onTap;
+  const _StreakChip({required this.streak, required this.active, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    final c = active ? s.tertiary : s.textMuted;
+    return Semantics(
+      button: true,
+      label: 'Chuỗi $streak ngày',
+      child: Material(
+        color: c.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 100),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 100),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.local_fire_department_rounded, size: 20, color: c),
+                const SizedBox(width: 4),
+                Text(
+                  '$streak',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: c, fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+/// Thẻ mục tiêu ngày: vòng XP hôm nay, chuỗi ngày, danh hiệu và 7 ngày gần nhất.
+class DailyGoalCard extends StatelessWidget {
+  final VoidCallback? onTap;
+  const DailyGoalCard({super.key, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    final tt = Theme.of(context).textTheme;
+    return ListenableBuilder(
+      listenable: ProgressService.instance,
+      builder: (context, _) {
+        final p = ProgressService.instance;
+        final goalPct = (p.todayXp / p.dailyGoal).clamp(0.0, 1.0);
+        final next = p.nextRank;
+        final String status;
+        if (p.goalMetToday) {
+          status = 'Đã đạt mục tiêu hôm nay 🎉';
+        } else if (p.streakAtRisk) {
+          status = 'Học hôm nay để giữ chuỗi ${p.streak} ngày!';
+        } else {
+          status = 'Còn ${p.dailyGoal - p.todayXp} XP để đạt mục tiêu ngày';
+        }
+        return StyledCard(
+          onTap: onTap,
+          margin: EdgeInsets.zero,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  ProgressRing(
+                    value: goalPct,
+                    color: p.goalMetToday ? s.levelColor(0) : s.primary,
+                    size: 64,
+                    stroke: 6,
+                    center: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('${p.todayXp}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, height: 1)),
+                        Text('/${p.dailyGoal} XP', style: tt.labelSmall?.copyWith(color: s.textMuted, fontSize: 9)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.local_fire_department_rounded, color: s.tertiary, size: 20),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text('${p.streak} ngày liên tiếp', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(status, style: tt.bodySmall?.copyWith(color: p.streakAtRisk ? s.primary : s.textMuted)),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Text('${p.rank.emoji} ${p.rank.title}', style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            const Spacer(),
+                            Text('${p.totalXp} XP', style: tt.labelSmall?.copyWith(color: s.textMuted)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        StyledProgressBar(value: p.rankProgress, color: s.secondary, height: 5),
+                        if (next != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            'Còn ${next.minXp - p.totalXp} XP → ${next.emoji} ${next.title}',
+                            style: tt.labelSmall?.copyWith(color: s.textMuted, fontSize: 10.5),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              WeekStrip(days: p.lastDays(7), goal: p.dailyGoal),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 7 ô ngày: đậm = đạt mục tiêu, nhạt = có học, viền = hôm nay.
+class WeekStrip extends StatelessWidget {
+  final List<(DateTime, int)> days;
+  final int goal;
+  const WeekStrip({super.key, required this.days, required this.goal});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    return Row(
+      children: [
+        for (var i = 0; i < days.length; i++)
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  _weekdays[days[i].$1.weekday - 1],
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: s.textMuted,
+                    fontWeight: i == days.length - 1 ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: s.radius < 10 ? BoxShape.rectangle : BoxShape.circle,
+                    gradient: days[i].$2 >= goal ? s.hero : null,
+                    color: days[i].$2 >= goal
+                        ? null
+                        : (days[i].$2 > 0 ? s.primary.withValues(alpha: 0.22) : s.text.withValues(alpha: 0.06)),
+                    border: i == days.length - 1 ? Border.all(color: s.primary, width: 1.6) : null,
+                  ),
+                  child: days[i].$2 > 0
+                      ? Icon(
+                          days[i].$2 >= goal ? Icons.check_rounded : Icons.local_fire_department_rounded,
+                          size: 15,
+                          color: days[i].$2 >= goal ? s.onHero : s.primary,
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -420,7 +613,7 @@ class ToolsPage extends StatelessWidget {
             Text('Phòng thực hành', style: tt.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              '9 công cụ tương tác với âm thanh thật, được tổng hợp ngay trong app.',
+              '${tools.length} công cụ tương tác với âm thanh thật, được tổng hợp ngay trong app.',
               style: tt.bodyMedium?.copyWith(color: s.textMuted),
             ),
             const SizedBox(height: 18),

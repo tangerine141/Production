@@ -21,10 +21,60 @@ class StylePickerScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.style.textMuted),
               ),
               const SizedBox(height: 16),
-              for (final t in appStyles.values) _StyleCard(t: t, selected: StyleController.instance.id == t.id),
+              const StyledCard(child: ThemeModeSelector()),
+              const SizedBox(height: 4),
+              for (final t in appStyles.values)
+                _StyleCard(
+                  t: t.id == StyleController.instance.id && Theme.of(context).brightness == Brightness.dark ? (darkStyles[t.id] ?? t) : t,
+                  selected: StyleController.instance.id == t.id,
+                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Chọn chế độ Sáng / Tối / Theo hệ thống.
+class ThemeModeSelector extends StatelessWidget {
+  const ThemeModeSelector({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = StyleController.instance;
+    final s = context.style;
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.dark_mode_outlined, color: s.primary),
+              const SizedBox(width: 10),
+              const Text('Chế độ màu', style: TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: ThemeMode.light, label: Text('Sáng')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Tối')),
+                ButtonSegment(value: ThemeMode.system, label: Text('Tự động')),
+              ],
+              selected: {c.hasDark ? c.mode : ThemeMode.light},
+              onSelectionChanged: c.hasDark ? (v) => c.setMode(v.first) : null,
+            ),
+          ),
+          if (!c.hasDark) ...[
+            const SizedBox(height: 8),
+            Text('Chế độ tối hiện có cho Pastel Pop.', style: TextStyle(fontSize: 12, color: s.textMuted)),
+          ],
+        ],
       ),
     );
   }

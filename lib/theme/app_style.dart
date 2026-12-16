@@ -187,6 +187,42 @@ const _pastelPop = StyleTokens(
   headingLetterSpacing: -0.6,
 );
 
+/// Pastel Pop phiên bản tối: nền tím mận đêm, thẻ kính mờ, điểm nhấn hồng neon.
+const _pastelNight = StyleTokens(
+  id: AppStyleId.pastel,
+  name: 'Pastel Pop',
+  tagline: 'Phiên bản tối: tím mận đêm, điểm nhấn hồng – đào phát sáng',
+  brightness: Brightness.dark,
+  primary: Color(0xFFFF5CA8),
+  secondary: Color(0xFFA78BFA),
+  tertiary: Color(0xFFFFA26B),
+  text: Color(0xFFF6EEFF),
+  textMuted: Color(0xFFB4A7CB),
+  background: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1C1029), Color(0xFF150F2A), Color(0xFF221223)],
+  ),
+  hero: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFE9468F), Color(0xFF8B5CF6), Color(0xFFF0855A)],
+  ),
+  onHero: Colors.white,
+  card: Color(0xCC2A1D3E),
+  cardHigh: Color(0xFF34254B),
+  cardBorder: Color(0xFF433160),
+  cardShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 24, offset: Offset(0, 8))],
+  radius: 24,
+  levels: [Color(0xFFA78BFA), Color(0xFFFFA26B), Color(0xFFFF5CA8)],
+  headingFont: 'SpaceGrotesk',
+  headingLetterSpacing: -0.6,
+  glow: true,
+);
+
+/// Các style có phiên bản tối.
+const Map<AppStyleId, StyleTokens> darkStyles = {AppStyleId.pastel: _pastelNight};
+
 const _swissMono = StyleTokens(
   id: AppStyleId.swiss,
   name: 'Swiss Editorial',
@@ -344,6 +380,10 @@ ThemeData buildTheme(StyleTokens t) {
       ),
     ),
     dialogTheme: DialogThemeData(backgroundColor: t.cardHigh),
+    // Bề mặt nổi (bottom sheet, menu) cần nền đặc, không trong suốt như thẻ kính.
+    canvasColor: t.cardHigh,
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: t.cardHigh, surfaceTintColor: Colors.transparent),
+    popupMenuTheme: PopupMenuThemeData(color: t.cardHigh),
     searchBarTheme: SearchBarThemeData(
       backgroundColor: WidgetStatePropertyAll(t.card),
       elevation: const WidgetStatePropertyAll(0),
@@ -362,7 +402,15 @@ class StyleController extends ChangeNotifier {
 
   AppStyleId _id = AppStyleId.pastel;
   AppStyleId get id => _id;
+  ThemeMode _mode = ThemeMode.light;
+
+  /// Chế độ sáng/tối (chỉ có tác dụng với style có bản tối).
+  ThemeMode get mode => _mode;
+  bool get hasDark => darkStyles.containsKey(_id);
+  ThemeMode get effectiveMode => hasDark ? _mode : ThemeMode.light;
+
   StyleTokens get tokens => appStyles[_id]!;
+  StyleTokens get darkTokens => darkStyles[_id] ?? tokens;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -371,6 +419,15 @@ class StyleController extends ChangeNotifier {
     final fromUrl = kIsWeb ? Uri.base.queryParameters['style'] : null;
     final name = fromUrl ?? saved;
     _id = AppStyleId.values.firstWhere((e) => e.name == name, orElse: () => AppStyleId.pastel);
+    final modeName = (kIsWeb ? Uri.base.queryParameters['mode'] : null) ?? prefs.getString('theme_mode');
+    _mode = ThemeMode.values.firstWhere((e) => e.name == modeName, orElse: () => ThemeMode.light);
+  }
+
+  Future<void> setMode(ThemeMode m) async {
+    _mode = m;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('theme_mode', m.name);
   }
 
   Future<void> set(AppStyleId id) async {

@@ -37,7 +37,13 @@ class PillNavBar extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: r,
               boxShadow: [
-                BoxShadow(color: s.secondary.withValues(alpha: 0.18), blurRadius: 30, offset: const Offset(0, 12)),
+                BoxShadow(
+                  color: (s.brightness == Brightness.dark ? Colors.black : s.secondary).withValues(
+                    alpha: s.brightness == Brightness.dark ? 0.45 : 0.18,
+                  ),
+                  blurRadius: 30,
+                  offset: const Offset(0, 12),
+                ),
                 BoxShadow(color: s.primary.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
               ],
             ),
@@ -51,7 +57,7 @@ class PillNavBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: s.card.withValues(alpha: 0.78),
                     borderRadius: r,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.2),
+                    border: Border.all(color: Colors.white.withValues(alpha: s.brightness == Brightness.dark ? 0.10 : 0.7), width: 1.2),
                   ),
                   child: Row(
                     children: [

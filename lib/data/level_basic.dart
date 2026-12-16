@@ -472,7 +472,7 @@ const basicLevel = Level(
           goal: 'Lập trình pattern House chuẩn.',
           toolId: 'sequencer',
           steps: [
-            'Mở Drum Sequencer, đặt BPM = 124.',
+            'Mở Beat Studio, đặt BPM = 124.',
             'Kick: bật bước 1, 5, 9, 13.',
             'Clap: bật bước 5 và 13.',
             'Open hat: bật bước 3, 7, 11, 15.',

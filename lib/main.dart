@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'preview.dart';
 import 'screens/home_screen.dart';
 import 'services/progress_service.dart';
+import 'services/reminder_service.dart';
+import 'widgets/xp_toast.dart';
 import 'theme/app_style.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ProgressService.instance.load();
   await StyleController.instance.load();
+  await ReminderService.instance.load();
   runApp(const ProductionAcademyApp());
 }
 
@@ -22,8 +25,11 @@ class ProductionAcademyApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Production Academy',
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: XpToast.messengerKey,
         theme: buildTheme(StyleController.instance.tokens),
-        home: previewHome() ?? const HomeShell(),
+        darkTheme: buildTheme(StyleController.instance.darkTokens),
+        themeMode: StyleController.instance.effectiveMode,
+        home: XpToast(child: previewHome() ?? const HomeShell()),
       ),
     );
   }

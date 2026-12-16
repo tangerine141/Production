@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/course_data.dart';
 import '../services/progress_service.dart';
+import '../services/reminder_service.dart';
 import '../theme/app_style.dart';
 import '../widgets/styled.dart';
 import 'lesson_screen.dart';
@@ -32,6 +33,8 @@ class ProgressScreen extends StatelessWidget {
               children: [
                 Text('Tiến độ của bạn', style: tt.headlineSmall),
                 const SizedBox(height: 16),
+                _XpPanel(p: p),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     _stat(context, Icons.menu_book_rounded, s.primary, '$theory/${lessons.length}', 'Lý thuyết'),
@@ -102,6 +105,12 @@ class ProgressScreen extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
+                      _GoalSetting(p: p),
+                      const Divider(height: 1),
+                      const _ReminderSetting(),
+                      const Divider(height: 1),
+                      const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 12), child: ThemeModeSelector()),
+                      const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.palette_outlined),
                         title: const Text('Giao diện'),
@@ -155,6 +164,203 @@ class ProgressScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// XP tổng, chuỗi, kỷ lục và biểu đồ XP 14 ngày.
+class _XpPanel extends StatelessWidget {
+  final ProgressService p;
+  const _XpPanel({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    final tt = Theme.of(context).textTheme;
+    final days = p.lastDays(14);
+    final maxXp = days.fold<int>(p.dailyGoal, (a, e) => e.$2 > a ? e.$2 : a);
+    Widget fig(String v, String label, IconData icon, Color c) => Expanded(
+      child: Column(
+        children: [
+          Icon(icon, color: c, size: 22),
+          const SizedBox(height: 4),
+          Text(v, style: tt.titleLarge?.copyWith(fontSize: 18)),
+          Text(label, style: tt.labelSmall?.copyWith(color: s.textMuted)),
+        ],
+      ),
+    );
+    return StyledCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(p.rank.emoji, style: const TextStyle(fontSize: 28)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.rank.title, style: tt.titleLarge),
+                    Text(
+                      p.nextRank == null ? 'Danh hiệu cao nhất!' : 'Còn ${p.nextRank!.minXp - p.totalXp} XP để lên ${p.nextRank!.title}',
+                      style: tt.bodySmall?.copyWith(color: s.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          StyledProgressBar(value: p.rankProgress, color: s.secondary),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              fig('${p.totalXp}', 'Tổng XP', Icons.bolt_rounded, s.primary),
+              fig('${p.streak}', 'Chuỗi hiện tại', Icons.local_fire_department_rounded, s.tertiary),
+              fig('${p.bestStreak}', 'Kỷ lục chuỗi', Icons.military_tech_rounded, s.secondary),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text('XP 14 ngày qua', style: tt.labelLarge),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 92,
+            child: Stack(
+              children: [
+                // Vạch mục tiêu ngày.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 16 + 70 * p.dailyGoal / maxXp,
+                  child: Container(height: 1, color: s.primary.withValues(alpha: 0.35)),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final (d, xp) in days)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              height: xp == 0 ? 3 : 70 * xp / maxXp,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                gradient: xp >= p.dailyGoal ? s.hero : null,
+                                color: xp >= p.dailyGoal ? null : s.primary.withValues(alpha: xp == 0 ? 0.12 : 0.35),
+                                borderRadius: BorderRadius.circular(s.radius < 10 ? 1 : 4),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              height: 12,
+                              child: Text('${d.day}', style: TextStyle(fontSize: 9, color: s.textMuted)),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoalSetting extends StatelessWidget {
+  final ProgressService p;
+  const _GoalSetting({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    const goals = [(20, 'Nhẹ'), (30, 'Vừa'), (50, 'Chăm'), (100, 'Cày')];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.flag_outlined),
+              SizedBox(width: 16),
+              Text('Mục tiêu mỗi ngày', style: TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [
+                for (final (xp, name) in goals)
+                  ButtonSegment(
+                    value: xp,
+                    label: Text('$name\n$xp XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
+                  ),
+              ],
+              selected: {p.dailyGoal},
+              onSelectionChanged: (v) => p.setDailyGoal(v.first),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReminderSetting extends StatelessWidget {
+  const _ReminderSetting();
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ReminderService.instance;
+    return ListenableBuilder(
+      listenable: r,
+      builder: (context, _) {
+        final time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+        if (!ReminderService.supported) {
+          return const ListTile(
+            leading: Icon(Icons.notifications_off_outlined),
+            title: Text('Nhắc học hằng ngày'),
+            subtitle: Text('Có trên ứng dụng Android/iOS'),
+          );
+        }
+        return Column(
+          children: [
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_active_outlined),
+              title: const Text('Nhắc học hằng ngày'),
+              subtitle: Text(r.enabled ? 'Lúc $time · bỏ qua nếu hôm nay đã học' : 'Tắt'),
+              value: r.enabled,
+              onChanged: (v) async {
+                final ok = await r.setEnabled(v);
+                if (!ok && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(const SnackBar(content: Text('Chưa được cấp quyền thông báo. Hãy bật trong Cài đặt của máy.')));
+                }
+              },
+            ),
+            if (r.enabled)
+              ListTile(
+                leading: const SizedBox(width: 24),
+                title: const Text('Giờ nhắc'),
+                trailing: Text(time, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                onTap: () async {
+                  final t = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay(hour: r.hour, minute: r.minute),
+                    helpText: 'Chọn giờ nhắc học',
+                  );
+                  if (t != null) await r.setTime(t.hour, t.minute);
+                },
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -149,6 +149,7 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
       total++;
       if (i == target) correct++;
     });
+    if (i == target) ProgressService.instance.addCapped('ear', Xp.earCorrect, 10);
     if (total >= 10) {
       ProgressService.instance.recordTool('eq_trainer_$level', (correct * 100 / total).round());
     }

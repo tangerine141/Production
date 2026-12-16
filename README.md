@@ -17,19 +17,28 @@ Mỗi bài gồm:
 
 ## Phòng thực hành (âm thanh được tổng hợp ngay trong app, không cần file mẫu)
 
-- **Drum Sequencer** 16 bước: BPM, swing, velocity, mute, preset House/Boom bap/Trap/Pop/Techno/Reggaeton/DnB.
+- **Beat Studio**: trống 16 bước (BPM, swing, velocity, mute) + **bassline** theo giọng/âm giai (808 Sub, Pluck, Acid 303, Reese) + **mixer** từng kênh; preset House/Boom bap/Trap/Pop/Techno/Reggaeton/DnB.
+  **Lưu beat** vào “Beat của tôi”, tự lưu bản nháp, **xuất WAV** (1/4/8 ô nhịp, lặp liền mạch) và **xuất MIDI** (track trống GM kênh 10 + track bass) để mở trong DAW.
 - **Synth Lab**: oscillator (sine/triangle/saw/square), unison/detune, low-pass filter + resonance + filter envelope, ADSR; preset Sub bass, Pluck, Supersaw, Pad, Acid…
 - **Luyện tai EQ**: đoán dải tần bị tăng/giảm (4/8/10 dải) trên pink noise, vòng trống hoặc hợp âm; vẽ đường cong Bell/HPF/LPF và nghe thử.
 - **Compressor Lab**: đồ thị threshold/ratio/knee/makeup, mô phỏng attack/release theo thời gian, nghe trống trước/sau khi nén.
 - **Hợp âm & Âm giai**: 11 âm giai/modes, hợp âm trong giọng (số La Mã, hợp âm 7), vòng hợp âm phổ biến, tự chọn hợp âm.
+- **Bố cục bài hát**: mẫu Pop/V-pop, EDM, Hip-hop/Trap, Lofi, Ballad; chỉnh số ô nhịp, thời lượng theo BPM, đường năng lượng, mẹo từng đoạn.
+- **Checklist Mix & Master**: từng bước gain staging → low end → EQ/không gian → dynamics → kiểm tra → master (LUFS, true peak, dither), có giải thích và lưu tiến độ.
 - **Piano & Tần số**, **Máy tính Tempo** (tap tempo, delay/reverb theo nốt), **dB & Loudness** (LUFS, chuẩn hóa streaming), **Bản đồ tần số** nhạc cụ.
 
 Ngoài ra: **Từ điển** ~75 thuật ngữ có tìm kiếm, và màn hình **Tiến độ** (lưu cục bộ bằng `shared_preferences`).
 
+## Động lực học mỗi ngày
+
+- **XP**: lý thuyết +20, bài tập +15, quiz đạt +30, thi tổng kết đạt +100, mở công cụ +5/ngày, luyện tai đúng +3 (tối đa 10 lần/ngày), lưu beat +10. Phần thưởng một lần không “cày” lại được.
+- **Chuỗi ngày học** (streak) + kỷ lục, **mục tiêu ngày** (20/30/50/100 XP), biểu đồ XP 14 ngày, **danh hiệu** từ “Người mới” tới “Huyền thoại phòng thu”.
+- **Nhắc học hằng ngày** (Android/iOS, `flutter_local_notifications`): chọn giờ; app đặt trước 7 ngày và **bỏ qua hôm nay nếu bạn đã học**, nội dung nhắc giữ chuỗi.
+
 ## Giao diện (5 phong cách)
 
-Clean Light · Paper Warm · Fresh Mint · Pastel Pop · Swiss Editorial (đều nền sáng) — đổi trong **Tiến độ → Giao diện** hoặc nút bảng màu ở trang chủ.
-Token thiết kế nằm ở `lib/theme/app_style.dart`. Trên web có thể xem trước bằng URL: `?style=analog&screen=lesson`.
+**Pastel Pop** (mặc định, có **chế độ tối**: Sáng / Tối / Tự động theo máy) · Clean Light · Paper Warm · Fresh Mint · Swiss Editorial — đổi trong **Tiến độ → Cài đặt** hoặc nút bảng màu ở trang chủ.
+Token thiết kế nằm ở `lib/theme/app_style.dart`. Trên web có thể xem trước bằng URL: `?style=pastel&mode=dark&screen=tool:sequencer`.
 
 Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font License, từ Google Fonts): Be Vietnam Pro, Space Grotesk, Lora, JetBrains Mono — đặt trong `assets/fonts/`.
 
@@ -39,7 +48,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # Kiểm thử dữ liệu, âm thanh (DSP) và giao diện ở cả 5 style
+flutter test           # 100 kiểm thử: dữ liệu, âm thanh (DSP), XP/streak, nhắc học, xuất WAV/MIDI, giao diện sáng/tối
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 
@@ -49,10 +58,11 @@ AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV 
 lib/
   data/         Nội dung khóa học (level_basic/advanced/expert.dart) + từ điển
   models/       Level, Lesson, Block (lý thuyết), PracticeTask, QuizQuestion
-  services/     dsp.dart (synth, trống, biquad EQ, WAV), audio_service, progress_service, music_theory
-  tools/        9 công cụ thực hành + tool_registry
+  services/     dsp.dart (synth, trống, biquad EQ, WAV), beat_engine (bass, WAV/MIDI), beat_store,
+                progress_service (XP, streak), reminder_service, file_share, audio_service, music_theory
+  tools/        11 công cụ thực hành + tool_registry
   screens/      Trang chủ, cấp độ, bài học, quiz, từ điển, tiến độ
   widgets/      Bàn phím piano, hiển thị khối lý thuyết
 ```
 
-Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/`. Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `piano`, `tempo`, `loudness`, `freq_chart`).
+Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/`. Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `arrange`, `checklist`, `piano`, `tempo`, `loudness`, `freq_chart`).
