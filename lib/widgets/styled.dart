@@ -18,7 +18,7 @@ class AppScaffold extends StatelessWidget {
       decoration: BoxDecoration(gradient: s.background),
       child: Stack(
         children: [
-          if (s.id == AppStyleId.synthwave || s.id == AppStyleId.neon)
+          if (s.id == AppStyleId.pastel || s.id == AppStyleId.mint)
             Positioned.fill(
               child: IgnorePointer(child: CustomPaint(painter: _BackdropPainter(s))),
             ),
@@ -36,42 +36,30 @@ class _BackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (s.id == AppStyleId.neon) {
-      void blob(Offset c, double r, Color col) => canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(colors: [col.withValues(alpha: 0.16), col.withValues(alpha: 0)])
-              .createShader(Rect.fromCircle(center: c, radius: r)),
-      );
-      blob(Offset(size.width * 0.95, 40), 260, s.secondary);
-      blob(Offset(-40, size.height * 0.55), 280, s.primary);
+    void blob(Offset c, double r, Color col, double a) => canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            col.withValues(alpha: a),
+            col.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    if (s.id == AppStyleId.pastel) {
+      blob(Offset(size.width * 0.95, 30), 240, s.primary, 0.14);
+      blob(Offset(-30, size.height * 0.45), 260, s.secondary, 0.12);
+      blob(Offset(size.width * 0.8, size.height * 0.9), 220, s.tertiary, 0.12);
       return;
     }
-    // Synthwave: lưới đường chân trời ở đáy màn hình.
-    final horizon = size.height * 0.72;
-    final p = Paint()
-      ..color = s.primary.withValues(alpha: 0.13)
-      ..strokeWidth = 1;
-    for (var i = 0; i < 12; i++) {
-      final y = horizon + math.pow(i / 11, 2) * (size.height - horizon);
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    // Mint: lưới chấm nhẹ như giấy kẻ ô.
+    final dot = Paint()..color = s.primary.withValues(alpha: 0.10);
+    for (var y = 12.0; y < size.height; y += 24) {
+      for (var x = 12.0; x < size.width; x += 24) {
+        canvas.drawCircle(Offset(x, y), 1.2, dot);
+      }
     }
-    final cx = size.width / 2;
-    for (var i = -10; i <= 10; i++) {
-      canvas.drawLine(Offset(cx + i * 18, horizon), Offset(cx + i * 140, size.height), p);
-    }
-    final sun = Offset(size.width * 0.82, size.height * 0.12);
-    canvas.drawCircle(
-      sun,
-      90,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [s.tertiary.withValues(alpha: 0.22), s.primary.withValues(alpha: 0.05)],
-        ).createShader(Rect.fromCircle(center: sun, radius: 90)),
-    );
   }
 
   @override
@@ -162,7 +150,7 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(top: 20, bottom: 10),
       child: Row(
         children: [
-          if (s.id == AppStyleId.mono) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), color: s.primary),
+          if (s.id == AppStyleId.swiss) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), color: s.primary),
           Expanded(
             child: Text(
               s.label(text),

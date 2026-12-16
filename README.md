@@ -28,10 +28,10 @@ Ngoài ra: **Từ điển** ~75 thuật ngữ có tìm kiếm, và màn hình **
 
 ## Giao diện (5 phong cách)
 
-Studio Neon · Analog Warm · Clean Light · Synthwave · Mono Pro — đổi trong **Tiến độ → Giao diện** hoặc nút bảng màu ở trang chủ.
+Clean Light · Paper Warm · Fresh Mint · Pastel Pop · Swiss Editorial (đều nền sáng) — đổi trong **Tiến độ → Giao diện** hoặc nút bảng màu ở trang chủ.
 Token thiết kế nằm ở `lib/theme/app_style.dart`. Trên web có thể xem trước bằng URL: `?style=analog&screen=lesson`.
 
-Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font License, từ Google Fonts): Be Vietnam Pro, Space Grotesk, Lora, Chakra Petch, JetBrains Mono — đặt trong `assets/fonts/`.
+Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font License, từ Google Fonts): Be Vietnam Pro, Space Grotesk, Lora, JetBrains Mono — đặt trong `assets/fonts/`.
 
 ## Chạy ứng dụng
 

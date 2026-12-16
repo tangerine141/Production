@@ -41,7 +41,14 @@ const presets = {
     amp: Adsr(attack: 0.001, decay: 0.4, sustain: 0, release: 0.2),
   ),
   'supersaw': SynthPatch(wave: Wave.saw, unison: 7, detuneCents: 25, cutoff: 8000, amp: Adsr(attack: 0.005, sustain: 1, release: 0.25)),
-  'pad': SynthPatch(wave: Wave.saw, unison: 4, detuneCents: 14, cutoff: 1500, resonance: 0.9, amp: Adsr(attack: 0.8, decay: 0.5, sustain: 0.8, release: 1.5)),
+  'pad': SynthPatch(
+    wave: Wave.saw,
+    unison: 4,
+    detuneCents: 14,
+    cutoff: 1500,
+    resonance: 0.9,
+    amp: Adsr(attack: 0.8, decay: 0.5, sustain: 0.8, release: 1.5),
+  ),
   'acid_reso8': SynthPatch(
     wave: Wave.saw,
     cutoff: 300,
@@ -49,7 +56,13 @@ const presets = {
     filterEnvAmount: 3.5,
     amp: Adsr(attack: 0.001, decay: 0.25, sustain: 0.6, release: 0.1),
   ),
-  'square_bass': SynthPatch(wave: Wave.square, cutoff: 600, resonance: 1.5, filterEnvAmount: 2, amp: Adsr(attack: 0.002, decay: 0.25, sustain: 0.5, release: 0.1)),
+  'square_bass': SynthPatch(
+    wave: Wave.square,
+    cutoff: 600,
+    resonance: 1.5,
+    filterEnvAmount: 2,
+    amp: Adsr(attack: 0.002, decay: 0.25, sustain: 0.5, release: 0.1),
+  ),
 };
 
 void main() {

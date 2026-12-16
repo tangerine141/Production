@@ -333,8 +333,8 @@ class _SequencerToolState extends State<SequencerTool> {
                       color: grid[t]![i] > 0
                           ? cs.primary.withValues(alpha: isMuted ? 0.25 : (grid[t]![i] > 0.8 ? 1 : 0.5))
                           : (i ~/ 4).isEven
-                          ? cs.surfaceContainerHighest
-                          : cs.surfaceContainerHigh,
+                          ? cs.onSurface.withValues(alpha: 0.10)
+                          : cs.onSurface.withValues(alpha: 0.06),
                       border: i == step ? Border.all(color: cs.tertiary, width: 2) : null,
                     ),
                   ),

@@ -373,7 +373,7 @@ class _ToolTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.style;
     final tt = Theme.of(context).textTheme;
-    final c = s.id == AppStyleId.mono ? s.primary : tool.color;
+    final c = s.id == AppStyleId.swiss ? s.levelColor(tools.indexOf(tool)) : tool.color;
     return StyledCard(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(14),

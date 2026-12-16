@@ -84,12 +84,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Lora-Bold.ttf
           weight: 700
-    - family: ChakraPetch
-      fonts:
-        - asset: assets/fonts/ChakraPetch-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/ChakraPetch-Bold.ttf
-          weight: 700
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Medium.ttf

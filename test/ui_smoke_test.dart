@@ -37,12 +37,12 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await StyleController.instance.set(AppStyleId.neon);
-    await tester.pumpWidget(MaterialApp(theme: buildTheme(appStyles[AppStyleId.neon]!), home: const StylePickerScreen()));
+    await StyleController.instance.set(AppStyleId.light);
+    await tester.pumpWidget(MaterialApp(theme: buildTheme(appStyles[AppStyleId.light]!), home: const StylePickerScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Analog Warm'));
+    await tester.tap(find.text('Paper Warm'));
     await tester.pumpAndSettle();
-    expect(StyleController.instance.id, AppStyleId.analog);
+    expect(StyleController.instance.id, AppStyleId.paper);
   });
 
   for (final t in tools) {

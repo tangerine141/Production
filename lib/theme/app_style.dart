@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum AppStyleId { neon, analog, light, synthwave, mono }
+enum AppStyleId { light, paper, mint, pastel, swiss }
 
 /// Các “design token” ngoài ColorScheme: nền, thẻ, hero, font tiêu đề…
 @immutable
@@ -82,60 +82,11 @@ extension StyleX on BuildContext {
 }
 
 // ======================================================================
-const _studioNeon = StyleTokens(
-  id: AppStyleId.neon,
-  name: 'Studio Neon',
-  tagline: 'Tối, phát sáng như màn hình DAW lúc 2 giờ sáng',
-  brightness: Brightness.dark,
-  primary: Color(0xFF22D3EE),
-  secondary: Color(0xFFE879F9),
-  tertiary: Color(0xFFA3E635),
-  text: Color(0xFFE6EDF7),
-  textMuted: Color(0xFF8B96B0),
-  background: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0B1022), Color(0xFF070912)]),
-  hero: LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF0891B2), Color(0xFF6D28D9), Color(0xFFC026D3)],
-  ),
-  onHero: Colors.white,
-  card: Color(0xFF111729),
-  cardHigh: Color(0xFF1A2238),
-  cardBorder: Color(0x3322D3EE),
-  cardShadow: [],
-  radius: 18,
-  levels: [Color(0xFF22D3EE), Color(0xFFFBBF24), Color(0xFFF472B6)],
-  headingFont: 'SpaceGrotesk',
-  headingLetterSpacing: -0.5,
-  glow: true,
-);
-
-const _analogWarm = StyleTokens(
-  id: AppStyleId.analog,
-  name: 'Analog Warm',
-  tagline: 'Ấm áp như bàn mixer cổ, băng từ và đèn VU',
-  brightness: Brightness.dark,
-  primary: Color(0xFFF2A541),
-  secondary: Color(0xFF8CC0AE),
-  tertiary: Color(0xFFE76F51),
-  text: Color(0xFFF3E9DC),
-  textMuted: Color(0xFFB4A48F),
-  background: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF231A13), Color(0xFF15100C)]),
-  hero: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE9A23B), Color(0xFFC8553D)]),
-  onHero: Color(0xFF1E140C),
-  card: Color(0xFF2A2019),
-  cardHigh: Color(0xFF362A20),
-  cardBorder: Color(0xFF44362A),
-  cardShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4))],
-  radius: 14,
-  levels: [Color(0xFF8CC0AE), Color(0xFFF2A541), Color(0xFFE76F51)],
-  headingFont: 'Lora',
-);
-
+// Năm phong cách nền sáng.
 const _cleanLight = StyleTokens(
   id: AppStyleId.light,
   name: 'Clean Light',
-  tagline: 'Sáng, tối giản, dễ đọc — như một ứng dụng học hiện đại',
+  tagline: 'Trắng, tối giản, điểm nhấn tím – hồng hiện đại',
   brightness: Brightness.light,
   primary: Color(0xFF4F46E5),
   secondary: Color(0xFF0EA5E9),
@@ -159,68 +110,113 @@ const _cleanLight = StyleTokens(
   headingLetterSpacing: -0.6,
 );
 
-const _synthwave = StyleTokens(
-  id: AppStyleId.synthwave,
-  name: 'Synthwave',
-  tagline: 'Hoàng hôn retro thập niên 80, hồng – tím – xanh điện',
-  brightness: Brightness.dark,
-  primary: Color(0xFFFF3CAC),
-  secondary: Color(0xFF2BD2FF),
-  tertiary: Color(0xFFFFB86C),
-  text: Color(0xFFFBEAFF),
-  textMuted: Color(0xFFB79AD0),
+const _paperWarm = StyleTokens(
+  id: AppStyleId.paper,
+  name: 'Paper Warm',
+  tagline: 'Giấy kem, chữ có chân, màu đất nung — như một cuốn sổ tay âm nhạc',
+  brightness: Brightness.light,
+  primary: Color(0xFFC2410C),
+  secondary: Color(0xFF4D7C0F),
+  tertiary: Color(0xFFB45309),
+  text: Color(0xFF292018),
+  textMuted: Color(0xFF7C6F62),
+  background: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFBF6EE), Color(0xFFF6EFE3)]),
+  hero: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFD9622B), Color(0xFFB7410E)]),
+  onHero: Color(0xFFFFF8EF),
+  card: Color(0xFFFFFCF7),
+  cardHigh: Color(0xFFF3EADC),
+  cardBorder: Color(0xFFE6D9C6),
+  cardShadow: [BoxShadow(color: Color(0x1A7C4A1E), blurRadius: 12, offset: Offset(0, 4))],
+  radius: 12,
+  levels: [Color(0xFF4D7C0F), Color(0xFFD97706), Color(0xFFB91C1C)],
+  headingFont: 'Lora',
+);
+
+const _freshMint = StyleTokens(
+  id: AppStyleId.mint,
+  name: 'Fresh Mint',
+  tagline: 'Xanh bạc hà tươi, thẻ nổi khối vui nhộn — học như chơi game',
+  brightness: Brightness.light,
+  primary: Color(0xFF0E9F6E),
+  secondary: Color(0xFF3B82F6),
+  tertiary: Color(0xFFF59E0B),
+  text: Color(0xFF1F2937),
+  textMuted: Color(0xFF6B7280),
+  background: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFECFDF5), Color(0xFFF7FEFB)]),
+  hero: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF10B981), Color(0xFF059669)]),
+  onHero: Colors.white,
+  card: Colors.white,
+  cardHigh: Color(0xFFF0FDF7),
+  cardBorder: Color(0xFFD5EFE4),
+  // Bóng đặc lệch xuống tạo cảm giác “nút bấm nổi khối”.
+  cardShadow: [BoxShadow(color: Color(0xFFCDE9DC), offset: Offset(0, 4))],
+  radius: 20,
+  levels: [Color(0xFF10B981), Color(0xFF3B82F6), Color(0xFFA855F7)],
+  headingFont: 'BeVietnamPro',
+  headingLetterSpacing: -0.4,
+);
+
+const _pastelPop = StyleTokens(
+  id: AppStyleId.pastel,
+  name: 'Pastel Pop',
+  tagline: 'Hồng – tím – đào pastel, thẻ kính mờ mềm mại và sáng tạo',
+  brightness: Brightness.light,
+  primary: Color(0xFFE11D74),
+  secondary: Color(0xFF7C3AED),
+  tertiary: Color(0xFFF97316),
+  text: Color(0xFF2A1B3D),
+  textMuted: Color(0xFF7A6A8E),
   background: LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF2A0B45), Color(0xFF1A0730), Color(0xFF0D0420)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFFF1F6), Color(0xFFF5F0FF), Color(0xFFFFF6EC)],
   ),
   hero: LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF3CAC), Color(0xFF784BA0), Color(0xFF2B86C5)],
+    colors: [Color(0xFFFF6CAB), Color(0xFFA16BFE), Color(0xFFFFA06B)],
   ),
   onHero: Colors.white,
-  card: Color(0xCC2A1147),
-  cardHigh: Color(0xFF3A1760),
-  cardBorder: Color(0x55FF3CAC),
-  cardShadow: [],
-  radius: 16,
-  levels: [Color(0xFF2BD2FF), Color(0xFFFFB86C), Color(0xFFFF3CAC)],
-  headingFont: 'ChakraPetch',
-  uppercaseLabels: true,
-  glow: true,
+  card: Color(0xD9FFFFFF),
+  cardHigh: Color(0xFFF7EEFC),
+  cardBorder: Color(0xFFF1DDF0),
+  cardShadow: [BoxShadow(color: Color(0x1FA16BFE), blurRadius: 24, offset: Offset(0, 8))],
+  radius: 24,
+  levels: [Color(0xFF7C3AED), Color(0xFFF97316), Color(0xFFE11D74)],
+  headingFont: 'SpaceGrotesk',
+  headingLetterSpacing: -0.6,
 );
 
-const _monoPro = StyleTokens(
-  id: AppStyleId.mono,
-  name: 'Mono Pro',
-  tagline: 'Đen – trắng – xanh chanh, sắc nét như phần cứng chuyên nghiệp',
-  brightness: Brightness.dark,
-  primary: Color(0xFFC6F432),
-  secondary: Color(0xFFF5F5F5),
-  tertiary: Color(0xFFFF8A3D),
-  text: Color(0xFFF2F2F2),
-  textMuted: Color(0xFF8A8A8A),
-  background: LinearGradient(colors: [Color(0xFF0A0A0A), Color(0xFF0A0A0A)]),
-  hero: LinearGradient(colors: [Color(0xFFC6F432), Color(0xFFB4E21F)]),
-  onHero: Color(0xFF0A0A0A),
-  card: Color(0xFF141414),
-  cardHigh: Color(0xFF1E1E1E),
-  cardBorder: Color(0xFF2B2B2B),
+const _swissMono = StyleTokens(
+  id: AppStyleId.swiss,
+  name: 'Swiss Editorial',
+  tagline: 'Trắng – đen – đỏ, góc vuông, chữ mono — tối giản kiểu tạp chí',
+  brightness: Brightness.light,
+  primary: Color(0xFFE5251C),
+  secondary: Color(0xFF111111),
+  tertiary: Color(0xFF1D4ED8),
+  text: Color(0xFF111111),
+  textMuted: Color(0xFF6E6E6E),
+  background: LinearGradient(colors: [Color(0xFFF4F4F1), Color(0xFFF4F4F1)]),
+  hero: LinearGradient(colors: [Color(0xFF111111), Color(0xFF111111)]),
+  onHero: Colors.white,
+  card: Colors.white,
+  cardHigh: Color(0xFFEDEDEA),
+  cardBorder: Color(0xFF111111),
   cardShadow: [],
-  radius: 6,
-  levels: [Color(0xFFC6F432), Color(0xFFFF8A3D), Color(0xFFFF4D6D)],
+  radius: 4,
+  levels: [Color(0xFF111111), Color(0xFF1D4ED8), Color(0xFFE5251C)],
   headingFont: 'JetBrainsMono',
   headingLetterSpacing: -0.8,
   uppercaseLabels: true,
 );
 
 const Map<AppStyleId, StyleTokens> appStyles = {
-  AppStyleId.neon: _studioNeon,
-  AppStyleId.analog: _analogWarm,
   AppStyleId.light: _cleanLight,
-  AppStyleId.synthwave: _synthwave,
-  AppStyleId.mono: _monoPro,
+  AppStyleId.paper: _paperWarm,
+  AppStyleId.mint: _freshMint,
+  AppStyleId.pastel: _pastelPop,
+  AppStyleId.swiss: _swissMono,
 };
 
 ThemeData buildTheme(StyleTokens t) {
@@ -240,7 +236,7 @@ ThemeData buildTheme(StyleTokens t) {
     surfaceContainerLow: t.card,
     surfaceContainer: t.card,
     surfaceContainerHigh: t.cardHigh,
-    surfaceContainerHighest: Color.lerp(t.cardHigh, t.text, dark ? 0.06 : 0.05),
+    surfaceContainerHighest: Color.lerp(t.cardHigh, t.text, dark ? 0.06 : 0.09),
     outline: t.textMuted.withValues(alpha: 0.6),
     outlineVariant: t.cardBorder,
     primaryContainer: Color.lerp(t.card, t.primary, dark ? 0.28 : 0.14),
@@ -364,7 +360,7 @@ class StyleController extends ChangeNotifier {
   StyleController._();
   static final StyleController instance = StyleController._();
 
-  AppStyleId _id = AppStyleId.neon;
+  AppStyleId _id = AppStyleId.light;
   AppStyleId get id => _id;
   StyleTokens get tokens => appStyles[_id]!;
 
@@ -374,7 +370,7 @@ class StyleController extends ChangeNotifier {
     // Cho phép xem trước qua URL (bản web): ?style=analog
     final fromUrl = kIsWeb ? Uri.base.queryParameters['style'] : null;
     final name = fromUrl ?? saved;
-    _id = AppStyleId.values.firstWhere((e) => e.name == name, orElse: () => AppStyleId.neon);
+    _id = AppStyleId.values.firstWhere((e) => e.name == name, orElse: () => AppStyleId.light);
   }
 
   Future<void> set(AppStyleId id) async {
