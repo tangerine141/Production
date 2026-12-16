@@ -1,0 +1,212 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/course.dart';
+import '../services/progress_service.dart';
+
+class QuizView extends StatefulWidget {
+  final String quizId;
+  final List<QuizQuestion> questions;
+  final bool shuffle;
+  const QuizView({super.key, required this.quizId, required this.questions, this.shuffle = true});
+
+  @override
+  State<QuizView> createState() => _QuizViewState();
+}
+
+class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin {
+  late List<QuizQuestion> qs;
+  int index = 0;
+  int? selected;
+  int score = 0;
+  bool done = false;
+  bool started = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _reset();
+  }
+
+  void _reset() {
+    qs = [...widget.questions];
+    if (widget.shuffle) qs.shuffle();
+    index = 0;
+    selected = null;
+    score = 0;
+    done = false;
+  }
+
+  void _select(int i) {
+    if (selected != null) return;
+    setState(() {
+      selected = i;
+      if (i == qs[index].answer) score++;
+    });
+  }
+
+  void _next() {
+    if (index + 1 >= qs.length) {
+      final pct = (score * 100 / qs.length).round();
+      ProgressService.instance.recordQuiz(widget.quizId, pct);
+      setState(() => done = true);
+    } else {
+      setState(() {
+        index++;
+        selected = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final best = ProgressService.instance.quizBest(widget.quizId);
+
+    if (!started) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.quiz_rounded, size: 64, color: cs.primary),
+              const SizedBox(height: 12),
+              Text('${qs.length} câu hỏi', style: tt.headlineSmall),
+              const SizedBox(height: 4),
+              Text('Đạt ≥ 70% để hoàn thành phần kiểm tra.', style: tt.bodyMedium),
+              if (best != null) Text('Điểm cao nhất: $best%', style: tt.bodyMedium?.copyWith(color: cs.primary)),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () => setState(() => started = true),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Bắt đầu'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (done) {
+      final pct = (score * 100 / qs.length).round();
+      final pass = pct >= 70;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(pass ? Icons.emoji_events_rounded : Icons.refresh_rounded, size: 72, color: pass ? Colors.amber : cs.error),
+              const SizedBox(height: 12),
+              Text('$score / ${qs.length}  ($pct%)', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Text(pass ? 'Tuyệt vời! Bạn đã nắm vững bài này.' : 'Hãy xem lại phần lý thuyết và thử lại nhé.', textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () => setState(_reset),
+                icon: const Icon(Icons.replay),
+                label: const Text('Làm lại'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final q = qs[index];
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        LinearProgressIndicator(value: (index + (selected != null ? 1 : 0)) / qs.length, borderRadius: BorderRadius.circular(4)),
+        const SizedBox(height: 12),
+        Text('Câu ${index + 1}/${qs.length}', style: tt.labelLarge?.copyWith(color: cs.primary)),
+        const SizedBox(height: 8),
+        Text(q.question, style: tt.titleLarge),
+        const SizedBox(height: 16),
+        for (var i = 0; i < q.options.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _OptionTile(
+              label: String.fromCharCode(65 + i),
+              text: q.options[i],
+              state: selected == null
+                  ? _OptState.idle
+                  : i == q.answer
+                      ? _OptState.correct
+                      : i == selected
+                          ? _OptState.wrong
+                          : _OptState.dim,
+              onTap: () => _select(i),
+            ),
+          ),
+        if (selected != null) ...[
+          Card(
+            color: selected == q.answer ? Colors.green.withValues(alpha: 0.15) : cs.errorContainer.withValues(alpha: 0.6),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(selected == q.answer ? Icons.check_circle : Icons.info, color: selected == q.answer ? Colors.green : cs.error),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(q.explanation)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _next,
+            child: Text(index + 1 >= qs.length ? 'Xem kết quả' : 'Câu tiếp theo'),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+enum _OptState { idle, correct, wrong, dim }
+
+class _OptionTile extends StatelessWidget {
+  final String label;
+  final String text;
+  final _OptState state;
+  final VoidCallback onTap;
+  const _OptionTile({required this.label, required this.text, required this.state, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final (bg, border) = switch (state) {
+      _OptState.idle => (cs.surfaceContainerHigh, cs.outlineVariant),
+      _OptState.correct => (Colors.green.withValues(alpha: 0.2), Colors.green),
+      _OptState.wrong => (cs.errorContainer, cs.error),
+      _OptState.dim => (cs.surfaceContainer, cs.outlineVariant.withValues(alpha: 0.4)),
+    };
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: border, width: 1.4)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: state == _OptState.idle ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              CircleAvatar(radius: 14, backgroundColor: border.withValues(alpha: 0.3), child: Text(label, style: const TextStyle(fontSize: 13))),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
+              if (state == _OptState.correct) const Icon(Icons.check, color: Colors.green),
+              if (state == _OptState.wrong) Icon(Icons.close, color: cs.error),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

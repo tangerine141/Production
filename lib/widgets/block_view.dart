@@ -1,0 +1,152 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/course.dart';
+
+class BlockView extends StatelessWidget {
+  final Block block;
+  const BlockView(this.block, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final body = tt.bodyLarge?.copyWith(height: 1.5);
+    switch (block) {
+      case H(:final text):
+        return Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 8),
+          child: Text(text, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: cs.primary)),
+        );
+      case P(:final text):
+        return Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(text, style: body));
+      case Bullets(:final items, :final numbered):
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 26,
+                        child: numbered
+                            ? CircleAvatar(
+                                radius: 10,
+                                backgroundColor: cs.primaryContainer,
+                                child: Text('${i + 1}', style: TextStyle(fontSize: 11, color: cs.onPrimaryContainer)),
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Icon(Icons.circle, size: 7, color: cs.primary),
+                              ),
+                      ),
+                      Expanded(child: Text(items[i], style: body)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      case Tip(:final text):
+        return _callout(context, Icons.lightbulb_rounded, 'Mẹo', text, Colors.amber);
+      case Warn(:final text):
+        return _callout(context, Icons.warning_amber_rounded, 'Lưu ý', text, Colors.redAccent);
+      case Example(:final title, :final text):
+        return _callout(context, Icons.headphones_rounded, title, text, Colors.lightBlueAccent);
+      case Formula(:final text, :final caption):
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: cs.secondaryContainer.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: cs.secondary.withValues(alpha: 0.4)),
+          ),
+          child: Column(
+            children: [
+              Text(text, textAlign: TextAlign.center, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontFamily: 'monospace')),
+              if (caption != null) ...[
+                const SizedBox(height: 6),
+                Text(caption, textAlign: TextAlign.center, style: tt.bodySmall),
+              ],
+            ],
+          ),
+        );
+      case TableBlock(:final rows):
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 32),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: cs.outlineVariant),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  border: TableBorder(horizontalInside: BorderSide(color: cs.outlineVariant)),
+                  children: [
+                    for (var r = 0; r < rows.length; r++)
+                      TableRow(
+                        decoration: r == 0 ? BoxDecoration(color: cs.surfaceContainerHighest) : null,
+                        children: [
+                          for (final c in rows[r])
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 260),
+                                child: Text(c,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: r == 0 ? FontWeight.bold : FontWeight.normal,
+                                    )),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    }
+  }
+
+  Widget _callout(BuildContext context, IconData icon, String title, String text, Color color) {
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: color, width: 4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: tt.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(text, style: tt.bodyMedium?.copyWith(height: 1.45)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
