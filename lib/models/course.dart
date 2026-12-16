@@ -105,13 +105,7 @@ class PracticeTask {
   final String? toolId;
   final String? checkpoint;
 
-  const PracticeTask({
-    required this.title,
-    required this.goal,
-    required this.steps,
-    this.toolId,
-    this.checkpoint,
-  });
+  const PracticeTask({required this.title, required this.goal, required this.steps, this.toolId, this.checkpoint});
 }
 
 class QuizQuestion {

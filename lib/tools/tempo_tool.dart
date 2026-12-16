@@ -83,8 +83,7 @@ class _TempoToolState extends State<TempoTool> {
             border: TableBorder(horizontalInside: BorderSide(color: Theme.of(context).dividerColor)),
             children: [
               _row(['Nốt', 'Thường', 'Chấm (×1.5)', 'Chùm ba (×⅔)'], header: true),
-              for (final v in values)
-                _row([v.$1, _ms(quarter * v.$2), _ms(quarter * v.$2 * 1.5), _ms(quarter * v.$2 * 2 / 3)]),
+              for (final v in values) _row([v.$1, _ms(quarter * v.$2), _ms(quarter * v.$2 * 1.5), _ms(quarter * v.$2 * 2 / 3)]),
             ],
           ),
         ),
@@ -125,7 +124,9 @@ class _TempoToolState extends State<TempoTool> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('1 ô nhịp (4/4) = ${barSec.toStringAsFixed(2)} s · 8 ô = ${(barSec * 8).toStringAsFixed(1)} s · 16 ô = ${(barSec * 16).toStringAsFixed(1)} s'),
+                Text(
+                  '1 ô nhịp (4/4) = ${barSec.toStringAsFixed(2)} s · 8 ô = ${(barSec * 8).toStringAsFixed(1)} s · 16 ô = ${(barSec * 16).toStringAsFixed(1)} s',
+                ),
                 const SizedBox(height: 8),
                 Text('Số ô nhịp: $bars  →  ${total ~/ 60} phút ${(total % 60).toStringAsFixed(0)} giây'),
                 Slider(min: 8, max: 160, divisions: 19, value: bars.toDouble(), onChanged: (v) => setState(() => bars = v.round())),
@@ -138,12 +139,12 @@ class _TempoToolState extends State<TempoTool> {
   }
 
   TableRow _row(List<String> cells, {bool header = false}) => TableRow(
-        children: [
-          for (final c in cells)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              child: Text(c, style: TextStyle(fontWeight: header ? FontWeight.bold : FontWeight.normal, fontSize: 13)),
-            ),
-        ],
-      );
+    children: [
+      for (final c in cells)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Text(c, style: TextStyle(fontWeight: header ? FontWeight.bold : FontWeight.normal, fontSize: 13)),
+        ),
+    ],
+  );
 }

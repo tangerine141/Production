@@ -121,11 +121,11 @@ enum Wave { sine, triangle, saw, square }
 
 extension WaveName on Wave {
   String get label => switch (this) {
-        Wave.sine => 'Sine',
-        Wave.triangle => 'Triangle',
-        Wave.saw => 'Saw',
-        Wave.square => 'Square',
-      };
+    Wave.sine => 'Sine',
+    Wave.triangle => 'Triangle',
+    Wave.saw => 'Saw',
+    Wave.square => 'Square',
+  };
 }
 
 /// Giá trị dao động tại pha p (0..1). Saw/square dùng PolyBLEP để giảm aliasing.
@@ -209,17 +209,16 @@ class SynthPatch {
     double? filterEnvAmount,
     int? unison,
     double? detuneCents,
-  }) =>
-      SynthPatch(
-        wave: wave ?? this.wave,
-        amp: amp ?? this.amp,
-        cutoff: cutoff ?? this.cutoff,
-        resonance: resonance ?? this.resonance,
-        filterEnvAmount: filterEnvAmount ?? this.filterEnvAmount,
-        filterEnv: filterEnv,
-        unison: unison ?? this.unison,
-        detuneCents: detuneCents ?? this.detuneCents,
-      );
+  }) => SynthPatch(
+    wave: wave ?? this.wave,
+    amp: amp ?? this.amp,
+    cutoff: cutoff ?? this.cutoff,
+    resonance: resonance ?? this.resonance,
+    filterEnvAmount: filterEnvAmount ?? this.filterEnvAmount,
+    filterEnv: filterEnv,
+    unison: unison ?? this.unison,
+    detuneCents: detuneCents ?? this.detuneCents,
+  );
 }
 
 double midiToFreq(num midi, {double a4 = 440}) => a4 * math.pow(2, (midi - 69) / 12);
@@ -275,13 +274,13 @@ enum DrumSound { kick, snare, clap, closedHat, openHat, perc }
 
 extension DrumName on DrumSound {
   String get label => switch (this) {
-        DrumSound.kick => 'Kick',
-        DrumSound.snare => 'Snare',
-        DrumSound.clap => 'Clap',
-        DrumSound.closedHat => 'Hi-hat',
-        DrumSound.openHat => 'Open Hat',
-        DrumSound.perc => 'Perc',
-      };
+    DrumSound.kick => 'Kick',
+    DrumSound.snare => 'Snare',
+    DrumSound.clap => 'Clap',
+    DrumSound.closedHat => 'Hi-hat',
+    DrumSound.openHat => 'Open Hat',
+    DrumSound.perc => 'Perc',
+  };
 }
 
 final Map<DrumSound, Float32List> _drumCache = {};

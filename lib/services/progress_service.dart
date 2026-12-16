@@ -50,8 +50,7 @@ class ProgressService extends ChangeNotifier {
     notifyListeners();
   }
 
-  int practiceCount(String lessonId) =>
-      _practiceDone.where((e) => e.startsWith('$lessonId#')).length;
+  int practiceCount(String lessonId) => _practiceDone.where((e) => e.startsWith('$lessonId#')).length;
 
   /// Điểm cao nhất (phần trăm) hoặc null nếu chưa làm.
   int? quizBest(String lessonId) => _quizBest[lessonId];
@@ -81,8 +80,7 @@ class ProgressService extends ChangeNotifier {
     return p.clamp(0, 1);
   }
 
-  bool lessonCompleted(String lessonId, int practiceTotal) =>
-      lessonProgress(lessonId, practiceTotal) >= 0.999;
+  bool lessonCompleted(String lessonId, int practiceTotal) => lessonProgress(lessonId, practiceTotal) >= 0.999;
 
   Future<void> reset() async {
     _theoryDone.clear();

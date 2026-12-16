@@ -78,10 +78,7 @@ List<DiatonicChord> diatonicChords(int tonic, ScaleType scale, {bool sevenths = 
       notes.add(baseMidi + tonic + semis);
     }
     final ints = notes.map((n) => n - notes.first).toList();
-    final type = chordTypes.firstWhere(
-      (c) => _listEq(c.intervals, ints),
-      orElse: () => ChordType('?', '?', ints),
-    );
+    final type = chordTypes.firstWhere((c) => _listEq(c.intervals, ints), orElse: () => ChordType('?', '?', ints));
     final minorish = ints[1] == 3;
     var roman = _romans[i];
     if (minorish) roman = roman.toLowerCase();

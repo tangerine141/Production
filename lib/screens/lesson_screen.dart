@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/course_data.dart';
 import '../models/course.dart';
 import '../services/progress_service.dart';
+import '../theme/app_style.dart';
 import '../tools/tool_registry.dart';
 import '../widgets/block_view.dart';
+import '../widgets/styled.dart';
 import 'quiz_view.dart';
 
 class LessonScreen extends StatelessWidget {
@@ -14,31 +17,54 @@ class LessonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.style;
     return DefaultTabController(
       length: 3,
       initialIndex: initialTab,
-      child: Scaffold(
+      child: AppScaffold(
         appBar: AppBar(
-          title: Text(lesson.title),
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.menu_book_rounded), text: 'Lý thuyết'),
-              Tab(icon: Icon(Icons.build_rounded), text: 'Thực hành'),
-              Tab(icon: Icon(Icons.quiz_rounded), text: 'Kiểm tra'),
-            ],
+          title: Text(lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(58),
+            child: MaxWidth(
+              child: Container(
+                height: 46,
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: s.card,
+                  borderRadius: BorderRadius.circular(s.radius < 10 ? s.radius : 100),
+                  border: Border.all(color: s.cardBorder),
+                ),
+                child: TabBar(
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: s.brightness == Brightness.light || s.primary.computeLuminance() > 0.45 ? Colors.black : Colors.white,
+                  indicator: BoxDecoration(
+                    color: s.brightness == Brightness.light ? s.primary.withValues(alpha: 0.14) : s.primary,
+                    borderRadius: BorderRadius.circular(s.radius < 10 ? s.radius - 2 : 100),
+                    boxShadow: s.glowOf(s.primary, blur: 12),
+                  ),
+                  labelStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontWeight: FontWeight.w700, fontSize: 13),
+                  tabs: const [
+                    Tab(text: 'Lý thuyết'),
+                    Tab(text: 'Thực hành'),
+                    Tab(text: 'Kiểm tra'),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: TabBarView(
-                children: [
-                  _TheoryTab(level: level, lesson: lesson),
-                  _PracticeTab(lesson: lesson),
-                  QuizView(quizId: lesson.id, questions: lesson.quiz),
-                ],
-              ),
+          top: false,
+          child: MaxWidth(
+            child: TabBarView(
+              children: [
+                _TheoryTab(level: level, lesson: lesson),
+                _PracticeTab(lesson: lesson),
+                QuizView(quizId: lesson.id, questions: lesson.quiz),
+              ],
             ),
           ),
         ),
@@ -64,72 +90,112 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
   Widget build(BuildContext context) {
     super.build(context);
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final s = context.style;
     final l = widget.lesson;
+    final c = s.levelColor(levelIndex(widget.level));
     return ListenableBuilder(
       listenable: ProgressService.instance,
       builder: (context, _) {
         final done = ProgressService.instance.theoryDone(l.id);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
           children: [
             Wrap(
               spacing: 8,
-              runSpacing: 4,
+              runSpacing: 6,
               children: [
-                Chip(
-                  avatar: Icon(widget.level.icon, size: 16, color: widget.level.color),
-                  label: Text(widget.level.title),
-                ),
-                Chip(avatar: const Icon(Icons.schedule, size: 16), label: Text('${l.minutes} phút')),
+                _Tag(widget.level.icon, '${s.label('Cấp')} ${levelIndex(widget.level) + 1} · ${widget.level.title}', c),
+                _Tag(Icons.schedule_rounded, '${l.minutes} phút', s.textMuted),
+                _Tag(Icons.quiz_rounded, '${l.quiz.length} câu hỏi', s.textMuted),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(l.summary, style: tt.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Mục tiêu bài học', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 6),
-                    for (final o in l.objectives)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.check_rounded, size: 18, color: cs.primary),
-                            const SizedBox(width: 6),
-                            Expanded(child: Text(o)),
-                          ],
-                        ),
+            Text(
+              l.summary,
+              style: tt.titleMedium?.copyWith(color: s.textMuted, height: 1.45, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 16),
+            StyledCard(
+              borderColor: c.withValues(alpha: 0.4),
+              gradient: LinearGradient(colors: [c.withValues(alpha: 0.14), c.withValues(alpha: 0.03)]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.flag_rounded, color: c, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        s.label('Mục tiêu bài học'),
+                        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: c),
                       ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  for (final o in l.objectives)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.check_circle_rounded, size: 18, color: c),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(o, style: const TextStyle(height: 1.4))),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
             for (final b in l.theory) BlockView(b),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                padding: const EdgeInsets.all(16),
-                backgroundColor: done ? Colors.green : null,
+                padding: const EdgeInsets.all(18),
+                backgroundColor: done ? const Color(0xFF22C55E) : null,
+                foregroundColor: done ? Colors.white : null,
               ),
               onPressed: () {
                 ProgressService.instance.setTheoryDone(l.id, !done);
-                if (!done) {
-                  DefaultTabController.of(context).animateTo(1);
-                }
+                if (!done) DefaultTabController.of(context).animateTo(1);
               },
-              icon: Icon(done ? Icons.check_circle : Icons.done_all),
+              icon: Icon(done ? Icons.check_circle_rounded : Icons.done_all_rounded),
               label: Text(done ? 'Đã học xong lý thuyết' : 'Hoàn thành lý thuyết → Thực hành'),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color color;
+  const _Tag(this.icon, this.text, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(s.radius < 10 ? 3 : 100),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: TextStyle(fontSize: 12, color: color == s.textMuted ? s.text : color, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -141,19 +207,33 @@ class _PracticeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final s = context.style;
     return ListenableBuilder(
       listenable: ProgressService.instance,
       builder: (context, _) => ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         itemCount: lesson.practice.length + 1,
         itemBuilder: (context, i) {
           if (i == 0) {
+            final n = ProgressService.instance.practiceCount(lesson.id);
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                'Thực hành ngay trong app (nút “Mở công cụ”) hoặc trên DAW của bạn. Đánh dấu ✓ khi hoàn thành.',
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Làm ngay trong app (nút “Mở công cụ”) hoặc trên DAW của bạn, rồi đánh dấu hoàn thành.',
+                    style: tt.bodyMedium?.copyWith(color: s.textMuted, height: 1.45),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: StyledProgressBar(value: n / lesson.practice.length)),
+                      const SizedBox(width: 10),
+                      Text('$n/${lesson.practice.length}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ],
               ),
             );
           }
@@ -161,81 +241,106 @@ class _PracticeTab extends StatelessWidget {
           final t = lesson.practice[idx];
           final done = ProgressService.instance.practiceDone(lesson.id, idx);
           final tool = t.toolId == null ? null : toolById(t.toolId!);
-          return Card(
+          const green = Color(0xFF22C55E);
+          return StyledCard(
             margin: const EdgeInsets.only(bottom: 14),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: done ? Colors.green : cs.primaryContainer,
-                        child: done
-                            ? const Icon(Icons.check, size: 18, color: Colors.white)
-                            : Text('${idx + 1}', style: TextStyle(color: cs.onPrimaryContainer)),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(t.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-                      Chip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(tool != null ? 'Trong app' : 'DAW', style: const TextStyle(fontSize: 11)),
-                        avatar: Icon(tool != null ? Icons.phone_android : Icons.computer, size: 14),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text('🎯 ${t.goal}', style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
-                  const SizedBox(height: 10),
-                  for (var s = 0; s < t.steps.length; s++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(width: 24, child: Text('${s + 1}.', style: TextStyle(color: cs.primary, fontWeight: FontWeight.bold))),
-                          Expanded(child: Text(t.steps[s], style: const TextStyle(height: 1.4))),
-                        ],
-                      ),
-                    ),
-                  if (t.checkpoint != null) ...[
-                    const SizedBox(height: 6),
+            borderColor: done ? green.withValues(alpha: 0.5) : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: cs.tertiaryContainer.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(8)),
-                      child: Row(
-                        children: [
-                          Icon(Icons.flag_rounded, size: 18, color: cs.tertiary),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text('Kết quả cần đạt: ${t.checkpoint}')),
-                        ],
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: done ? green : s.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 10),
                       ),
+                      child: done
+                          ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+                          : Text(
+                              '${idx + 1}',
+                              style: TextStyle(color: s.primary, fontWeight: FontWeight.w800),
+                            ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(t.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    Icon(tool != null ? Icons.phone_iphone_rounded : Icons.laptop_mac_rounded, size: 18, color: s.textMuted),
                   ],
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      if (tool != null)
-                        FilledButton.tonalIcon(
-                          onPressed: () => openTool(context, tool.id),
-                          icon: Icon(tool.icon),
-                          label: Text('Mở ${tool.name}'),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '🎯 ${t.goal}',
+                  style: tt.bodyMedium?.copyWith(fontStyle: FontStyle.italic, color: s.textMuted),
+                ),
+                const SizedBox(height: 12),
+                for (var k = 0; k < t.steps.length; k++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          margin: const EdgeInsets.only(right: 10, top: 1),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: s.primary.withValues(alpha: 0.6)),
+                          ),
+                          child: Text(
+                            '${k + 1}',
+                            style: TextStyle(fontSize: 11, color: s.primary, fontWeight: FontWeight.w700),
+                          ),
                         ),
-                      TextButton.icon(
-                        onPressed: () => ProgressService.instance.setPracticeDone(lesson.id, idx, !done),
-                        icon: Icon(done ? Icons.check_box : Icons.check_box_outline_blank),
-                        label: Text(done ? 'Đã xong' : 'Đánh dấu xong'),
-                      ),
-                    ],
+                        Expanded(child: Text(t.steps[k], style: const TextStyle(height: 1.45))),
+                      ],
+                    ),
+                  ),
+                if (t.checkpoint != null) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: s.tertiary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.emoji_flags_rounded, size: 18, color: s.tertiary),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text('Kết quả cần đạt: ${t.checkpoint}', style: const TextStyle(height: 1.4))),
+                      ],
+                    ),
                   ),
                 ],
-              ),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (tool != null)
+                      FilledButton.icon(
+                        onPressed: () => openTool(context, tool.id),
+                        icon: Icon(tool.icon, size: 18),
+                        label: Text('Mở ${tool.name}'),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => ProgressService.instance.setPracticeDone(lesson.id, idx, !done),
+                      icon: Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: done ? green : null),
+                      label: Text(done ? 'Đã xong' : 'Đánh dấu xong'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           );
         },

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
 import '../services/progress_service.dart';
+import '../theme/app_style.dart';
+import '../widgets/styled.dart';
 
 class QuizView extends StatefulWidget {
   final String quizId;
@@ -74,7 +76,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.quiz_rounded, size: 64, color: cs.primary),
+              IconBadge(Icons.quiz_rounded, cs.primary, size: 84, solid: true),
               const SizedBox(height: 12),
               Text('${qs.length} câu hỏi', style: tt.headlineSmall),
               const SizedBox(height: 4),
@@ -105,13 +107,12 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
               const SizedBox(height: 12),
               Text('$score / ${qs.length}  ($pct%)', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              Text(pass ? 'Tuyệt vời! Bạn đã nắm vững bài này.' : 'Hãy xem lại phần lý thuyết và thử lại nhé.', textAlign: TextAlign.center),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: () => setState(_reset),
-                icon: const Icon(Icons.replay),
-                label: const Text('Làm lại'),
+              Text(
+                pass ? 'Tuyệt vời! Bạn đã nắm vững bài này.' : 'Hãy xem lại phần lý thuyết và thử lại nhé.',
+                textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 20),
+              FilledButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại')),
             ],
           ),
         ),
@@ -122,7 +123,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        LinearProgressIndicator(value: (index + (selected != null ? 1 : 0)) / qs.length, borderRadius: BorderRadius.circular(4)),
+        StyledProgressBar(value: (index + (selected != null ? 1 : 0)) / qs.length, height: 8),
         const SizedBox(height: 12),
         Text('Câu ${index + 1}/${qs.length}', style: tt.labelLarge?.copyWith(color: cs.primary)),
         const SizedBox(height: 8),
@@ -137,10 +138,10 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
               state: selected == null
                   ? _OptState.idle
                   : i == q.answer
-                      ? _OptState.correct
-                      : i == selected
-                          ? _OptState.wrong
-                          : _OptState.dim,
+                  ? _OptState.correct
+                  : i == selected
+                  ? _OptState.wrong
+                  : _OptState.dim,
               onTap: () => _select(i),
             ),
           ),
@@ -160,10 +161,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _next,
-            child: Text(index + 1 >= qs.length ? 'Xem kết quả' : 'Câu tiếp theo'),
-          ),
+          FilledButton(onPressed: _next, child: Text(index + 1 >= qs.length ? 'Xem kết quả' : 'Câu tiếp theo')),
         ],
       ],
     );
@@ -188,17 +186,25 @@ class _OptionTile extends StatelessWidget {
       _OptState.wrong => (cs.errorContainer, cs.error),
       _OptState.dim => (cs.surfaceContainer, cs.outlineVariant.withValues(alpha: 0.4)),
     };
+    final r = BorderRadius.circular(context.style.radius < 10 ? 4 : 14);
     return Material(
       color: bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: border, width: 1.4)),
+      shape: RoundedRectangleBorder(
+        borderRadius: r,
+        side: BorderSide(color: border, width: 1.4),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: r,
         onTap: state == _OptState.idle ? onTap : null,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CircleAvatar(radius: 14, backgroundColor: border.withValues(alpha: 0.3), child: Text(label, style: const TextStyle(fontSize: 13))),
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: border.withValues(alpha: 0.3),
+                child: Text(label, style: const TextStyle(fontSize: 13)),
+              ),
               const SizedBox(width: 12),
               Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
               if (state == _OptState.correct) const Icon(Icons.check, color: Colors.green),

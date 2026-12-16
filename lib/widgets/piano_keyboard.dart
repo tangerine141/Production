@@ -31,34 +31,26 @@ class PianoKeyboard extends StatelessWidget {
     }
     return SizedBox(
       height: height,
-      child: LayoutBuilder(builder: (context, c) {
-        final ww = c.maxWidth / whites.length;
-        final bw = ww * 0.62;
-        final children = <Widget>[];
-        for (var i = 0; i < whites.length; i++) {
-          final m = whites[i];
-          children.add(Positioned(
-            left: i * ww,
-            top: 0,
-            width: ww,
-            height: height,
-            child: _key(context, m, false, ww),
-          ));
-        }
-        for (var i = 0; i < whites.length; i++) {
-          final m = whites[i] + 1;
-          if (m <= startMidi + octaves * 12 && isBlack(m)) {
-            children.add(Positioned(
-              left: (i + 1) * ww - bw / 2,
-              top: 0,
-              width: bw,
-              height: height * 0.6,
-              child: _key(context, m, true, bw),
-            ));
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final ww = c.maxWidth / whites.length;
+          final bw = ww * 0.62;
+          final children = <Widget>[];
+          for (var i = 0; i < whites.length; i++) {
+            final m = whites[i];
+            children.add(Positioned(left: i * ww, top: 0, width: ww, height: height, child: _key(context, m, false, ww)));
           }
-        }
-        return Stack(children: children);
-      }),
+          for (var i = 0; i < whites.length; i++) {
+            final m = whites[i] + 1;
+            if (m <= startMidi + octaves * 12 && isBlack(m)) {
+              children.add(
+                Positioned(left: (i + 1) * ww - bw / 2, top: 0, width: bw, height: height * 0.6, child: _key(context, m, true, bw)),
+              );
+            }
+          }
+          return Stack(children: children);
+        },
+      ),
     );
   }
 

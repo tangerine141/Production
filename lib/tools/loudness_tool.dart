@@ -41,14 +41,17 @@ class _LoudnessToolState extends State<LoudnessTool> {
     final cs = Theme.of(context).colorScheme;
     final ratio = dbToGain(db);
     final power = math.pow(10, db / 10);
-    final sum = correlated
-        ? srcLevel + 20 * math.log(sources) / math.ln10
-        : srcLevel + 10 * math.log(sources) / math.ln10;
+    final sum = correlated ? srcLevel + 20 * math.log(sources) / math.ln10 : srcLevel + 10 * math.log(sources) / math.ln10;
     return DefaultTabController(
       length: 2,
       child: Column(
         children: [
-          const TabBar(tabs: [Tab(text: 'Decibel'), Tab(text: 'LUFS & Streaming')]),
+          const TabBar(
+            tabs: [
+              Tab(text: 'Decibel'),
+              Tab(text: 'LUFS & Streaming'),
+            ],
+          ),
           Expanded(
             child: TabBarView(
               children: [
@@ -76,13 +79,21 @@ class _LoudnessToolState extends State<LoudnessTool> {
                     const SizedBox(height: 16),
                     Text('Cộng nhiều nguồn', style: tt.titleMedium),
                     Text('Số nguồn: $sources'),
-                    Slider(min: 1, max: 32, divisions: 31, value: sources.toDouble(), onChanged: (v) => setState(() => sources = v.round())),
+                    Slider(
+                      min: 1,
+                      max: 32,
+                      divisions: 31,
+                      value: sources.toDouble(),
+                      onChanged: (v) => setState(() => sources = v.round()),
+                    ),
                     Text('Mức mỗi nguồn: ${srcLevel.toStringAsFixed(0)} dBFS'),
                     Slider(min: -40, max: 0, divisions: 40, value: srcLevel, onChanged: (v) => setState(() => srcLevel = v)),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Tín hiệu giống hệt nhau (cùng pha)'),
-                      subtitle: Text(correlated ? 'Cộng biên độ: +6 dB mỗi lần gấp đôi' : 'Không tương quan (nhạc cụ khác nhau): +3 dB mỗi lần gấp đôi'),
+                      subtitle: Text(
+                        correlated ? 'Cộng biên độ: +6 dB mỗi lần gấp đôi' : 'Không tương quan (nhạc cụ khác nhau): +3 dB mỗi lần gấp đôi',
+                      ),
                       value: correlated,
                       onChanged: (v) => setState(() => correlated = v),
                     ),
@@ -106,19 +117,22 @@ class _LoudnessToolState extends State<LoudnessTool> {
                     Slider(min: -24, max: -4, divisions: 40, value: lufs, onChanged: (v) => setState(() => lufs = v)),
                     Text('True peak: ${truePeak.toStringAsFixed(1)} dBTP'),
                     Slider(min: -6, max: 0, divisions: 12, value: truePeak, onChanged: (v) => setState(() => truePeak = v)),
-                    Text('PLR (độ “punch”): ${(truePeak - lufs).toStringAsFixed(1)} dB  ·  ${truePeak - lufs < 8 ? 'nén rất mạnh' : truePeak - lufs < 11 ? 'đậm, thương mại' : 'động tốt, tự nhiên'}',
-                        style: tt.bodySmall),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Column(
-                        children: [
-                          for (final p in _platforms) _platformRow(p, tt, cs),
-                        ],
-                      ),
+                    Text(
+                      'PLR (độ “punch”): ${(truePeak - lufs).toStringAsFixed(1)} dB  ·  ${truePeak - lufs < 8
+                          ? 'nén rất mạnh'
+                          : truePeak - lufs < 11
+                          ? 'đậm, thương mại'
+                          : 'động tốt, tự nhiên'}',
+                      style: tt.bodySmall,
                     ),
                     const SizedBox(height: 12),
-                    Text('Mô phỏng gần đúng: nền tảng giảm bài to về mức chuẩn; một số nền tảng tăng bài nhỏ nhưng chỉ đến khi đỉnh chạm khoảng −1 dBTP. '
-                        'Thuật toán thực tế có thể thay đổi theo thời gian và thiết lập người nghe.', style: tt.bodySmall),
+                    Card(child: Column(children: [for (final p in _platforms) _platformRow(p, tt, cs)])),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Mô phỏng gần đúng: nền tảng giảm bài to về mức chuẩn; một số nền tảng tăng bài nhỏ nhưng chỉ đến khi đỉnh chạm khoảng −1 dBTP. '
+                      'Thuật toán thực tế có thể thay đổi theo thời gian và thiết lập người nghe.',
+                      style: tt.bodySmall,
+                    ),
                     const SizedBox(height: 8),
                     if (truePeak > -1)
                       Text('⚠ True peak > −1 dBTP: có nguy cơ méo khi chuyển sang MP3/AAC/Ogg.', style: TextStyle(color: cs.error)),

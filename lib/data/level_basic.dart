@@ -6,8 +6,7 @@ const basicLevel = Level(
   id: 'basic',
   title: 'Cơ bản',
   subtitle: 'Từ con số 0 đến bản beat đầu tiên',
-  description:
-      'Hiểu âm thanh là gì, làm quen DAW, lập trình trống, lý thuyết âm nhạc tối thiểu và cách sắp xếp một bài hát hoàn chỉnh.',
+  description: 'Hiểu âm thanh là gì, làm quen DAW, lập trình trống, lý thuyết âm nhạc tối thiểu và cách sắp xếp một bài hát hoàn chỉnh.',
   icon: Icons.school_rounded,
   color: Color(0xFF26C6DA),
   lessons: [
@@ -24,8 +23,12 @@ const basicLevel = Level(
       ],
       theory: [
         H('Music Production là gì?'),
-        P('Music Production (sản xuất âm nhạc) là toàn bộ quá trình biến một ý tưởng âm nhạc thành bản thu hoàn chỉnh có thể phát hành: từ sáng tác, phối khí, thu âm, thiết kế âm thanh, đến hòa âm (mixing) và làm master.'),
-        P('Producer (nhà sản xuất) là người chịu trách nhiệm về “âm thanh cuối cùng” của bài hát. Ở nhạc điện tử, hip-hop, pop hiện đại, producer thường tự làm gần như mọi khâu trên máy tính. Trong phòng thu truyền thống, producer giống một “đạo diễn” điều phối ca sĩ, nhạc công và kỹ sư âm thanh.'),
+        P(
+          'Music Production (sản xuất âm nhạc) là toàn bộ quá trình biến một ý tưởng âm nhạc thành bản thu hoàn chỉnh có thể phát hành: từ sáng tác, phối khí, thu âm, thiết kế âm thanh, đến hòa âm (mixing) và làm master.',
+        ),
+        P(
+          'Producer (nhà sản xuất) là người chịu trách nhiệm về “âm thanh cuối cùng” của bài hát. Ở nhạc điện tử, hip-hop, pop hiện đại, producer thường tự làm gần như mọi khâu trên máy tính. Trong phòng thu truyền thống, producer giống một “đạo diễn” điều phối ca sĩ, nhạc công và kỹ sư âm thanh.',
+        ),
         H('Quy trình 7 bước'),
         Bullets([
           'Ý tưởng (Idea): một vòng hợp âm, một câu hook, một nhịp trống, một sample.',
@@ -36,7 +39,9 @@ const basicLevel = Level(
           'Mixing: cân bằng âm lượng, EQ, nén, không gian để mọi thứ rõ ràng và hòa quyện.',
           'Mastering: bước hoàn thiện cuối, làm bài đủ to, đồng nhất và sẵn sàng phát hành.',
         ], numbered: true),
-        Tip('Các bước không nhất thiết theo thứ tự cứng nhắc. Producer hiện đại thường “mix trong lúc làm” (mix-as-you-go), nhưng vẫn nên dành một phiên riêng cho mixing cuối cùng.'),
+        Tip(
+          'Các bước không nhất thiết theo thứ tự cứng nhắc. Producer hiện đại thường “mix trong lúc làm” (mix-as-you-go), nhưng vẫn nên dành một phiên riêng cho mixing cuối cùng.',
+        ),
         H('Bộ thiết bị tối thiểu'),
         TableBlock([
           ['Thiết bị', 'Vai trò', 'Ưu tiên'],
@@ -48,7 +53,9 @@ const basicLevel = Level(
           ['Loa kiểm âm (monitor)', 'Nghe trung thực, cần phòng được xử lý âm', 'Giai đoạn sau'],
           ['Micro', 'Thu vocal / nhạc cụ', 'Khi cần thu âm'],
         ]),
-        Warn('Đừng mua thiết bị đắt tiền trước khi biết dùng DAW. Một chiếc laptop + tai nghe tốt đã đủ để làm ra những bài nhạc hay. Kỹ năng quan trọng hơn thiết bị.'),
+        Warn(
+          'Đừng mua thiết bị đắt tiền trước khi biết dùng DAW. Một chiếc laptop + tai nghe tốt đã đủ để làm ra những bài nhạc hay. Kỹ năng quan trọng hơn thiết bị.',
+        ),
         H('Các vai trò liên quan'),
         Bullets([
           'Beatmaker: chuyên làm beat/nhạc nền (đặc biệt trong hip-hop).',
@@ -58,7 +65,10 @@ const basicLevel = Level(
           'Mixing engineer: kỹ sư hòa âm.',
           'Mastering engineer: kỹ sư master.',
         ]),
-        Example('Một ngày làm việc của producer pop', 'Buổi sáng làm ý tưởng beat + vòng hợp âm (1–2 tiếng), buổi chiều thu vocal với ca sĩ, buổi tối chỉnh vocal (comping, tuning) và sắp xếp lại cấu trúc bài. Mix và master thường để vài ngày sau với “đôi tai mới”.'),
+        Example(
+          'Một ngày làm việc của producer pop',
+          'Buổi sáng làm ý tưởng beat + vòng hợp âm (1–2 tiếng), buổi chiều thu vocal với ca sĩ, buổi tối chỉnh vocal (comping, tuning) và sắp xếp lại cấu trúc bài. Mix và master thường để vài ngày sau với “đôi tai mới”.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -86,18 +96,30 @@ const basicLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Bước nào thường là bước CUỐI CÙNG trước khi phát hành?',
-            ['Mixing', 'Mastering', 'Arrangement', 'Sound design'], 1,
-            'Mastering là khâu hoàn thiện cuối cùng sau khi mix xong.'),
-        QuizQuestion('Thiết bị nào là bắt buộc để bắt đầu làm nhạc?',
-            ['Loa kiểm âm đắt tiền', 'Micro condenser', 'Máy tính + DAW', 'Bàn mixer analog'], 2,
-            'Chỉ cần máy tính có DAW (và tai nghe) là đủ bắt đầu.'),
-        QuizQuestion('Arrangement là gì?',
-            ['Chỉnh âm lượng cuối cùng', 'Quyết định phần nào, nhạc cụ nào xuất hiện khi nào', 'Thu âm vocal', 'Xuất file MP3'], 1,
-            'Arrangement = sắp xếp cấu trúc & lớp nhạc cụ theo thời gian.'),
-        QuizQuestion('Mixing nhằm mục đích chính là gì?',
-            ['Viết lời bài hát', 'Cân bằng và làm rõ các thành phần để chúng hòa quyện', 'Tạo giai điệu', 'Đăng ký bản quyền'], 1,
-            'Mixing là cân bằng âm lượng, tần số, động và không gian.'),
+        QuizQuestion(
+          'Bước nào thường là bước CUỐI CÙNG trước khi phát hành?',
+          ['Mixing', 'Mastering', 'Arrangement', 'Sound design'],
+          1,
+          'Mastering là khâu hoàn thiện cuối cùng sau khi mix xong.',
+        ),
+        QuizQuestion(
+          'Thiết bị nào là bắt buộc để bắt đầu làm nhạc?',
+          ['Loa kiểm âm đắt tiền', 'Micro condenser', 'Máy tính + DAW', 'Bàn mixer analog'],
+          2,
+          'Chỉ cần máy tính có DAW (và tai nghe) là đủ bắt đầu.',
+        ),
+        QuizQuestion(
+          'Arrangement là gì?',
+          ['Chỉnh âm lượng cuối cùng', 'Quyết định phần nào, nhạc cụ nào xuất hiện khi nào', 'Thu âm vocal', 'Xuất file MP3'],
+          1,
+          'Arrangement = sắp xếp cấu trúc & lớp nhạc cụ theo thời gian.',
+        ),
+        QuizQuestion(
+          'Mixing nhằm mục đích chính là gì?',
+          ['Viết lời bài hát', 'Cân bằng và làm rõ các thành phần để chúng hòa quyện', 'Tạo giai điệu', 'Đăng ký bản quyền'],
+          1,
+          'Mixing là cân bằng âm lượng, tần số, động và không gian.',
+        ),
       ],
     ),
     // ================================================================
@@ -114,9 +136,13 @@ const basicLevel = Level(
       ],
       theory: [
         H('Sóng âm'),
-        P('Âm thanh là dao động áp suất không khí truyền đến tai. Trên máy tính, ta biểu diễn nó bằng dạng sóng (waveform): trục ngang là thời gian, trục dọc là biên độ.'),
+        P(
+          'Âm thanh là dao động áp suất không khí truyền đến tai. Trên máy tính, ta biểu diễn nó bằng dạng sóng (waveform): trục ngang là thời gian, trục dọc là biên độ.',
+        ),
         H('Tần số – Cao độ'),
-        P('Tần số là số dao động mỗi giây, đơn vị Hertz (Hz). Tần số càng cao → âm càng cao. Tai người nghe được khoảng 20 Hz – 20.000 Hz (20 kHz), và giảm dần theo tuổi.'),
+        P(
+          'Tần số là số dao động mỗi giây, đơn vị Hertz (Hz). Tần số càng cao → âm càng cao. Tai người nghe được khoảng 20 Hz – 20.000 Hz (20 kHz), và giảm dần theo tuổi.',
+        ),
         Formula('Gấp đôi tần số = lên 1 quãng tám (octave)', caption: 'A4 = 440 Hz → A5 = 880 Hz → A3 = 220 Hz'),
         TableBlock([
           ['Dải tần', 'Khoảng', 'Cảm nhận'],
@@ -136,12 +162,20 @@ const basicLevel = Level(
           '+3 dB ≈ gấp đôi công suất (ví dụ hai nguồn giống nhau cộng lại không cùng pha).',
           '1 dB ≈ mức thay đổi nhỏ nhất mà người thường nhận ra.',
         ]),
-        P('Trong DAW ta dùng dBFS (decibels relative to Full Scale). 0 dBFS là mức tối đa trong số hóa; mọi mức khác đều là số âm (-6 dBFS, -18 dBFS…). Vượt 0 dBFS → clipping (méo vỡ tiếng).'),
-        Warn('Kênh master KHÔNG BAO GIỜ được đỏ (vượt 0 dBFS) khi xuất file. Clipping kỹ thuật số nghe rất khó chịu và không thể sửa sau đó.'),
+        P(
+          'Trong DAW ta dùng dBFS (decibels relative to Full Scale). 0 dBFS là mức tối đa trong số hóa; mọi mức khác đều là số âm (-6 dBFS, -18 dBFS…). Vượt 0 dBFS → clipping (méo vỡ tiếng).',
+        ),
+        Warn(
+          'Kênh master KHÔNG BAO GIỜ được đỏ (vượt 0 dBFS) khi xuất file. Clipping kỹ thuật số nghe rất khó chịu và không thể sửa sau đó.',
+        ),
         H('Âm sắc (Timbre) và hài âm'),
-        P('Cùng nốt La 440 Hz nhưng piano và violin nghe khác nhau nhờ hài âm (harmonics): các tần số bội số 2×, 3×, 4×… của tần số gốc với độ lớn khác nhau. Sóng sine không có hài âm; sóng saw có đủ mọi hài âm nên nghe “sáng” và “gắt”.'),
+        P(
+          'Cùng nốt La 440 Hz nhưng piano và violin nghe khác nhau nhờ hài âm (harmonics): các tần số bội số 2×, 3×, 4×… của tần số gốc với độ lớn khác nhau. Sóng sine không có hài âm; sóng saw có đủ mọi hài âm nên nghe “sáng” và “gắt”.',
+        ),
         H('Âm thanh số: Sample rate & Bit depth'),
-        P('Máy tính “chụp” biên độ sóng âm hàng nghìn lần mỗi giây. Số lần chụp mỗi giây là sample rate; độ chi tiết của mỗi lần chụp là bit depth.'),
+        P(
+          'Máy tính “chụp” biên độ sóng âm hàng nghìn lần mỗi giây. Số lần chụp mỗi giây là sample rate; độ chi tiết của mỗi lần chụp là bit depth.',
+        ),
         TableBlock([
           ['Thông số', 'Giá trị phổ biến', 'Ý nghĩa'],
           ['Sample rate', '44.1 kHz / 48 kHz', 'Tái tạo tần số tối đa = 1/2 sample rate (Nyquist)'],
@@ -150,12 +184,21 @@ const basicLevel = Level(
         ]),
         Tip('Thiết lập khuyên dùng khi mới bắt đầu: 48 kHz / 24-bit cho project. Đủ chất lượng và nhẹ máy.'),
         H('Mono, Stereo, Panning'),
-        P('Mono là một kênh; stereo là hai kênh trái (L) và phải (R). Panning là đặt âm thanh sang trái/phải trong trường stereo. Các phần tử nền tảng (kick, bass, vocal chính, snare) thường để giữa.'),
+        P(
+          'Mono là một kênh; stereo là hai kênh trái (L) và phải (R). Panning là đặt âm thanh sang trái/phải trong trường stereo. Các phần tử nền tảng (kick, bass, vocal chính, snare) thường để giữa.',
+        ),
         H('Phase (pha)'),
-        P('Khi hai sóng giống nhau bị lệch thời gian, chúng có thể triệt tiêu nhau một phần (comb filtering) hoặc hoàn toàn nếu ngược pha 180°. Hiện tượng này thường gặp khi thu một nguồn bằng 2 micro, hoặc khi chồng nhiều lớp kick.'),
-        Example('Thử nghiệm ngược pha', 'Nhân bản một track, đảo phase (polarity invert) ở bản sao: âm thanh biến mất hoàn toàn. Đó là lý do cần kiểm tra mono khi mix.'),
+        P(
+          'Khi hai sóng giống nhau bị lệch thời gian, chúng có thể triệt tiêu nhau một phần (comb filtering) hoặc hoàn toàn nếu ngược pha 180°. Hiện tượng này thường gặp khi thu một nguồn bằng 2 micro, hoặc khi chồng nhiều lớp kick.',
+        ),
+        Example(
+          'Thử nghiệm ngược pha',
+          'Nhân bản một track, đảo phase (polarity invert) ở bản sao: âm thanh biến mất hoàn toàn. Đó là lý do cần kiểm tra mono khi mix.',
+        ),
         H('Độ trễ (Latency) và Buffer size'),
-        P('Buffer size quyết định máy tính xử lý âm thanh theo từng “gói” bao nhiêu mẫu. Buffer nhỏ (64–128) → độ trễ thấp, dùng khi thu âm/chơi MIDI. Buffer lớn (512–1024) → máy nhẹ hơn, dùng khi mix nhiều plugin.'),
+        P(
+          'Buffer size quyết định máy tính xử lý âm thanh theo từng “gói” bao nhiêu mẫu. Buffer nhỏ (64–128) → độ trễ thấp, dùng khi thu âm/chơi MIDI. Buffer lớn (512–1024) → máy nhẹ hơn, dùng khi mix nhiều plugin.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -202,20 +245,42 @@ const basicLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Nốt A4 = 440 Hz. Nốt A3 có tần số bao nhiêu?',
-            ['880 Hz', '220 Hz', '330 Hz', '110 Hz'], 1, 'Xuống một quãng tám = chia đôi tần số.'),
-        QuizQuestion('Mức 0 dBFS có nghĩa là gì?',
-            ['Im lặng', 'Mức tối đa trước khi clipping', 'Mức trung bình chuẩn', 'Âm lượng radio'], 1,
-            'Trong âm thanh số, 0 dBFS là trần tuyệt đối.'),
-        QuizQuestion('Vùng 250–500 Hz quá nhiều thường gây cảm giác gì?',
-            ['Chói tai', 'Đục, bùn (muddy)', 'Thiếu bass', 'Thoáng'], 1, 'Low-mid tích tụ gây đục.'),
-        QuizQuestion('Sample rate 48 kHz tái tạo được tần số tối đa là?',
-            ['48 kHz', '96 kHz', '24 kHz', '20 Hz'], 2, 'Định lý Nyquist: tần số tối đa = sample rate / 2.'),
-        QuizQuestion('Tăng 6 dB tương ứng với?',
-            ['Gấp đôi biên độ', 'Gấp 10 lần biên độ', 'Giảm một nửa', 'Không đổi'], 0, '20·log10(2) ≈ 6.02 dB.'),
-        QuizQuestion('Khi nào nên dùng buffer size nhỏ?',
-            ['Khi mix nhiều plugin', 'Khi thu âm hoặc chơi MIDI trực tiếp', 'Khi xuất file', 'Không bao giờ'], 1,
-            'Buffer nhỏ = độ trễ thấp, cần thiết khi biểu diễn/thu âm.'),
+        QuizQuestion(
+          'Nốt A4 = 440 Hz. Nốt A3 có tần số bao nhiêu?',
+          ['880 Hz', '220 Hz', '330 Hz', '110 Hz'],
+          1,
+          'Xuống một quãng tám = chia đôi tần số.',
+        ),
+        QuizQuestion(
+          'Mức 0 dBFS có nghĩa là gì?',
+          ['Im lặng', 'Mức tối đa trước khi clipping', 'Mức trung bình chuẩn', 'Âm lượng radio'],
+          1,
+          'Trong âm thanh số, 0 dBFS là trần tuyệt đối.',
+        ),
+        QuizQuestion(
+          'Vùng 250–500 Hz quá nhiều thường gây cảm giác gì?',
+          ['Chói tai', 'Đục, bùn (muddy)', 'Thiếu bass', 'Thoáng'],
+          1,
+          'Low-mid tích tụ gây đục.',
+        ),
+        QuizQuestion(
+          'Sample rate 48 kHz tái tạo được tần số tối đa là?',
+          ['48 kHz', '96 kHz', '24 kHz', '20 Hz'],
+          2,
+          'Định lý Nyquist: tần số tối đa = sample rate / 2.',
+        ),
+        QuizQuestion(
+          'Tăng 6 dB tương ứng với?',
+          ['Gấp đôi biên độ', 'Gấp 10 lần biên độ', 'Giảm một nửa', 'Không đổi'],
+          0,
+          '20·log10(2) ≈ 6.02 dB.',
+        ),
+        QuizQuestion(
+          'Khi nào nên dùng buffer size nhỏ?',
+          ['Khi mix nhiều plugin', 'Khi thu âm hoặc chơi MIDI trực tiếp', 'Khi xuất file', 'Không bao giờ'],
+          1,
+          'Buffer nhỏ = độ trễ thấp, cần thiết khi biểu diễn/thu âm.',
+        ),
       ],
     ),
     // ================================================================
@@ -232,7 +297,9 @@ const basicLevel = Level(
       ],
       theory: [
         H('DAW là gì?'),
-        P('DAW (Digital Audio Workstation) là “phòng thu trong máy tính”: nơi bạn sắp xếp âm thanh, chơi nhạc cụ ảo, thu âm, mix và xuất file.'),
+        P(
+          'DAW (Digital Audio Workstation) là “phòng thu trong máy tính”: nơi bạn sắp xếp âm thanh, chơi nhạc cụ ảo, thu âm, mix và xuất file.',
+        ),
         TableBlock([
           ['DAW', 'Điểm mạnh', 'Phù hợp'],
           ['FL Studio', 'Piano roll tuyệt vời, làm beat nhanh', 'Hip-hop, trap, EDM'],
@@ -260,7 +327,9 @@ const basicLevel = Level(
         ]),
         P('Một nốt MIDI có các thông tin: pitch (cao độ, 0–127, nốt C4 = 60), velocity (độ mạnh 0–127), độ dài, thời điểm bắt đầu.'),
         H('Tempo, Grid và Quantize'),
-        P('Tempo (BPM) là số phách mỗi phút. Grid (lưới) chia ô nhịp thành 1/4, 1/8, 1/16… Quantize là “hút” nốt vào lưới để chơi đúng nhịp tuyệt đối.'),
+        P(
+          'Tempo (BPM) là số phách mỗi phút. Grid (lưới) chia ô nhịp thành 1/4, 1/8, 1/16… Quantize là “hút” nốt vào lưới để chơi đúng nhịp tuyệt đối.',
+        ),
         Warn('Quantize 100% làm nhạc cứng và “máy móc”. Thử quantize 70–90% hoặc thêm swing để giữ cảm giác con người.'),
         H('Plugin: Instrument và Effect'),
         Bullets([
@@ -306,27 +375,35 @@ const basicLevel = Level(
         PracticeTask(
           title: 'Xuất bài thử',
           goal: 'Biết cách xuất WAV và MP3.',
-          steps: [
-            'Chọn vùng 4 ô nhịp.',
-            'Export dạng WAV 24-bit, 48 kHz.',
-            'Export dạng MP3 320 kbps.',
-            'So sánh dung lượng hai file.',
-          ],
+          steps: ['Chọn vùng 4 ô nhịp.', 'Export dạng WAV 24-bit, 48 kHz.', 'Export dạng MP3 320 kbps.', 'So sánh dung lượng hai file.'],
         ),
       ],
       quiz: [
-        QuizQuestion('Dữ liệu MIDI chứa gì?',
-            ['Âm thanh đã ghi', 'Lệnh nốt: cao độ, thời điểm, velocity', 'Hiệu ứng reverb', 'File MP3'], 1,
-            'MIDI là dữ liệu điều khiển, không phải âm thanh.'),
-        QuizQuestion('Velocity trong MIDI biểu thị điều gì?',
-            ['Tốc độ bài', 'Độ mạnh của nốt', 'Độ dài nốt', 'Cao độ'], 1, 'Velocity 0–127 = lực đánh.'),
-        QuizQuestion('Quantize làm gì?',
-            ['Tăng âm lượng', 'Đưa nốt về đúng lưới nhịp', 'Đổi cao độ', 'Thêm reverb'], 1, 'Quantize căn nốt theo grid.'),
-        QuizQuestion('Định dạng nào phù hợp để gửi cho kỹ sư mastering?',
-            ['MP3 128 kbps', 'WAV 24-bit', 'MIDI', 'File project của DAW'], 1,
-            'Dùng file không nén, độ phân giải cao.'),
-        QuizQuestion('Nốt MIDI số 60 là nốt nào?',
-            ['A4', 'C4 (Middle C)', 'C3', 'G4'], 1, 'Theo quy ước phổ biến, MIDI 60 = C4.'),
+        QuizQuestion(
+          'Dữ liệu MIDI chứa gì?',
+          ['Âm thanh đã ghi', 'Lệnh nốt: cao độ, thời điểm, velocity', 'Hiệu ứng reverb', 'File MP3'],
+          1,
+          'MIDI là dữ liệu điều khiển, không phải âm thanh.',
+        ),
+        QuizQuestion(
+          'Velocity trong MIDI biểu thị điều gì?',
+          ['Tốc độ bài', 'Độ mạnh của nốt', 'Độ dài nốt', 'Cao độ'],
+          1,
+          'Velocity 0–127 = lực đánh.',
+        ),
+        QuizQuestion(
+          'Quantize làm gì?',
+          ['Tăng âm lượng', 'Đưa nốt về đúng lưới nhịp', 'Đổi cao độ', 'Thêm reverb'],
+          1,
+          'Quantize căn nốt theo grid.',
+        ),
+        QuizQuestion(
+          'Định dạng nào phù hợp để gửi cho kỹ sư mastering?',
+          ['MP3 128 kbps', 'WAV 24-bit', 'MIDI', 'File project của DAW'],
+          1,
+          'Dùng file không nén, độ phân giải cao.',
+        ),
+        QuizQuestion('Nốt MIDI số 60 là nốt nào?', ['A4', 'C4 (Middle C)', 'C3', 'G4'], 1, 'Theo quy ước phổ biến, MIDI 60 = C4.'),
       ],
     ),
     // ================================================================
@@ -342,7 +419,9 @@ const basicLevel = Level(
       ],
       theory: [
         H('Phách, ô nhịp, nhịp 4/4'),
-        P('Phần lớn nhạc đại chúng dùng nhịp 4/4: mỗi ô nhịp (bar) có 4 phách (beat). Ta đếm “1 – 2 – 3 – 4”. Khi chia mỗi phách thành 4 phần ta được 16 nốt móc kép (1/16) → lưới 16 bước (step).'),
+        P(
+          'Phần lớn nhạc đại chúng dùng nhịp 4/4: mỗi ô nhịp (bar) có 4 phách (beat). Ta đếm “1 – 2 – 3 – 4”. Khi chia mỗi phách thành 4 phần ta được 16 nốt móc kép (1/16) → lưới 16 bước (step).',
+        ),
         Formula('1 ô nhịp 4/4 = 4 phách = 16 bước 1/16', caption: 'Bước 1, 5, 9, 13 là 4 phách chính'),
         P('Đếm 16 bước: “1 e & a 2 e & a 3 e & a 4 e & a”.'),
         H('Vai trò các thành phần trống'),
@@ -355,9 +434,15 @@ const basicLevel = Level(
           ['Perc', 'Màu sắc, groove', 'Lấp khoảng trống'],
         ]),
         H('Các pattern kinh điển'),
-        Example('Four-on-the-floor (House/EDM, 120–128 BPM)', 'Kick ở cả 4 phách (bước 1, 5, 9, 13). Clap phách 2 và 4 (bước 5, 13). Open hat ở “&” (bước 3, 7, 11, 15).'),
+        Example(
+          'Four-on-the-floor (House/EDM, 120–128 BPM)',
+          'Kick ở cả 4 phách (bước 1, 5, 9, 13). Clap phách 2 và 4 (bước 5, 13). Open hat ở “&” (bước 3, 7, 11, 15).',
+        ),
         Example('Boom-bap (Hip-hop 85–95 BPM)', 'Kick bước 1, 8 (hoặc 9), 11; snare bước 5 và 13; hi-hat nốt 1/8 có swing.'),
-        Example('Trap (130–150 BPM, cảm giác half-time)', 'Snare/clap chỉ ở bước 9 (phách 3) mỗi ô nhịp → cảm giác chậm một nửa. Hi-hat 1/16 liên tục kèm “roll” 1/32, 1/64. Kick ngắt quãng theo 808 bass.'),
+        Example(
+          'Trap (130–150 BPM, cảm giác half-time)',
+          'Snare/clap chỉ ở bước 9 (phách 3) mỗi ô nhịp → cảm giác chậm một nửa. Hi-hat 1/16 liên tục kèm “roll” 1/32, 1/64. Kick ngắt quãng theo 808 bass.',
+        ),
         Example('Pop / Rock cơ bản', 'Kick bước 1 và 9, snare bước 5 và 13, hi-hat 1/8 đều (bước lẻ).'),
         H('Bảng BPM theo thể loại'),
         TableBlock([
@@ -428,19 +513,37 @@ const basicLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Trong nhịp 4/4 với lưới 1/16, phách 2 rơi vào bước nào?',
-            ['Bước 2', 'Bước 4', 'Bước 5', 'Bước 9'], 2, 'Phách 1 = bước 1, phách 2 = bước 5, phách 3 = 9, phách 4 = 13.'),
-        QuizQuestion('Pattern “four-on-the-floor” có đặc điểm gì?',
-            ['Snare ở mọi phách', 'Kick ở cả 4 phách', 'Không có hi-hat', 'Chỉ có kick ở phách 1'], 1, 'Kick đều đặn ở mỗi phách.'),
-        QuizQuestion('Snare chỉ ở phách 3 mỗi ô nhịp tạo cảm giác gì?',
-            ['Double-time', 'Half-time', 'Shuffle', 'Rubato'], 1, 'Backbeat bị giãn gấp đôi → half-time, rất phổ biến trong trap.'),
-        QuizQuestion('Swing ảnh hưởng tới nốt nào?',
-            ['Các nốt chính trên phách', 'Các nốt lẻ ở giữa (off-beat 1/16 hoặc 1/8)', 'Chỉ kick', 'Không nốt nào'], 1,
-            'Swing làm trễ các nốt chen giữa để tạo groove.'),
-        QuizQuestion('Ghost note là gì?',
-            ['Nốt bị xóa', 'Nốt rất nhỏ tạo chuyển động', 'Nốt bị lệch tông', 'Hiệu ứng reverb'], 1, 'Ghost note có velocity thấp.'),
-        QuizQuestion('BPM điển hình của House là?',
-            ['70–80', '118–128', '170–176', '90–95'], 1, 'House thường quanh 120–128 BPM.'),
+        QuizQuestion(
+          'Trong nhịp 4/4 với lưới 1/16, phách 2 rơi vào bước nào?',
+          ['Bước 2', 'Bước 4', 'Bước 5', 'Bước 9'],
+          2,
+          'Phách 1 = bước 1, phách 2 = bước 5, phách 3 = 9, phách 4 = 13.',
+        ),
+        QuizQuestion(
+          'Pattern “four-on-the-floor” có đặc điểm gì?',
+          ['Snare ở mọi phách', 'Kick ở cả 4 phách', 'Không có hi-hat', 'Chỉ có kick ở phách 1'],
+          1,
+          'Kick đều đặn ở mỗi phách.',
+        ),
+        QuizQuestion(
+          'Snare chỉ ở phách 3 mỗi ô nhịp tạo cảm giác gì?',
+          ['Double-time', 'Half-time', 'Shuffle', 'Rubato'],
+          1,
+          'Backbeat bị giãn gấp đôi → half-time, rất phổ biến trong trap.',
+        ),
+        QuizQuestion(
+          'Swing ảnh hưởng tới nốt nào?',
+          ['Các nốt chính trên phách', 'Các nốt lẻ ở giữa (off-beat 1/16 hoặc 1/8)', 'Chỉ kick', 'Không nốt nào'],
+          1,
+          'Swing làm trễ các nốt chen giữa để tạo groove.',
+        ),
+        QuizQuestion(
+          'Ghost note là gì?',
+          ['Nốt bị xóa', 'Nốt rất nhỏ tạo chuyển động', 'Nốt bị lệch tông', 'Hiệu ứng reverb'],
+          1,
+          'Ghost note có velocity thấp.',
+        ),
+        QuizQuestion('BPM điển hình của House là?', ['70–80', '118–128', '170–176', '90–95'], 1, 'House thường quanh 120–128 BPM.'),
       ],
     ),
     // ================================================================
@@ -457,8 +560,12 @@ const basicLevel = Level(
       ],
       theory: [
         H('12 nốt nhạc'),
-        P('Âm nhạc phương Tây có 12 nốt lặp lại mỗi quãng tám: C, C#, D, D#, E, F, F#, G, G#, A, A#, B. Khoảng cách giữa hai nốt liền kề là 1 bán cung (semitone, “H”). Hai bán cung = 1 cung (tone, “W”).'),
-        P('Tên Việt: C = Đô, D = Rê, E = Mi, F = Fa, G = Sol, A = La, B = Si. Lưu ý: E–F và B–C chỉ cách nhau 1 bán cung (không có phím đen ở giữa).'),
+        P(
+          'Âm nhạc phương Tây có 12 nốt lặp lại mỗi quãng tám: C, C#, D, D#, E, F, F#, G, G#, A, A#, B. Khoảng cách giữa hai nốt liền kề là 1 bán cung (semitone, “H”). Hai bán cung = 1 cung (tone, “W”).',
+        ),
+        P(
+          'Tên Việt: C = Đô, D = Rê, E = Mi, F = Fa, G = Sol, A = La, B = Si. Lưu ý: E–F và B–C chỉ cách nhau 1 bán cung (không có phím đen ở giữa).',
+        ),
         H('Quãng (Interval)'),
         TableBlock([
           ['Bán cung', 'Quãng', 'Cảm giác'],
@@ -474,7 +581,9 @@ const basicLevel = Level(
         H('Âm giai (Scale)'),
         Formula('Trưởng (Major): W – W – H – W – W – W – H', caption: 'C trưởng: C D E F G A B'),
         Formula('Thứ tự nhiên (Natural minor): W – H – W – W – H – W – W', caption: 'A thứ: A B C D E F G'),
-        P('C trưởng và A thứ dùng chung các nốt (toàn phím trắng) — gọi là giọng song song (relative). Âm giai trưởng nghe tươi sáng, âm giai thứ nghe buồn/tối hơn.'),
+        P(
+          'C trưởng và A thứ dùng chung các nốt (toàn phím trắng) — gọi là giọng song song (relative). Âm giai trưởng nghe tươi sáng, âm giai thứ nghe buồn/tối hơn.',
+        ),
         Tip('Nếu chưa vững lý thuyết, cứ làm nhạc ở C trưởng hoặc A thứ (chỉ phím trắng), sau đó dùng transpose để chuyển giọng.'),
         H('Hợp âm 3 nốt (Triad)'),
         P('Hợp âm được xây bằng cách “chồng quãng 3”: lấy nốt gốc, bỏ một nốt trong âm giai, lấy nốt kế tiếp…'),
@@ -554,19 +663,27 @@ const basicLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Công thức âm giai trưởng là?',
-            ['W-H-W-W-H-W-W', 'W-W-H-W-W-W-H', 'H-W-W-W-H-W-W', 'W-W-W-H-W-W-H'], 1, 'Major: W W H W W W H.'),
-        QuizQuestion('Hợp âm C trưởng gồm những nốt nào?',
-            ['C E G', 'C D# G', 'C F A', 'C E G#'], 0, 'Major triad: 0-4-7.'),
-        QuizQuestion('Ở giọng C trưởng, hợp âm vi là?',
-            ['F', 'Am', 'G', 'Dm'], 1, 'Bậc 6 của C là A → Am.'),
-        QuizQuestion('Giọng song song (relative minor) của C trưởng là?',
-            ['C thứ', 'A thứ', 'E thứ', 'G thứ'], 1, 'C trưởng và A thứ chung các nốt.'),
-        QuizQuestion('Quãng 5 đúng cách bao nhiêu bán cung?',
-            ['5', '6', '7', '8'], 2, 'Perfect fifth = 7 semitones.'),
-        QuizQuestion('Cách viết bassline an toàn nhất?',
-            ['Chơi nốt ngẫu nhiên', 'Chơi nốt gốc của hợp âm, khóa với kick', 'Chơi hợp âm 4 nốt ở dải thấp', 'Không cần bass'], 1,
-            'Root note + khóa nhịp với kick là nền tảng.'),
+        QuizQuestion(
+          'Công thức âm giai trưởng là?',
+          ['W-H-W-W-H-W-W', 'W-W-H-W-W-W-H', 'H-W-W-W-H-W-W', 'W-W-W-H-W-W-H'],
+          1,
+          'Major: W W H W W W H.',
+        ),
+        QuizQuestion('Hợp âm C trưởng gồm những nốt nào?', ['C E G', 'C D# G', 'C F A', 'C E G#'], 0, 'Major triad: 0-4-7.'),
+        QuizQuestion('Ở giọng C trưởng, hợp âm vi là?', ['F', 'Am', 'G', 'Dm'], 1, 'Bậc 6 của C là A → Am.'),
+        QuizQuestion(
+          'Giọng song song (relative minor) của C trưởng là?',
+          ['C thứ', 'A thứ', 'E thứ', 'G thứ'],
+          1,
+          'C trưởng và A thứ chung các nốt.',
+        ),
+        QuizQuestion('Quãng 5 đúng cách bao nhiêu bán cung?', ['5', '6', '7', '8'], 2, 'Perfect fifth = 7 semitones.'),
+        QuizQuestion(
+          'Cách viết bassline an toàn nhất?',
+          ['Chơi nốt ngẫu nhiên', 'Chơi nốt gốc của hợp âm, khóa với kick', 'Chơi hợp âm 4 nốt ở dải thấp', 'Không cần bass'],
+          1,
+          'Root note + khóa nhịp với kick là nền tảng.',
+        ),
       ],
     ),
     // ================================================================
@@ -583,7 +700,9 @@ const basicLevel = Level(
       ],
       theory: [
         H('Vấn đề “loop-itis”'),
-        P('Rất nhiều producer mới bị kẹt với một vòng lặp 8 ô nhịp nghe rất hay nhưng không bao giờ thành bài. Arrangement chính là kỹ năng kéo dài vòng lặp đó thành một hành trình 2–4 phút mà người nghe không chán.'),
+        P(
+          'Rất nhiều producer mới bị kẹt với một vòng lặp 8 ô nhịp nghe rất hay nhưng không bao giờ thành bài. Arrangement chính là kỹ năng kéo dài vòng lặp đó thành một hành trình 2–4 phút mà người nghe không chán.',
+        ),
         H('Các phần của bài hát'),
         TableBlock([
           ['Phần', 'Chức năng', 'Độ dài thường gặp'],
@@ -595,10 +714,15 @@ const basicLevel = Level(
           ['Outro', 'Kết thúc', '4–16'],
         ]),
         Example('Cấu trúc Pop phổ biến', 'Intro – Verse 1 – Pre – Chorus – Verse 2 – Pre – Chorus – Bridge – Chorus x2 – Outro.'),
-        Example('Cấu trúc EDM/House', 'Intro (16) – Build-up (8) – Drop 1 (16) – Breakdown (16) – Build-up (8) – Drop 2 (16) – Outro (16). DJ cần intro/outro có trống để mix.'),
+        Example(
+          'Cấu trúc EDM/House',
+          'Intro (16) – Build-up (8) – Drop 1 (16) – Breakdown (16) – Build-up (8) – Drop 2 (16) – Outro (16). DJ cần intro/outro có trống để mix.',
+        ),
         Tip('Số ô nhịp gần như luôn là bội số của 4 (4, 8, 16). Người nghe cảm nhận được “chu kỳ 8 ô nhịp” một cách vô thức.'),
         H('Đường năng lượng (Energy curve)'),
-        P('Hãy vẽ một đồ thị: trục ngang là thời gian, trục dọc là năng lượng. Một bài hay có sóng lên xuống: verse thấp, chorus cao, bridge giảm, chorus cuối cao nhất.'),
+        P(
+          'Hãy vẽ một đồ thị: trục ngang là thời gian, trục dọc là năng lượng. Một bài hay có sóng lên xuống: verse thấp, chorus cao, bridge giảm, chorus cuối cao nhất.',
+        ),
         Bullets([
           'Tăng năng lượng: thêm lớp nhạc cụ, hi-hat dày hơn, mở filter, nâng cao độ, thêm phần đệm phụ, tăng độ rộng stereo.',
           'Giảm năng lượng: bỏ trống/kick, lọc bớt cao (low-pass), chỉ giữ pad + vocal.',
@@ -664,18 +788,31 @@ const basicLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Phần nào thường có năng lượng cao nhất?',
-            ['Intro', 'Verse', 'Chorus/Drop', 'Outro'], 2, 'Chorus/drop là cao trào.'),
-        QuizQuestion('Subtractive arrangement là?',
-            ['Bắt đầu từ phần đầy nhất rồi xóa bớt lớp', 'Chỉ dùng EQ cắt', 'Viết từng phần từ đầu', 'Xóa toàn bộ trống'], 0,
-            'Làm phần đầy nhất, nhân bản, rồi bớt lớp.'),
-        QuizQuestion('Kỹ thuật nào tạo căng thẳng ngay trước drop?',
-            ['Thêm sub bass liên tục', 'Drop-out (im lặng ngắn) và riser', 'Giảm BPM', 'Tắt master'], 1,
-            'Riser + khoảng lặng ngắn tạo tương phản trước drop.'),
-        QuizQuestion('Ở 120 BPM nhịp 4/4, 8 ô nhịp dài bao lâu?',
-            ['8 giây', '16 giây', '4 giây', '32 giây'], 1, '1 ô = 4 phách × 0.5s = 2s → 8 ô = 16s.'),
-        QuizQuestion('Vì sao bài EDM cho DJ thường có intro/outro chỉ có trống?',
-            ['Để tiết kiệm CPU', 'Để DJ dễ mix chuyển bài', 'Vì luật bản quyền', 'Không có lý do'], 1, 'DJ beatmatch trên phần trống.'),
+        QuizQuestion('Phần nào thường có năng lượng cao nhất?', ['Intro', 'Verse', 'Chorus/Drop', 'Outro'], 2, 'Chorus/drop là cao trào.'),
+        QuizQuestion(
+          'Subtractive arrangement là?',
+          ['Bắt đầu từ phần đầy nhất rồi xóa bớt lớp', 'Chỉ dùng EQ cắt', 'Viết từng phần từ đầu', 'Xóa toàn bộ trống'],
+          0,
+          'Làm phần đầy nhất, nhân bản, rồi bớt lớp.',
+        ),
+        QuizQuestion(
+          'Kỹ thuật nào tạo căng thẳng ngay trước drop?',
+          ['Thêm sub bass liên tục', 'Drop-out (im lặng ngắn) và riser', 'Giảm BPM', 'Tắt master'],
+          1,
+          'Riser + khoảng lặng ngắn tạo tương phản trước drop.',
+        ),
+        QuizQuestion(
+          'Ở 120 BPM nhịp 4/4, 8 ô nhịp dài bao lâu?',
+          ['8 giây', '16 giây', '4 giây', '32 giây'],
+          1,
+          '1 ô = 4 phách × 0.5s = 2s → 8 ô = 16s.',
+        ),
+        QuizQuestion(
+          'Vì sao bài EDM cho DJ thường có intro/outro chỉ có trống?',
+          ['Để tiết kiệm CPU', 'Để DJ dễ mix chuyển bài', 'Vì luật bản quyền', 'Không có lý do'],
+          1,
+          'DJ beatmatch trên phần trống.',
+        ),
       ],
     ),
   ],

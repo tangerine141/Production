@@ -70,19 +70,19 @@ class _CompressorToolState extends State<CompressorTool> {
   Float32List? _loop;
 
   Float32List get loop => _loop ??= () {
-        const bpm = 100.0;
-        final step = 60 / bpm / 4 * kSampleRate;
-        final buf = Float32List((step * 16).round());
-        for (var i = 0; i < 16; i++) {
-          final pos = (i * step).round();
-          if (i == 0 || i == 7 || i == 10) mixInto(buf, drum(DrumSound.kick), pos, 0.9);
-          if (i == 4 || i == 12) mixInto(buf, drum(DrumSound.snare), pos, 0.9);
-          if (i.isEven) mixInto(buf, drum(DrumSound.closedHat), pos, i % 4 == 0 ? 0.35 : 0.15);
-          if (i == 15) mixInto(buf, drum(DrumSound.snare), pos, 0.2); // ghost
-        }
-        normalize(buf, peakDb: -1);
-        return buf;
-      }();
+    const bpm = 100.0;
+    final step = 60 / bpm / 4 * kSampleRate;
+    final buf = Float32List((step * 16).round());
+    for (var i = 0; i < 16; i++) {
+      final pos = (i * step).round();
+      if (i == 0 || i == 7 || i == 10) mixInto(buf, drum(DrumSound.kick), pos, 0.9);
+      if (i == 4 || i == 12) mixInto(buf, drum(DrumSound.snare), pos, 0.9);
+      if (i.isEven) mixInto(buf, drum(DrumSound.closedHat), pos, i % 4 == 0 ? 0.35 : 0.15);
+      if (i == 15) mixInto(buf, drum(DrumSound.snare), pos, 0.2); // ghost
+    }
+    normalize(buf, peakDb: -1);
+    return buf;
+  }();
 
   @override
   Widget build(BuildContext context) {
@@ -90,18 +90,24 @@ class _CompressorToolState extends State<CompressorTool> {
     final tt = Theme.of(context).textTheme;
     final out = p.staticOut(input) + p.makeup;
     final gr = input - p.staticOut(input);
-    Widget slider(String label, double v, double min, double max, ValueChanged<double> on, {String unit = 'dB', int dec = 1}) =>
-        Row(
-          children: [
-            SizedBox(width: 120, child: Text('$label: ${v.toStringAsFixed(dec)}$unit', style: const TextStyle(fontSize: 13))),
-            Expanded(child: Slider(min: min, max: max, value: v.clamp(min, max), onChanged: (x) => setState(() => on(x)))),
-          ],
-        );
+    Widget slider(String label, double v, double min, double max, ValueChanged<double> on, {String unit = 'dB', int dec = 1}) => Row(
+      children: [
+        SizedBox(width: 120, child: Text('$label: ${v.toStringAsFixed(dec)}$unit', style: const TextStyle(fontSize: 13))),
+        Expanded(
+          child: Slider(min: min, max: max, value: v.clamp(min, max), onChanged: (x) => setState(() => on(x))),
+        ),
+      ],
+    );
     return DefaultTabController(
       length: 2,
       child: Column(
         children: [
-          const TabBar(tabs: [Tab(text: 'Đường cong (tĩnh)'), Tab(text: 'Thời gian & Nghe')]),
+          const TabBar(
+            tabs: [
+              Tab(text: 'Đường cong (tĩnh)'),
+              Tab(text: 'Thời gian & Nghe'),
+            ],
+          ),
           Expanded(
             child: TabBarView(
               children: [
@@ -195,32 +201,51 @@ class _CompressorToolState extends State<CompressorTool> {
                         ActionChip(
                           label: const Text('Punch (attack chậm)'),
                           onPressed: () => setState(() {
-                            p.threshold = -24; p.ratio = 4; p.attackMs = 30; p.releaseMs = 80; p.makeup = 6;
+                            p.threshold = -24;
+                            p.ratio = 4;
+                            p.attackMs = 30;
+                            p.releaseMs = 80;
+                            p.makeup = 6;
                           }),
                         ),
                         ActionChip(
                           label: const Text('Bóp đỉnh (attack nhanh)'),
                           onPressed: () => setState(() {
-                            p.threshold = -24; p.ratio = 8; p.attackMs = 0.3; p.releaseMs = 120; p.makeup = 8;
+                            p.threshold = -24;
+                            p.ratio = 8;
+                            p.attackMs = 0.3;
+                            p.releaseMs = 120;
+                            p.makeup = 8;
                           }),
                         ),
                         ActionChip(
                           label: const Text('Pumping (release dài)'),
                           onPressed: () => setState(() {
-                            p.threshold = -30; p.ratio = 10; p.attackMs = 1; p.releaseMs = 400; p.makeup = 10;
+                            p.threshold = -30;
+                            p.ratio = 10;
+                            p.attackMs = 1;
+                            p.releaseMs = 400;
+                            p.makeup = 10;
                           }),
                         ),
                         ActionChip(
                           label: const Text('Glue nhẹ'),
                           onPressed: () => setState(() {
-                            p.threshold = -12; p.ratio = 2; p.attackMs = 30; p.releaseMs = 150; p.makeup = 2;
+                            p.threshold = -12;
+                            p.ratio = 2;
+                            p.attackMs = 30;
+                            p.releaseMs = 150;
+                            p.makeup = 2;
                           }),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text('Quan sát: attack nhanh “cắt” đỉnh đầu của mỗi tiếng trống; attack chậm để đỉnh lọt qua (punch). '
-                        'Release dài khiến gain reduction chưa kịp hồi phục trước tiếng tiếp theo → “pumping”.', style: tt.bodySmall),
+                    Text(
+                      'Quan sát: attack nhanh “cắt” đỉnh đầu của mỗi tiếng trống; attack chậm để đỉnh lọt qua (punch). '
+                      'Release dài khiến gain reduction chưa kịp hồi phục trước tiếng tiếp theo → “pumping”.',
+                      style: tt.bodySmall,
+                    ),
                   ],
                 ),
               ],
@@ -279,18 +304,29 @@ class _TransferPainter extends CustomPainter {
     for (var d = -60.0; d <= 0; d += 10) {
       canvas.drawLine(pt(d, lo), pt(d, hi), grid);
       canvas.drawLine(pt(lo, d), pt(hi, d), grid);
-      tp.text = TextSpan(text: '${d.round()}', style: TextStyle(fontSize: 8, color: cs.onSurfaceVariant));
+      tp.text = TextSpan(
+        text: '${d.round()}',
+        style: TextStyle(fontSize: 8, color: cs.onSurfaceVariant),
+      );
       tp.layout();
       tp.paint(canvas, pt(d, lo) + const Offset(2, -11));
     }
     // 1:1
-    canvas.drawLine(pt(lo, lo), pt(hi, hi), Paint()
-      ..color = cs.outline
-      ..strokeWidth = 1);
+    canvas.drawLine(
+      pt(lo, lo),
+      pt(hi, hi),
+      Paint()
+        ..color = cs.outline
+        ..strokeWidth = 1,
+    );
     // threshold
-    canvas.drawLine(pt(p.threshold, lo), pt(p.threshold, hi), Paint()
-      ..color = Colors.amber.withValues(alpha: 0.6)
-      ..strokeWidth = 1);
+    canvas.drawLine(
+      pt(p.threshold, lo),
+      pt(p.threshold, hi),
+      Paint()
+        ..color = Colors.amber.withValues(alpha: 0.6)
+        ..strokeWidth = 1,
+    );
     final path = Path();
     for (var i = 0; i <= 120; i++) {
       final x = lo + (hi - lo) * i / 120;
@@ -300,20 +336,33 @@ class _TransferPainter extends CustomPainter {
     }
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    canvas.drawPath(path, Paint()
-      ..color = cs.primary
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = cs.primary
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
     final o = pt(input, p.staticOut(input) + p.makeup);
     canvas.drawCircle(o, 6, Paint()..color = cs.tertiary);
-    canvas.drawLine(pt(input, lo), o, Paint()
-      ..color = cs.tertiary.withValues(alpha: 0.5)
-      ..strokeWidth = 1);
+    canvas.drawLine(
+      pt(input, lo),
+      o,
+      Paint()
+        ..color = cs.tertiary.withValues(alpha: 0.5)
+        ..strokeWidth = 1,
+    );
     canvas.restore();
-    tp.text = TextSpan(text: 'Input →', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant));
+    tp.text = TextSpan(
+      text: 'Input →',
+      style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+    );
     tp.layout();
     tp.paint(canvas, Offset(size.width - tp.width - 4, size.height - 24));
-    tp.text = TextSpan(text: '↑ Output', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant));
+    tp.text = TextSpan(
+      text: '↑ Output',
+      style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+    );
     tp.layout();
     tp.paint(canvas, const Offset(24, 4));
   }
@@ -371,7 +420,10 @@ class _TimePainter extends CustomPainter {
     canvas.drawPath(pout, stroke(cs.primary, 2.2));
     canvas.drawPath(pgr, stroke(Colors.redAccent, 1.8));
     final tp = TextPainter(textDirection: TextDirection.ltr)
-      ..text = TextSpan(text: 'Threshold', style: TextStyle(fontSize: 9, color: Colors.amber.shade300))
+      ..text = TextSpan(
+        text: 'Threshold',
+        style: TextStyle(fontSize: 9, color: Colors.amber.shade300),
+      )
       ..layout();
     tp.paint(canvas, Offset(size.width - tp.width - 4, y(p.threshold) - 12));
   }

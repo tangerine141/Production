@@ -52,73 +52,82 @@ class FreqChartTool extends StatelessWidget {
       children: [
         Text('Thanh đậm: dải tần cơ bản (nốt). Thanh mờ: hài âm quan trọng tạo âm sắc.', style: tt.bodySmall),
         const SizedBox(height: 12),
-        LayoutBuilder(builder: (context, c) {
-          const labelW = 110.0;
-          final w = c.maxWidth - labelW;
-          return Column(
-            children: [
-              Row(
-                children: [
-                  const SizedBox(width: labelW),
-                  SizedBox(
-                    width: w,
-                    height: 16,
-                    child: Stack(
+        LayoutBuilder(
+          builder: (context, c) {
+            const labelW = 110.0;
+            final w = c.maxWidth - labelW;
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: labelW),
+                    SizedBox(
+                      width: w,
+                      height: 16,
+                      child: Stack(
+                        children: [
+                          for (final f in [20.0, 100, 500, 1000, 5000, 20000])
+                            Positioned(
+                              left: math.min(pos(f.toDouble(), w), w - 24),
+                              child: Text(
+                                f >= 1000 ? '${(f / 1000).round()}k' : '${f.round()}',
+                                style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                for (final r in _ranges)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
                       children: [
-                        for (final f in [20.0, 100, 500, 1000, 5000, 20000])
-                          Positioned(
-                            left: math.min(pos(f.toDouble(), w), w - 24),
-                            child: Text(f >= 1000 ? '${(f / 1000).round()}k' : '${f.round()}', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
+                        SizedBox(
+                          width: labelW,
+                          child: Text(r.name, style: const TextStyle(fontSize: 12)),
+                        ),
+                        SizedBox(
+                          width: w,
+                          height: 16,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(child: Container(color: cs.surfaceContainerHigh)),
+                              Positioned(
+                                left: pos(r.lo, w),
+                                width: pos(r.hhi, w) - pos(r.lo, w),
+                                top: 4,
+                                bottom: 4,
+                                child: Container(
+                                  decoration: BoxDecoration(color: r.color.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(4)),
+                                ),
+                              ),
+                              Positioned(
+                                left: pos(r.lo, w),
+                                width: math.max(3, pos(r.hi, w) - pos(r.lo, w)),
+                                top: 0,
+                                bottom: 0,
+                                child: Container(
+                                  decoration: BoxDecoration(color: r.color, borderRadius: BorderRadius.circular(4)),
+                                ),
+                              ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
-                ],
-              ),
-              for (final r in _ranges)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    children: [
-                      SizedBox(width: labelW, child: Text(r.name, style: const TextStyle(fontSize: 12))),
-                      SizedBox(
-                        width: w,
-                        height: 16,
-                        child: Stack(
-                          children: [
-                            Positioned.fill(child: Container(color: cs.surfaceContainerHigh)),
-                            Positioned(
-                              left: pos(r.lo, w),
-                              width: pos(r.hhi, w) - pos(r.lo, w),
-                              top: 4,
-                              bottom: 4,
-                              child: Container(decoration: BoxDecoration(color: r.color.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(4))),
-                            ),
-                            Positioned(
-                              left: pos(r.lo, w),
-                              width: math.max(3, pos(r.hi, w) - pos(r.lo, w)),
-                              top: 0,
-                              bottom: 0,
-                              child: Container(decoration: BoxDecoration(color: r.color, borderRadius: BorderRadius.circular(4))),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-        }),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 20),
         Text('Các dải tần & cảm nhận', style: tt.titleMedium),
         const SizedBox(height: 8),
         for (final b in _bands)
           Card(
-            child: ListTile(
-              title: Text('${b.$1}  ·  ${_hz(b.$2)} – ${_hz(b.$3)}'),
-              subtitle: Text(b.$4),
-            ),
+            child: ListTile(title: Text('${b.$1}  ·  ${_hz(b.$2)} – ${_hz(b.$3)}'), subtitle: Text(b.$4)),
           ),
       ],
     );

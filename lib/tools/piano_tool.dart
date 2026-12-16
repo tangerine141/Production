@@ -22,18 +22,18 @@ class _PianoToolState extends State<PianoTool> {
   final Map<String, Float32List> _cache = {};
 
   Float32List _note(int midi) => _cache.putIfAbsent('${wave.index}-$midi', () {
-        final s = renderNotes(
-          [midiToFreq(midi)],
-          SynthPatch(
-            wave: wave,
-            amp: const Adsr(attack: 0.005, decay: 0.3, sustain: 0.6, release: 0.3),
-            cutoff: wave == Wave.sine ? 20000 : 5000,
-          ),
-          hold: 0.9,
-        );
-        fade(s, ms: 3);
-        return s;
-      });
+    final s = renderNotes(
+      [midiToFreq(midi)],
+      SynthPatch(
+        wave: wave,
+        amp: const Adsr(attack: 0.005, decay: 0.3, sustain: 0.6, release: 0.3),
+        cutoff: wave == Wave.sine ? 20000 : 5000,
+      ),
+      hold: 0.9,
+    );
+    fade(s, ms: 3);
+    return s;
+  });
 
   void _play(int m) {
     AudioService.instance.playOnce(_note(m));
@@ -62,7 +62,10 @@ class _PianoToolState extends State<PianoTool> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(midiName(last!), style: tt.displaySmall?.copyWith(fontWeight: FontWeight.bold, color: cs.primary)),
+                          Text(
+                            midiName(last!),
+                            style: tt.displaySmall?.copyWith(fontWeight: FontWeight.bold, color: cs.primary),
+                          ),
                           const SizedBox(width: 12),
                           Text('(${solfege[last! % 12]})', style: tt.titleMedium),
                         ],
@@ -84,13 +87,7 @@ class _PianoToolState extends State<PianoTool> {
           ),
         ),
         const SizedBox(height: 12),
-        PianoKeyboard(
-          startMidi: start,
-          octaves: 2,
-          pressed: {?last},
-          onTap: _play,
-          height: 180,
-        ),
+        PianoKeyboard(startMidi: start, octaves: 2, pressed: {?last}, onTap: _play, height: 180),
         const SizedBox(height: 12),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -110,10 +107,12 @@ class _PianoToolState extends State<PianoTool> {
         const SizedBox(height: 16),
         Text('Ghi nhớ', style: tt.titleMedium),
         const SizedBox(height: 4),
-        const Text('• A4 = 440 Hz là chuẩn lên dây.\n'
-            '• Mỗi bán cung nhân tần số với 2^(1/12) ≈ 1.0595.\n'
-            '• Lên một quãng tám = nhân đôi tần số.\n'
-            '• Loa điện thoại thường không phát được dưới ~100–150 Hz: thử nghe C1–C2 trên điện thoại và tai nghe để so sánh.'),
+        const Text(
+          '• A4 = 440 Hz là chuẩn lên dây.\n'
+          '• Mỗi bán cung nhân tần số với 2^(1/12) ≈ 1.0595.\n'
+          '• Lên một quãng tám = nhân đôi tần số.\n'
+          '• Loa điện thoại thường không phát được dưới ~100–150 Hz: thử nghe C1–C2 trên điện thoại và tai nghe để so sánh.',
+        ),
       ],
     );
   }

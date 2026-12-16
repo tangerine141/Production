@@ -27,37 +27,97 @@ class _SynthToolState extends State<SynthTool> {
   double get cutoff => math.pow(10, logCutoff).toDouble();
 
   SynthPatch get patch => SynthPatch(
-        wave: wave,
-        unison: unison,
-        detuneCents: detune,
-        cutoff: cutoff,
-        resonance: reso,
-        filterEnvAmount: envAmt,
-        filterEnv: Adsr(attack: 0.001, decay: math.max(d, 0.05), sustain: 0, release: r),
-        amp: Adsr(attack: a, decay: d, sustain: s, release: r),
-      );
+    wave: wave,
+    unison: unison,
+    detuneCents: detune,
+    cutoff: cutoff,
+    resonance: reso,
+    filterEnvAmount: envAmt,
+    filterEnv: Adsr(attack: 0.001, decay: math.max(d, 0.05), sustain: 0, release: r),
+    amp: Adsr(attack: a, decay: d, sustain: s, release: r),
+  );
 
   void _preset(String name) {
     setState(() {
       switch (name) {
         case 'Sub bass':
-          wave = Wave.sine; unison = 1; detune = 0; logCutoff = 4.3; reso = 0.707; envAmt = 0;
-          a = 0.005; d = 0.1; s = 1; r = 0.08; octave = 2; hold = 0.8;
+          wave = Wave.sine;
+          unison = 1;
+          detune = 0;
+          logCutoff = 4.3;
+          reso = 0.707;
+          envAmt = 0;
+          a = 0.005;
+          d = 0.1;
+          s = 1;
+          r = 0.08;
+          octave = 2;
+          hold = 0.8;
         case 'Pluck':
-          wave = Wave.saw; unison = 2; detune = 10; logCutoff = math.log(400) / math.ln10; reso = 2; envAmt = 4;
-          a = 0.001; d = 0.4; s = 0; r = 0.2; octave = 4; hold = 0.3;
+          wave = Wave.saw;
+          unison = 2;
+          detune = 10;
+          logCutoff = math.log(400) / math.ln10;
+          reso = 2;
+          envAmt = 4;
+          a = 0.001;
+          d = 0.4;
+          s = 0;
+          r = 0.2;
+          octave = 4;
+          hold = 0.3;
         case 'Supersaw':
-          wave = Wave.saw; unison = 7; detune = 25; logCutoff = math.log(8000) / math.ln10; reso = 0.707; envAmt = 0;
-          a = 0.005; d = 0.2; s = 1; r = 0.25; octave = 4; hold = 0.8;
+          wave = Wave.saw;
+          unison = 7;
+          detune = 25;
+          logCutoff = math.log(8000) / math.ln10;
+          reso = 0.707;
+          envAmt = 0;
+          a = 0.005;
+          d = 0.2;
+          s = 1;
+          r = 0.25;
+          octave = 4;
+          hold = 0.8;
         case 'Pad':
-          wave = Wave.saw; unison = 4; detune = 14; logCutoff = math.log(1500) / math.ln10; reso = 0.9; envAmt = 0;
-          a = 0.8; d = 0.5; s = 0.8; r = 1.5; octave = 3; hold = 1.6;
+          wave = Wave.saw;
+          unison = 4;
+          detune = 14;
+          logCutoff = math.log(1500) / math.ln10;
+          reso = 0.9;
+          envAmt = 0;
+          a = 0.8;
+          d = 0.5;
+          s = 0.8;
+          r = 1.5;
+          octave = 3;
+          hold = 1.6;
         case 'Square bass':
-          wave = Wave.square; unison = 1; detune = 0; logCutoff = math.log(600) / math.ln10; reso = 1.5; envAmt = 2;
-          a = 0.002; d = 0.25; s = 0.5; r = 0.1; octave = 2; hold = 0.4;
+          wave = Wave.square;
+          unison = 1;
+          detune = 0;
+          logCutoff = math.log(600) / math.ln10;
+          reso = 1.5;
+          envAmt = 2;
+          a = 0.002;
+          d = 0.25;
+          s = 0.5;
+          r = 0.1;
+          octave = 2;
+          hold = 0.4;
         case 'Acid':
-          wave = Wave.saw; unison = 1; detune = 0; logCutoff = math.log(300) / math.ln10; reso = 8; envAmt = 3.5;
-          a = 0.001; d = 0.25; s = 0.6; r = 0.1; octave = 2; hold = 0.3;
+          wave = Wave.saw;
+          unison = 1;
+          detune = 0;
+          logCutoff = math.log(300) / math.ln10;
+          reso = 8;
+          envAmt = 3.5;
+          a = 0.001;
+          d = 0.25;
+          s = 0.6;
+          r = 0.1;
+          octave = 2;
+          hold = 0.3;
       }
     });
   }
@@ -71,11 +131,13 @@ class _SynthToolState extends State<SynthTool> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     Widget sl(String label, String val, double v, double min, double max, ValueChanged<double> on) => Row(
-          children: [
-            SizedBox(width: 132, child: Text('$label: $val', style: const TextStyle(fontSize: 13))),
-            Expanded(child: Slider(min: min, max: max, value: v.clamp(min, max), onChanged: (x) => setState(() => on(x)))),
-          ],
-        );
+      children: [
+        SizedBox(width: 132, child: Text('$label: $val', style: const TextStyle(fontSize: 13))),
+        Expanded(
+          child: Slider(min: min, max: max, value: v.clamp(min, max), onChanged: (x) => setState(() => on(x))),
+        ),
+      ],
+    );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -128,8 +190,14 @@ class _SynthToolState extends State<SynthTool> {
         sl('Unison', '$unison', unison.toDouble(), 1, 7, (v) => unison = v.round()),
         sl('Detune', '${detune.round()} cent', detune, 0, 50, (v) => detune = v),
         Text('FILTER (Low-pass)', style: tt.labelLarge?.copyWith(color: cs.primary)),
-        sl('Cutoff', cutoff >= 1000 ? '${(cutoff / 1000).toStringAsFixed(1)} kHz' : '${cutoff.round()} Hz', logCutoff,
-            math.log(60) / math.ln10, math.log(20000) / math.ln10, (v) => logCutoff = v),
+        sl(
+          'Cutoff',
+          cutoff >= 1000 ? '${(cutoff / 1000).toStringAsFixed(1)} kHz' : '${cutoff.round()} Hz',
+          logCutoff,
+          math.log(60) / math.ln10,
+          math.log(20000) / math.ln10,
+          (v) => logCutoff = v,
+        ),
         sl('Resonance', reso.toStringAsFixed(2), reso, 0.5, 10, (v) => reso = v),
         sl('Env amount', '${envAmt.toStringAsFixed(1)} oct', envAmt, 0, 6, (v) => envAmt = v),
         Text('AMP ENVELOPE', style: tt.labelLarge?.copyWith(color: cs.primary)),
@@ -156,8 +224,11 @@ class _SynthToolState extends State<SynthTool> {
         ),
         PianoKeyboard(startMidi: (octave + 1) * 12, octaves: 1, onTap: (m) => _play([m]), height: 130),
         const SizedBox(height: 12),
-        Text('Mẹo: Âm thanh được tạo bằng chính synth subtractive viết trong app (oscillator → filter → amp). '
-            'Đặt “Env amount” > 0 và Sustain = 0 để nghe filter envelope tạo tiếng pluck.', style: tt.bodySmall),
+        Text(
+          'Mẹo: Âm thanh được tạo bằng chính synth subtractive viết trong app (oscillator → filter → amp). '
+          'Đặt “Env amount” > 0 và Sustain = 0 để nghe filter envelope tạo tiếng pluck.',
+          style: tt.bodySmall,
+        ),
       ],
     );
   }
@@ -179,10 +250,13 @@ class _WavePainter extends CustomPainter {
       final o = Offset(i / 200 * size.width, size.height / 2 - v * size.height * 0.4);
       i == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
     }
-    canvas.drawPath(path, Paint()
-      ..color = cs.primary
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = cs.primary
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
@@ -208,10 +282,13 @@ class _AdsrPainter extends CustomPainter {
     }
     final hx = hold / total * size.width;
     canvas.drawLine(Offset(hx, 0), Offset(hx, size.height), Paint()..color = cs.outline.withValues(alpha: 0.5));
-    canvas.drawPath(path, Paint()
-      ..color = cs.tertiary
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = cs.tertiary
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override

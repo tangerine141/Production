@@ -7,7 +7,8 @@ import '../services/audio_service.dart';
 import '../services/dsp.dart';
 import '../services/progress_service.dart';
 
-String fmtHz(double f) => f >= 1000 ? '${(f / 1000).toStringAsFixed(f % 1000 == 0 ? 0 : 1)}k' : f.toStringAsFixed(f < 100 && f % 1 != 0 ? 1 : 0);
+String fmtHz(double f) =>
+    f >= 1000 ? '${(f / 1000).toStringAsFixed(f % 1000 == 0 ? 0 : 1)}k' : f.toStringAsFixed(f < 100 && f % 1 != 0 ? 1 : 0);
 
 class EqTrainerTool extends StatelessWidget {
   const EqTrainerTool({super.key});
@@ -18,7 +19,12 @@ class EqTrainerTool extends StatelessWidget {
       length: 2,
       child: Column(
         children: [
-          TabBar(tabs: [Tab(text: 'Luyện tai'), Tab(text: 'Đường cong EQ')]),
+          TabBar(
+            tabs: [
+              Tab(text: 'Luyện tai'),
+              Tab(text: 'Đường cong EQ'),
+            ],
+          ),
           Expanded(child: TabBarView(children: [_EarTraining(), _CurveLab()])),
         ],
       ),
@@ -157,11 +163,19 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Một dải tần đã bị ${cut ? 'GIẢM' : 'TĂNG'} ${diff.gain.round()} dB. Nghe so sánh Gốc ↔ EQ rồi chọn dải đúng.',
-            style: tt.bodyMedium),
+        Text(
+          'Một dải tần đã bị ${cut ? 'GIẢM' : 'TĂNG'} ${diff.gain.round()} dB. Nghe so sánh Gốc ↔ EQ rồi chọn dải đúng.',
+          style: tt.bodyMedium,
+        ),
         const SizedBox(height: 12),
         SegmentedButton<int>(
-          segments: [for (var i = 0; i < _levels.length; i++) ButtonSegment(value: i, label: Text(_levels[i].name, style: const TextStyle(fontSize: 12)))],
+          segments: [
+            for (var i = 0; i < _levels.length; i++)
+              ButtonSegment(
+                value: i,
+                label: Text(_levels[i].name, style: const TextStyle(fontSize: 12)),
+              ),
+          ],
           selected: {level},
           onSelectionChanged: (s) => setState(() {
             level = s.first;
@@ -196,7 +210,9 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: OutlinedButton.icon(onPressed: _playDry, icon: const Icon(Icons.graphic_eq), label: const Text('Gốc (Flat)'))),
+            Expanded(
+              child: OutlinedButton.icon(onPressed: _playDry, icon: const Icon(Icons.graphic_eq), label: const Text('Gốc (Flat)')),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: FilledButton.tonalIcon(
@@ -227,10 +243,10 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
                     backgroundColor: answered == null
                         ? cs.surfaceContainerHighest
                         : i == target
-                            ? Colors.green
-                            : i == answered
-                                ? cs.error
-                                : cs.surfaceContainerHighest,
+                        ? Colors.green
+                        : i == answered
+                        ? cs.error
+                        : cs.surfaceContainerHighest,
                     foregroundColor: answered != null && (i == target || i == answered) ? Colors.white : cs.onSurface,
                   ),
                   onPressed: target == null ? null : () => _answer(i),
@@ -256,8 +272,10 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
         Text('Điểm phiên này: $correct / $total${total > 0 ? '  (${(correct * 100 / total).round()}%)' : ''}', style: tt.titleMedium),
         Text('Kỷ lục (sau ≥ 10 câu): $best%', style: tt.bodySmall),
         const SizedBox(height: 16),
-        Text('Mẹo: tần số thấp nghe “ù, ầm”; 250–500 Hz “đục, hộp”; 1 kHz “mũi, điện thoại”; 2–4 kHz “chói, gần”; 8 kHz+ “xì, sáng”.',
-            style: tt.bodySmall),
+        Text(
+          'Mẹo: tần số thấp nghe “ù, ầm”; 250–500 Hz “đục, hộp”; 1 kHz “mũi, điện thoại”; 2–4 kHz “chói, gần”; 8 kHz+ “xì, sáng”.',
+          style: tt.bodySmall,
+        ),
       ],
     );
   }
@@ -296,17 +314,17 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
   double get freq => math.pow(10, logF).toDouble();
 
   Biquad _filter() => switch (type) {
-        _FType.bell => Biquad.peak(freq, gain, q: q),
-        _FType.highPass => Biquad.highPass(freq, q: q),
-        _FType.lowPass => Biquad.lowPass(freq, q: q),
-      };
+    _FType.bell => Biquad.peak(freq, gain, q: q),
+    _FType.highPass => Biquad.highPass(freq, q: q),
+    _FType.lowPass => Biquad.lowPass(freq, q: q),
+  };
 
   Float32List get noise => _noise ??= () {
-        final n = pinkNoise(2);
-        fade(n, ms: 20);
-        normalize(n, peakDb: -8);
-        return n;
-      }();
+    final n = pinkNoise(2);
+    fade(n, ms: 20);
+    normalize(n, peakDb: -8);
+    return n;
+  }();
 
   @override
   Widget build(BuildContext context) {
@@ -340,11 +358,15 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
           Text('Gain: ${gain.toStringAsFixed(1)} dB'),
           Slider(min: -18, max: 18, value: gain, onChanged: (v) => setState(() => gain = v)),
         ],
-        Text('Q: ${q.toStringAsFixed(2)}  ${type == _FType.bell ? '(≈ ${(2 / math.ln2 * _asinh(1 / (2 * q))).toStringAsFixed(2)} octave)' : '(resonance)'}'),
+        Text(
+          'Q: ${q.toStringAsFixed(2)}  ${type == _FType.bell ? '(≈ ${(2 / math.ln2 * _asinh(1 / (2 * q))).toStringAsFixed(2)} octave)' : '(resonance)'}',
+        ),
         Slider(min: 0.3, max: 10, value: q, onChanged: (v) => setState(() => q = v)),
         Row(
           children: [
-            Expanded(child: OutlinedButton(onPressed: () => AudioService.instance.playOnce(noise), child: const Text('Nghe gốc'))),
+            Expanded(
+              child: OutlinedButton(onPressed: () => AudioService.instance.playOnce(noise), child: const Text('Nghe gốc')),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: FilledButton(
@@ -359,8 +381,11 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
           ],
         ),
         const SizedBox(height: 12),
-        Text('Q cao = dải hẹp (cắt phẫu thuật). Q thấp = dải rộng (tô màu tự nhiên). '
-            'Với HPF/LPF, Q > 0.707 tạo đỉnh cộng hưởng gần điểm cắt.', style: tt.bodySmall),
+        Text(
+          'Q cao = dải hẹp (cắt phẫu thuật). Q thấp = dải rộng (tô màu tự nhiên). '
+          'Với HPF/LPF, Q > 0.707 tạo đỉnh cộng hưởng gần điểm cắt.',
+          style: tt.bodySmall,
+        ),
       ],
     );
   }
@@ -386,14 +411,20 @@ class EqCurvePainter extends CustomPainter {
     for (final f in [50.0, 100, 200, 500, 1000, 2000, 5000, 10000]) {
       final x = xOf(f.toDouble());
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-      tp.text = TextSpan(text: fmtHz(f.toDouble()), style: TextStyle(fontSize: 9, color: cs.onSurfaceVariant));
+      tp.text = TextSpan(
+        text: fmtHz(f.toDouble()),
+        style: TextStyle(fontSize: 9, color: cs.onSurfaceVariant),
+      );
       tp.layout();
       tp.paint(canvas, Offset(x + 2, size.height - 12));
     }
     for (final db in [-18.0, -12, -6, 0, 6, 12, 18]) {
       final y = yOf(db.toDouble());
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid..color = db == 0 ? cs.outline : cs.outlineVariant.withValues(alpha: 0.5));
-      tp.text = TextSpan(text: '${db.round()}', style: TextStyle(fontSize: 9, color: cs.onSurfaceVariant));
+      tp.text = TextSpan(
+        text: '${db.round()}',
+        style: TextStyle(fontSize: 9, color: cs.onSurfaceVariant),
+      );
       tp.layout();
       tp.paint(canvas, Offset(2, y - 11));
     }
@@ -416,11 +447,12 @@ class EqCurvePainter extends CustomPainter {
     fill.close();
     canvas.drawPath(fill, Paint()..color = cs.primary.withValues(alpha: 0.18));
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = cs.primary
-          ..strokeWidth = 2.5
-          ..style = PaintingStyle.stroke);
+      path,
+      Paint()
+        ..color = cs.primary
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override

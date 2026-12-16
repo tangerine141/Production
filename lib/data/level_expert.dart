@@ -6,8 +6,7 @@ const expertLevel = Level(
   id: 'expert',
   title: 'Rất nâng cao',
   subtitle: 'Kỹ thuật chuyên sâu & chuyên nghiệp',
-  description:
-      'Mastering theo chuẩn streaming, psychoacoustics, mid/side, low-end chuyên sâu, FM/wavetable/granular, hòa âm nâng cao và con đường phát hành chuyên nghiệp.',
+  description: 'Mastering theo chuẩn streaming, psychoacoustics, mid/side, low-end chuyên sâu, FM/wavetable/granular, hòa âm nâng cao và con đường phát hành chuyên nghiệp.',
   icon: Icons.workspace_premium_rounded,
   color: Color(0xFFEF5350),
   lessons: [
@@ -33,7 +32,9 @@ const expertLevel = Level(
         ]),
         Warn('Mastering không cứu được một bản mix tồi. Nếu vocal quá nhỏ hay bass quá to, hãy quay lại sửa mix.'),
         H('Loudness: LUFS'),
-        P('LUFS (Loudness Units relative to Full Scale) đo độ lớn cảm nhận, có trọng số theo cách tai nghe (K-weighting) — khác với peak hay RMS.'),
+        P(
+          'LUFS (Loudness Units relative to Full Scale) đo độ lớn cảm nhận, có trọng số theo cách tai nghe (K-weighting) — khác với peak hay RMS.',
+        ),
         TableBlock([
           ['Thước đo', 'Ý nghĩa'],
           ['Integrated LUFS', 'Độ lớn trung bình của cả bài'],
@@ -53,7 +54,9 @@ const expertLevel = Level(
           ['Phát sóng (EBU R128)', '−23 LUFS', 'Truyền hình, radio châu Âu'],
           ['Club / DJ', 'Thường −8 đến −6 LUFS', 'Không chuẩn hóa'],
         ]),
-        Tip('Không bắt buộc master đúng −14 LUFS. Nhiều bài pop/EDM thương mại ở −9 đến −7 LUFS vì cảm giác đậm đặc. Quan trọng là bài nghe hay SAU KHI bị chuẩn hóa — so sánh bằng cách gain-match.'),
+        Tip(
+          'Không bắt buộc master đúng −14 LUFS. Nhiều bài pop/EDM thương mại ở −9 đến −7 LUFS vì cảm giác đậm đặc. Quan trọng là bài nghe hay SAU KHI bị chuẩn hóa — so sánh bằng cách gain-match.',
+        ),
         Formula('True Peak ≤ −1 dBTP', caption: 'Dùng −1 đến −2 dBTP nếu bài rất to, để tránh méo khi chuyển sang MP3/AAC/Ogg'),
         H('Chuỗi mastering điển hình'),
         Bullets([
@@ -74,7 +77,9 @@ const expertLevel = Level(
           'Lookahead và release ảnh hưởng độ trong/độ “bơm” — nghe kỹ kick và vocal.',
         ]),
         H('Dithering'),
-        P('Khi giảm bit depth (24 → 16 bit) cần thêm dither — nhiễu rất nhỏ giúp che sai số làm tròn (quantization distortion). Chỉ dither một lần, ở bước cuối cùng. Xuất 24-bit cho nền tảng số thì thường không cần dither xuống 16 bit.'),
+        P(
+          'Khi giảm bit depth (24 → 16 bit) cần thêm dither — nhiễu rất nhỏ giúp che sai số làm tròn (quantization distortion). Chỉ dither một lần, ở bước cuối cùng. Xuất 24-bit cho nền tảng số thì thường không cần dither xuống 16 bit.',
+        ),
         H('Định dạng giao nộp'),
         TableBlock([
           ['Mục đích', 'Định dạng'],
@@ -111,27 +116,36 @@ const expertLevel = Level(
         PracticeTask(
           title: 'A/B với bài tham chiếu',
           goal: 'Tinh chỉnh tonal balance.',
-          steps: [
-            'Đặt reference đã gain-match.',
-            'Dùng spectrum analyzer so sánh độ dốc phổ.',
-            'Điều chỉnh EQ master không quá ±2 dB.',
-          ],
+          steps: ['Đặt reference đã gain-match.', 'Dùng spectrum analyzer so sánh độ dốc phổ.', 'Điều chỉnh EQ master không quá ±2 dB.'],
         ),
       ],
       quiz: [
-        QuizQuestion('LUFS đo gì?',
-            ['Đỉnh mẫu', 'Độ lớn cảm nhận có trọng số', 'Tần số', 'Pha'], 1, 'Loudness có trọng số K.'),
-        QuizQuestion('Spotify chuẩn hóa về khoảng?',
-            ['−23 LUFS', '−14 LUFS', '−6 LUFS', '0 LUFS'], 1, 'Mặc định khoảng −14 LUFS.'),
-        QuizQuestion('Vì sao nên để True Peak ≤ −1 dBTP?',
-            ['Cho to hơn', 'Tránh méo inter-sample khi chuyển định dạng lossy', 'Để giảm bass', 'Quy định bản quyền'], 1,
-            'Đỉnh giữa mẫu có thể vượt 0 dBFS sau khi mã hóa.'),
-        QuizQuestion('Dither dùng khi nào?',
-            ['Mỗi plugin', 'Khi giảm bit depth, ở bước cuối', 'Khi tăng sample rate', 'Khi thu âm'], 1, 'Một lần, ở bước cuối.'),
-        QuizQuestion('Bài master −8 LUFS phát trên Spotify (chuẩn −14) sẽ?',
-            ['Được tăng 6 dB', 'Bị giảm khoảng 6 dB', 'Giữ nguyên', 'Bị từ chối'], 1, 'Spotify hạ bài to xuống mức chuẩn.'),
-        QuizQuestion('Limiter gain reduction bao nhiêu thường bắt đầu gây méo, mất punch?',
-            ['0.5 dB', '1–2 dB', '> 6 dB', 'Không bao giờ'], 2, 'Đẩy quá nhiều làm bẹp transient.'),
+        QuizQuestion('LUFS đo gì?', ['Đỉnh mẫu', 'Độ lớn cảm nhận có trọng số', 'Tần số', 'Pha'], 1, 'Loudness có trọng số K.'),
+        QuizQuestion('Spotify chuẩn hóa về khoảng?', ['−23 LUFS', '−14 LUFS', '−6 LUFS', '0 LUFS'], 1, 'Mặc định khoảng −14 LUFS.'),
+        QuizQuestion(
+          'Vì sao nên để True Peak ≤ −1 dBTP?',
+          ['Cho to hơn', 'Tránh méo inter-sample khi chuyển định dạng lossy', 'Để giảm bass', 'Quy định bản quyền'],
+          1,
+          'Đỉnh giữa mẫu có thể vượt 0 dBFS sau khi mã hóa.',
+        ),
+        QuizQuestion(
+          'Dither dùng khi nào?',
+          ['Mỗi plugin', 'Khi giảm bit depth, ở bước cuối', 'Khi tăng sample rate', 'Khi thu âm'],
+          1,
+          'Một lần, ở bước cuối.',
+        ),
+        QuizQuestion(
+          'Bài master −8 LUFS phát trên Spotify (chuẩn −14) sẽ?',
+          ['Được tăng 6 dB', 'Bị giảm khoảng 6 dB', 'Giữ nguyên', 'Bị từ chối'],
+          1,
+          'Spotify hạ bài to xuống mức chuẩn.',
+        ),
+        QuizQuestion(
+          'Limiter gain reduction bao nhiêu thường bắt đầu gây méo, mất punch?',
+          ['0.5 dB', '1–2 dB', '> 6 dB', 'Không bao giờ'],
+          2,
+          'Đẩy quá nhiều làm bẹp transient.',
+        ),
       ],
     ),
     // ================================================================
@@ -148,7 +162,9 @@ const expertLevel = Level(
       ],
       theory: [
         H('Đường đồng âm lượng (Fletcher–Munson / ISO 226)'),
-        P('Tai người nhạy nhất ở khoảng 2–5 kHz và kém nhạy ở bass và treble — đặc biệt khi nghe nhỏ. Nghe to → cảm giác nhiều bass và treble hơn. Đây là lý do mix phải được kiểm tra ở nhiều mức âm lượng, và vì sao “to hơn = hay hơn” đánh lừa chúng ta.'),
+        P(
+          'Tai người nhạy nhất ở khoảng 2–5 kHz và kém nhạy ở bass và treble — đặc biệt khi nghe nhỏ. Nghe to → cảm giác nhiều bass và treble hơn. Đây là lý do mix phải được kiểm tra ở nhiều mức âm lượng, và vì sao “to hơn = hay hơn” đánh lừa chúng ta.',
+        ),
         H('Masking'),
         Bullets([
           'Simultaneous masking: âm to che âm nhỏ cùng dải tần ở cùng thời điểm.',
@@ -156,10 +172,14 @@ const expertLevel = Level(
           'Temporal masking: âm to che âm nhỏ ngay trước (vài ms) và sau (tới ~100 ms).',
         ]),
         H('Hiệu ứng Haas (Precedence effect)'),
-        P('Nếu cùng một âm thanh phát ở hai loa lệch nhau 1–35 ms, não nghe thành MỘT âm thanh đến từ hướng loa phát trước. Dùng để tạo độ rộng: nhân bản track, delay một bên 10–25 ms.'),
+        P(
+          'Nếu cùng một âm thanh phát ở hai loa lệch nhau 1–35 ms, não nghe thành MỘT âm thanh đến từ hướng loa phát trước. Dùng để tạo độ rộng: nhân bản track, delay một bên 10–25 ms.',
+        ),
         Warn('Haas tạo comb filtering khi nghe mono. Luôn kiểm tra mono và giảm âm lượng bên bị delay.'),
         H('Missing fundamental'),
-        P('Não có thể “nghe” tần số gốc dù nó không tồn tại nếu các hài âm của nó có mặt. Đó là lý do bass có saturation vẫn nghe rõ trên loa điện thoại vốn không phát được 50 Hz.'),
+        P(
+          'Não có thể “nghe” tần số gốc dù nó không tồn tại nếu các hài âm của nó có mặt. Đó là lý do bass có saturation vẫn nghe rõ trên loa điện thoại vốn không phát được 50 Hz.',
+        ),
         H('Mid/Side (M/S)'),
         Formula('Mid = (L + R) / 2   ·   Side = (L − R) / 2', caption: 'L = Mid + Side, R = Mid − Side'),
         Bullets([
@@ -196,7 +216,9 @@ const expertLevel = Level(
           'Dùng clip gain trước compressor để compressor làm việc đều hơn.',
         ]),
         H('Kiểm soát transient'),
-        P('Transient shaper tăng/giảm phần đầu tiếng (attack) và phần đuôi (sustain) mà không phụ thuộc threshold. Hữu ích hơn compressor khi chỉ muốn trống “đấm” hơn hoặc bớt tiếng phòng.'),
+        P(
+          'Transient shaper tăng/giảm phần đầu tiếng (attack) và phần đuôi (sustain) mà không phụ thuộc threshold. Hữu ích hơn compressor khi chỉ muốn trống “đấm” hơn hoặc bớt tiếng phòng.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -230,26 +252,31 @@ const expertLevel = Level(
           title: 'Luyện tai nâng cao',
           goal: 'Nghe chính xác tới 1/3 quãng tám.',
           toolId: 'eq_trainer',
-          steps: [
-            'Chế độ Khó (10 dải) với gain +6 dB.',
-            'Đạt ≥ 60% là trình độ rất tốt.',
-          ],
+          steps: ['Chế độ Khó (10 dải) với gain +6 dB.', 'Đạt ≥ 60% là trình độ rất tốt.'],
         ),
       ],
       quiz: [
-        QuizQuestion('Tai nhạy nhất ở vùng nào?',
-            ['20–60 Hz', '2–5 kHz', '15–20 kHz', '200 Hz'], 1, 'Theo đường đồng âm lượng.'),
-        QuizQuestion('Haas effect hoạt động với độ trễ khoảng?',
-            ['1–35 ms', '100–300 ms', '1–2 giây', '0 ms'], 0, 'Dưới ~35 ms não gộp thành một âm.'),
-        QuizQuestion('Side = ?',
-            ['L + R', '(L − R)/2', 'L × R', 'Chỉ kênh trái'], 1, 'Phần khác biệt giữa hai kênh.'),
-        QuizQuestion('Nốt bass cộng hưởng chỉ ở vài nốt nhất định, dùng?',
-            ['EQ tĩnh cắt sâu', 'Dynamic EQ', 'Reverb', 'Haas'], 1, 'Chỉ hoạt động khi vấn đề xuất hiện.'),
-        QuizQuestion('Tube saturation chủ yếu tạo hài âm?',
-            ['Lẻ', 'Chẵn', 'Không có', 'Chỉ sub'], 1, 'Hài chẵn → ấm, ngọt.'),
-        QuizQuestion('Vì sao bass có saturation vẫn nghe được trên loa điện thoại?',
-            ['Loa điện thoại phát được 30 Hz', 'Hiện tượng missing fundamental', 'Do mono', 'Do reverb'], 1,
-            'Não tái tạo tần số gốc từ hài âm.'),
+        QuizQuestion('Tai nhạy nhất ở vùng nào?', ['20–60 Hz', '2–5 kHz', '15–20 kHz', '200 Hz'], 1, 'Theo đường đồng âm lượng.'),
+        QuizQuestion(
+          'Haas effect hoạt động với độ trễ khoảng?',
+          ['1–35 ms', '100–300 ms', '1–2 giây', '0 ms'],
+          0,
+          'Dưới ~35 ms não gộp thành một âm.',
+        ),
+        QuizQuestion('Side = ?', ['L + R', '(L − R)/2', 'L × R', 'Chỉ kênh trái'], 1, 'Phần khác biệt giữa hai kênh.'),
+        QuizQuestion(
+          'Nốt bass cộng hưởng chỉ ở vài nốt nhất định, dùng?',
+          ['EQ tĩnh cắt sâu', 'Dynamic EQ', 'Reverb', 'Haas'],
+          1,
+          'Chỉ hoạt động khi vấn đề xuất hiện.',
+        ),
+        QuizQuestion('Tube saturation chủ yếu tạo hài âm?', ['Lẻ', 'Chẵn', 'Không có', 'Chỉ sub'], 1, 'Hài chẵn → ấm, ngọt.'),
+        QuizQuestion(
+          'Vì sao bass có saturation vẫn nghe được trên loa điện thoại?',
+          ['Loa điện thoại phát được 30 Hz', 'Hiện tượng missing fundamental', 'Do mono', 'Do reverb'],
+          1,
+          'Não tái tạo tần số gốc từ hài âm.',
+        ),
       ],
     ),
     // ================================================================
@@ -272,7 +299,9 @@ const expertLevel = Level(
           'Bước sóng dài → dễ triệt tiêu pha.',
         ]),
         H('Tune kick và 808'),
-        P('Kick và 808 có cao độ cơ bản. Nếu lệch giọng bài, low-end nghe “đục” hoặc chọi. Dùng tuner/spectrum để tìm nốt gốc của kick (thường 45–65 Hz) và pitch-shift về nốt gốc hoặc quãng 5 của giọng.'),
+        P(
+          'Kick và 808 có cao độ cơ bản. Nếu lệch giọng bài, low-end nghe “đục” hoặc chọi. Dùng tuner/spectrum để tìm nốt gốc của kick (thường 45–65 Hz) và pitch-shift về nốt gốc hoặc quãng 5 của giọng.',
+        ),
         TableBlock([
           ['Nốt', 'Quãng tám 1 (Hz)', 'Quãng tám 2 (Hz)'],
           ['C', '32.7', '65.4'],
@@ -292,7 +321,9 @@ const expertLevel = Level(
           'Dynamic EQ sidechain: chỉ giảm dải 50–80 Hz của bass khi kick đánh, phần trên giữ nguyên.',
         ], numbered: true),
         H('Phase giữa kick và bass'),
-        P('Khi kick và bass đánh cùng lúc, nếu sóng lệch pha, sub bị triệt tiêu. Phóng to waveform và: dịch thời điểm bass vài ms, đảo polarity thử, hoặc dùng công cụ căn pha. Khởi đầu sóng sub ở pha 0 (bắt đầu từ zero-crossing đi lên) cho kick/808 nhất quán.'),
+        P(
+          'Khi kick và bass đánh cùng lúc, nếu sóng lệch pha, sub bị triệt tiêu. Phóng to waveform và: dịch thời điểm bass vài ms, đảo polarity thử, hoặc dùng công cụ căn pha. Khởi đầu sóng sub ở pha 0 (bắt đầu từ zero-crossing đi lên) cho kick/808 nhất quán.',
+        ),
         H('Sub mono và giới hạn sub'),
         Bullets([
           'Mono mọi thứ dưới ~100–120 Hz (sub, kick, bass).',
@@ -336,24 +367,35 @@ const expertLevel = Level(
           title: 'Sound design sub bass',
           goal: 'Tạo sub sạch.',
           toolId: 'synth',
-          steps: [
-            'Synth Lab: sine, unison 1, attack 5 ms, release 80 ms.',
-            'Phát ở C2 và C1; nhận xét.',
-          ],
+          steps: ['Synth Lab: sine, unison 1, attack 5 ms, release 80 ms.', 'Phát ở C2 và C1; nhận xét.'],
         ),
       ],
       quiz: [
-        QuizQuestion('Nốt A1 có tần số?',
-            ['110 Hz', '55 Hz', '27.5 Hz', '220 Hz'], 1, 'A4 440 → A3 220 → A2 110 → A1 55.'),
-        QuizQuestion('Tại sao phải mono dải dưới ~120 Hz?',
-            ['Cho rộng hơn', 'Tránh lệch pha, đảm bảo năng lượng ổn định', 'Để tăng reverb', 'Bắt buộc theo luật'], 1,
-            'Bass stereo dễ triệt tiêu khi mono và khó cắt vinyl.'),
-        QuizQuestion('Vì sao thêm saturation cho 808?',
-            ['Để giảm CPU', 'Tạo hài âm, nghe được trên loa nhỏ', 'Để mono', 'Để tune'], 1, 'Missing fundamental.'),
-        QuizQuestion('Kỹ thuật chỉ giảm dải 50–80 Hz của bass khi kick đánh?',
-            ['Sidechain dynamic EQ / multiband', 'Reverb', 'Chorus', 'Pan'], 0, 'Chính xác hơn sidechain toàn dải.'),
-        QuizQuestion('Glide 808 hoạt động khi?',
-            ['Chế độ poly, nốt không chạm nhau', 'Chế độ mono/legato, nốt chồng lên nhau', 'Luôn tự động', 'Chỉ trên kick'], 1, 'Portamento.'),
+        QuizQuestion('Nốt A1 có tần số?', ['110 Hz', '55 Hz', '27.5 Hz', '220 Hz'], 1, 'A4 440 → A3 220 → A2 110 → A1 55.'),
+        QuizQuestion(
+          'Tại sao phải mono dải dưới ~120 Hz?',
+          ['Cho rộng hơn', 'Tránh lệch pha, đảm bảo năng lượng ổn định', 'Để tăng reverb', 'Bắt buộc theo luật'],
+          1,
+          'Bass stereo dễ triệt tiêu khi mono và khó cắt vinyl.',
+        ),
+        QuizQuestion(
+          'Vì sao thêm saturation cho 808?',
+          ['Để giảm CPU', 'Tạo hài âm, nghe được trên loa nhỏ', 'Để mono', 'Để tune'],
+          1,
+          'Missing fundamental.',
+        ),
+        QuizQuestion(
+          'Kỹ thuật chỉ giảm dải 50–80 Hz của bass khi kick đánh?',
+          ['Sidechain dynamic EQ / multiband', 'Reverb', 'Chorus', 'Pan'],
+          0,
+          'Chính xác hơn sidechain toàn dải.',
+        ),
+        QuizQuestion(
+          'Glide 808 hoạt động khi?',
+          ['Chế độ poly, nốt không chạm nhau', 'Chế độ mono/legato, nốt chồng lên nhau', 'Luôn tự động', 'Chỉ trên kick'],
+          1,
+          'Portamento.',
+        ),
       ],
     ),
     // ================================================================
@@ -370,7 +412,9 @@ const expertLevel = Level(
       ],
       theory: [
         H('FM Synthesis'),
-        P('Frequency Modulation: một oscillator (modulator) thay đổi tần số của oscillator khác (carrier) ở tốc độ âm thanh, tạo ra các dải biên (sideband) — hài âm mới. Kinh điển: Yamaha DX7, Ableton Operator, FM8.'),
+        P(
+          'Frequency Modulation: một oscillator (modulator) thay đổi tần số của oscillator khác (carrier) ở tốc độ âm thanh, tạo ra các dải biên (sideband) — hài âm mới. Kinh điển: Yamaha DX7, Ableton Operator, FM8.',
+        ),
         Formula('Sideband = fc ± n · fm', caption: 'fc: tần số carrier, fm: tần số modulator, n = 1, 2, 3…'),
         Bullets([
           'Ratio (fm/fc) nguyên (1, 2, 3…) → hài âm hài hòa (âm “nhạc cụ”).',
@@ -381,14 +425,18 @@ const expertLevel = Level(
         Example('E-piano FM', 'Carrier 1:1, modulator ratio 1 (hoặc 14 cho tiếng “tine”), index cao lúc đầu và giảm nhanh.'),
         Example('Chuông', 'Ratio 1 : 3.5, index trung bình, decay dài.'),
         H('Wavetable Synthesis'),
-        P('Wavetable là tập hợp nhiều dạng sóng (frame). Thay đổi “wavetable position” chuyển mượt giữa các frame → âm sắc thay đổi theo thời gian. Serum, Vital, Pigments là đại diện.'),
+        P(
+          'Wavetable là tập hợp nhiều dạng sóng (frame). Thay đổi “wavetable position” chuyển mượt giữa các frame → âm sắc thay đổi theo thời gian. Serum, Vital, Pigments là đại diện.',
+        ),
         Bullets([
           'Modulate position bằng envelope/LFO → chuyển động sống động.',
           'Warp modes: bend, sync, PWM, FM từ osc khác, mirror… biến đổi sóng.',
           'Có thể nhập âm thanh (vocal, tiếng động) để tạo wavetable.',
         ]),
         H('Granular Synthesis'),
-        P('Chia âm thanh thành “hạt” (grain) 1–100 ms rồi phát lại với vị trí, mật độ, cao độ, hướng khác nhau. Tạo ra texture, pad, âm thanh khí quyển, kéo dãn thời gian cực đoan.'),
+        P(
+          'Chia âm thanh thành “hạt” (grain) 1–100 ms rồi phát lại với vị trí, mật độ, cao độ, hướng khác nhau. Tạo ra texture, pad, âm thanh khí quyển, kéo dãn thời gian cực đoan.',
+        ),
         TableBlock([
           ['Tham số', 'Tác dụng'],
           ['Grain size', 'Nhỏ → nhiễu/hạt; lớn → mượt'],
@@ -398,7 +446,9 @@ const expertLevel = Level(
           ['Pitch / Spread', 'Cao độ, độ tản stereo'],
         ]),
         H('Modulation Matrix'),
-        P('Kết nối nguồn (LFO, envelope, velocity, mod wheel, random, macro) đến đích (cutoff, pitch, wavetable, FX…). Producer chuyên nghiệp thiết kế âm thanh “sống” bằng cách để mọi thứ thay đổi theo thời gian.'),
+        P(
+          'Kết nối nguồn (LFO, envelope, velocity, mod wheel, random, macro) đến đích (cutoff, pitch, wavetable, FX…). Producer chuyên nghiệp thiết kế âm thanh “sống” bằng cách để mọi thứ thay đổi theo thời gian.',
+        ),
         Tip('Gán velocity vào cutoff và amp: chơi mạnh → sáng, to hơn. Âm thanh trở nên “biểu cảm” như nhạc cụ thật.'),
         H('Resampling'),
         Bullets([
@@ -414,9 +464,14 @@ const expertLevel = Level(
           'Lọc từng lớp để không chồng dải; nhóm vào bus, nén nhẹ để “dính”.',
           'Kiểm tra phase giữa các lớp (đặc biệt lớp sub).',
         ]),
-        Example('Snare EDM', 'Lớp 1: transient click (HPF 2 kHz). Lớp 2: thân 200 Hz (tone). Lớp 3: noise tail + reverb. Bus: comp + saturation.'),
+        Example(
+          'Snare EDM',
+          'Lớp 1: transient click (HPF 2 kHz). Lớp 2: thân 200 Hz (tone). Lớp 3: noise tail + reverb. Bus: comp + saturation.',
+        ),
         H('Foley & Sound design cho media'),
-        P('Thu âm thanh đời thường (đóng cửa, nước, lá khô) làm perc hoặc texture. Thêm “ear candy”: những âm nhỏ bất ngờ giữ người nghe chú ý.'),
+        P(
+          'Thu âm thanh đời thường (đóng cửa, nước, lá khô) làm perc hoặc texture. Thêm “ear candy”: những âm nhỏ bất ngờ giữ người nghe chú ý.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -451,16 +506,36 @@ const expertLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Carrier 200 Hz, modulator 100 Hz. Sideband bậc 1 là?',
-            ['100 và 300 Hz', '200 và 400 Hz', '50 và 150 Hz', 'Chỉ 300 Hz'], 0, 'fc ± fm = 200 ± 100.'),
-        QuizQuestion('Ratio không nguyên trong FM tạo?',
-            ['Âm hài hòa', 'Âm kim loại/chuông, không hài hòa', 'Im lặng', 'Sóng sine'], 1, 'Sideband không thẳng hàng hài âm.'),
-        QuizQuestion('Wavetable position được dùng để?',
-            ['Đổi âm lượng', 'Chuyển giữa các dạng sóng theo thời gian', 'Đổi tempo', 'Pan'], 1, 'Chuyển frame.'),
-        QuizQuestion('Granular synthesis chia âm thanh thành?',
-            ['Các ô nhịp', 'Các grain rất ngắn', 'Các track', 'Các hợp âm'], 1, 'Grain 1–100 ms.'),
-        QuizQuestion('Resampling là?',
-            ['Đổi sample rate', 'Bounce âm thanh đã xử lý rồi xử lý tiếp', 'Xóa sample', 'Tăng bit depth'], 1, 'Quy trình xử lý nhiều vòng.'),
+        QuizQuestion(
+          'Carrier 200 Hz, modulator 100 Hz. Sideband bậc 1 là?',
+          ['100 và 300 Hz', '200 và 400 Hz', '50 và 150 Hz', 'Chỉ 300 Hz'],
+          0,
+          'fc ± fm = 200 ± 100.',
+        ),
+        QuizQuestion(
+          'Ratio không nguyên trong FM tạo?',
+          ['Âm hài hòa', 'Âm kim loại/chuông, không hài hòa', 'Im lặng', 'Sóng sine'],
+          1,
+          'Sideband không thẳng hàng hài âm.',
+        ),
+        QuizQuestion(
+          'Wavetable position được dùng để?',
+          ['Đổi âm lượng', 'Chuyển giữa các dạng sóng theo thời gian', 'Đổi tempo', 'Pan'],
+          1,
+          'Chuyển frame.',
+        ),
+        QuizQuestion(
+          'Granular synthesis chia âm thanh thành?',
+          ['Các ô nhịp', 'Các grain rất ngắn', 'Các track', 'Các hợp âm'],
+          1,
+          'Grain 1–100 ms.',
+        ),
+        QuizQuestion(
+          'Resampling là?',
+          ['Đổi sample rate', 'Bounce âm thanh đã xử lý rồi xử lý tiếp', 'Xóa sample', 'Tăng bit depth'],
+          1,
+          'Quy trình xử lý nhiều vòng.',
+        ),
       ],
     ),
     // ================================================================
@@ -487,9 +562,13 @@ const expertLevel = Level(
           ['Aeolian', '= Thứ tự nhiên', 'Buồn', 'Pop, EDM'],
           ['Locrian', 'Thứ với b2, b5', 'Bất ổn', 'Hiếm, hiệu ứng'],
         ]),
-        Tip('Bí quyết nghe ra mode: chơi nốt gốc kéo dài (drone) dưới giai điệu, nhấn nốt đặc trưng (#6 của Dorian, b2 của Phrygian, #4 của Lydian).'),
+        Tip(
+          'Bí quyết nghe ra mode: chơi nốt gốc kéo dài (drone) dưới giai điệu, nhấn nốt đặc trưng (#6 của Dorian, b2 của Phrygian, #4 của Lydian).',
+        ),
         H('Hợp âm mượn (Modal interchange)'),
-        P('Mượn hợp âm từ giọng song song cùng chủ âm (C trưởng mượn từ C thứ). Ví dụ phổ biến: iv (Fm), bVI (Ab), bVII (Bb), bIII (Eb) trong giọng C trưởng.'),
+        P(
+          'Mượn hợp âm từ giọng song song cùng chủ âm (C trưởng mượn từ C thứ). Ví dụ phổ biến: iv (Fm), bVI (Ab), bVII (Bb), bIII (Eb) trong giọng C trưởng.',
+        ),
         Example('I – IV – iv – I', 'C – F – Fm – C: hợp âm iv mượn tạo cảm giác hoài niệm, ngọt ngào — rất hay ở cuối chorus.'),
         Example('I – bVII – IV – I', 'C – Bb – F – C: âm hưởng rock/anthem.'),
         H('Secondary dominant'),
@@ -517,7 +596,10 @@ const expertLevel = Level(
           'Spread voicing (mở): rải nốt rộng cho pad/dàn dây; Close voicing (gần): nốt sát nhau cho piano/keys.',
           'Nốt cao nhất của voicing tự tạo thành một giai điệu phụ — hãy để nó hay.',
         ]),
-        Example('Voice leading C – Am – F – G', 'C(C E G) → Am(C E A): chỉ G→A. → F(C F A): E→F. → G(B D G): mỗi giọng bước liền. Nghe mượt hơn nhiều so với chơi mọi hợp âm ở thế gốc.'),
+        Example(
+          'Voice leading C – Am – F – G',
+          'C(C E G) → Am(C E A): chỉ G→A. → F(C F A): E→F. → G(B D G): mỗi giọng bước liền. Nghe mượt hơn nhiều so với chơi mọi hợp âm ở thế gốc.',
+        ),
         H('Căng thẳng và giải tỏa (Tension & Release)'),
         Bullets([
           'Hòa âm: V7 → I, hợp âm giảm, sus4 → 3.',
@@ -568,18 +650,22 @@ const expertLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Dorian khác âm giai thứ tự nhiên ở nốt?',
-            ['b2', '#4', '#6 (bậc 6 trưởng)', 'b7'], 2, 'Dorian có bậc 6 trưởng.'),
-        QuizQuestion('Ở C trưởng, V/V là hợp âm?',
-            ['G7', 'D7', 'A7', 'E7'], 1, 'V của G là D → D7.'),
-        QuizQuestion('Hợp âm iv mượn ở C trưởng là?',
-            ['F', 'Fm', 'Dm', 'Bb'], 1, 'Mượn từ C thứ.'),
-        QuizQuestion('Voice leading tốt nghĩa là?',
-            ['Mọi nốt nhảy xa', 'Các giọng di chuyển ít nhất, giữ nốt chung', 'Luôn chơi thế gốc', 'Chỉ dùng quãng 5'], 1, 'Chuyển động tối thiểu.'),
-        QuizQuestion('Mode Lydian đặc trưng bởi?',
-            ['b2', '#4', 'b7', 'b3'], 1, '#4 tạo cảm giác bay bổng.'),
-        QuizQuestion('Tại sao tránh quãng 3 ở dải rất thấp?',
-            ['Nghe quá sáng', 'Gây đục do hài âm chồng lấn', 'Luật cấm', 'Không vấn đề gì'], 1, 'Low interval limit.'),
+        QuizQuestion('Dorian khác âm giai thứ tự nhiên ở nốt?', ['b2', '#4', '#6 (bậc 6 trưởng)', 'b7'], 2, 'Dorian có bậc 6 trưởng.'),
+        QuizQuestion('Ở C trưởng, V/V là hợp âm?', ['G7', 'D7', 'A7', 'E7'], 1, 'V của G là D → D7.'),
+        QuizQuestion('Hợp âm iv mượn ở C trưởng là?', ['F', 'Fm', 'Dm', 'Bb'], 1, 'Mượn từ C thứ.'),
+        QuizQuestion(
+          'Voice leading tốt nghĩa là?',
+          ['Mọi nốt nhảy xa', 'Các giọng di chuyển ít nhất, giữ nốt chung', 'Luôn chơi thế gốc', 'Chỉ dùng quãng 5'],
+          1,
+          'Chuyển động tối thiểu.',
+        ),
+        QuizQuestion('Mode Lydian đặc trưng bởi?', ['b2', '#4', 'b7', 'b3'], 1, '#4 tạo cảm giác bay bổng.'),
+        QuizQuestion(
+          'Tại sao tránh quãng 3 ở dải rất thấp?',
+          ['Nghe quá sáng', 'Gây đục do hài âm chồng lấn', 'Luật cấm', 'Không vấn đề gì'],
+          1,
+          'Low interval limit.',
+        ),
       ],
     ),
     // ================================================================
@@ -627,7 +713,9 @@ const expertLevel = Level(
           'Ở Việt Nam, quyền tác giả âm nhạc thường được quản lý tập thể qua tổ chức như VCPMC; quốc tế có các PRO như ASCAP, BMI, PRS…',
           'Đăng ký ISRC (mã bản ghi) và ISWC (mã tác phẩm) để theo dõi tiền bản quyền.',
         ]),
-        Warn('Bài viết này chỉ mang tính tham khảo, không phải tư vấn pháp lý. Với hợp đồng thật, hãy hỏi luật sư chuyên về sở hữu trí tuệ.'),
+        Warn(
+          'Bài viết này chỉ mang tính tham khảo, không phải tư vấn pháp lý. Với hợp đồng thật, hãy hỏi luật sư chuyên về sở hữu trí tuệ.',
+        ),
         H('Phân phối'),
         Bullets([
           'Distributor (DistroKid, TuneCore, CD Baby, Amuse…) đưa nhạc lên Spotify, Apple Music, YouTube Music, TikTok…',
@@ -689,16 +777,31 @@ const expertLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Quyền master bảo vệ?',
-            ['Lời bài hát', 'Bản ghi âm cụ thể', 'Hợp âm', 'Tên nghệ sĩ'], 1, 'Sound recording.'),
-        QuizQuestion('Split sheet dùng để?',
-            ['Chia stems', 'Ghi tỉ lệ sở hữu tác phẩm giữa các tác giả', 'Chia tần số', 'Lập lịch phát hành'], 1, 'Thỏa thuận quyền tác giả.'),
-        QuizQuestion('Nên gửi nhạc cho distributor trước ngày phát hành bao lâu để pitch playlist?',
-            ['1 ngày', '3–4 tuần', '1 năm', 'Không cần'], 1, 'Cần thời gian cho biên tập viên.'),
-        QuizQuestion('Stems là gì?',
-            ['File MIDI', 'Các nhóm track xuất riêng, cùng độ dài', 'Preset synth', 'Ảnh bìa'], 1, 'Để mix/master/remix.'),
-        QuizQuestion('“Points” của producer là?',
-            ['Điểm thi', '% thu nhập từ master', 'Số plugin', 'Số bài'], 1, 'Phần trăm doanh thu bản ghi.'),
+        QuizQuestion('Quyền master bảo vệ?', ['Lời bài hát', 'Bản ghi âm cụ thể', 'Hợp âm', 'Tên nghệ sĩ'], 1, 'Sound recording.'),
+        QuizQuestion(
+          'Split sheet dùng để?',
+          ['Chia stems', 'Ghi tỉ lệ sở hữu tác phẩm giữa các tác giả', 'Chia tần số', 'Lập lịch phát hành'],
+          1,
+          'Thỏa thuận quyền tác giả.',
+        ),
+        QuizQuestion(
+          'Nên gửi nhạc cho distributor trước ngày phát hành bao lâu để pitch playlist?',
+          ['1 ngày', '3–4 tuần', '1 năm', 'Không cần'],
+          1,
+          'Cần thời gian cho biên tập viên.',
+        ),
+        QuizQuestion(
+          'Stems là gì?',
+          ['File MIDI', 'Các nhóm track xuất riêng, cùng độ dài', 'Preset synth', 'Ảnh bìa'],
+          1,
+          'Để mix/master/remix.',
+        ),
+        QuizQuestion(
+          '“Points” của producer là?',
+          ['Điểm thi', '% thu nhập từ master', 'Số plugin', 'Số bài'],
+          1,
+          'Phần trăm doanh thu bản ghi.',
+        ),
       ],
     ),
   ],

@@ -95,7 +95,11 @@ class _SequencerToolState extends State<SequencerTool> {
     for (final t in tracks) {
       final row = p.rows[t] ?? '................';
       for (var i = 0; i < 16; i++) {
-        grid[t]![i] = switch (row[i]) { 'x' => 1.0, 'o' => 0.55, _ => 0.0 };
+        grid[t]![i] = switch (row[i]) {
+          'x' => 1.0,
+          'o' => 0.55,
+          _ => 0.0,
+        };
       }
     }
     bpm = p.bpm.toDouble();
@@ -143,16 +147,27 @@ class _SequencerToolState extends State<SequencerTool> {
     _debounce = Timer(const Duration(milliseconds: 180), _restart);
   }
 
+  double _loopSec = 0;
+
   Future<void> _restart() async {
+    // Giữ nguyên vị trí tương đối trong ô nhịp để chỉnh pattern không bị “nhảy” về đầu.
+    var fraction = 0.0;
+    if (_start != null && _loopSec > 0) {
+      final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
+      fraction = (el % _loopSec) / _loopSec;
+    }
     final data = _render();
-    await AudioService.instance.playLoop(data);
-    _start = DateTime.now();
+    _loopSec = data.length / kSampleRate;
+    final pos = fraction * _loopSec;
+    _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
+    await AudioService.instance.playLoop(data, startAt: Duration(microseconds: (pos * 1e6).round()));
   }
 
   Future<void> _togglePlay() async {
     if (playing) {
       _ticker?.cancel();
       await AudioService.instance.stopLoop();
+      _start = null;
       setState(() {
         playing = false;
         step = -1;
@@ -186,15 +201,13 @@ class _SequencerToolState extends State<SequencerTool> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Ô sáng mờ = nốt nhẹ.',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text('Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Ô sáng mờ = nốt nhẹ.', style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final p in _presets)
-              ActionChip(label: Text(p.name), onPressed: () => _loadPreset(p)),
+            for (final p in _presets) ActionChip(label: Text(p.name), onPressed: () => _loadPreset(p)),
             ActionChip(
               avatar: const Icon(Icons.clear, size: 16),
               label: const Text('Xóa'),
@@ -297,10 +310,11 @@ class _SequencerToolState extends State<SequencerTool> {
               onLongPress: () => AudioService.instance.playOnce(drum(t)),
               child: Row(
                 children: [
-                  Icon(isMuted ? Icons.volume_off : Icons.volume_up, size: 14,
-                      color: isMuted ? cs.error : cs.onSurfaceVariant),
+                  Icon(isMuted ? Icons.volume_off : Icons.volume_up, size: 14, color: isMuted ? cs.error : cs.onSurfaceVariant),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(t.label, style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                    child: Text(t.label, style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
@@ -319,8 +333,8 @@ class _SequencerToolState extends State<SequencerTool> {
                       color: grid[t]![i] > 0
                           ? cs.primary.withValues(alpha: isMuted ? 0.25 : (grid[t]![i] > 0.8 ? 1 : 0.5))
                           : (i ~/ 4).isEven
-                              ? cs.surfaceContainerHighest
-                              : cs.surfaceContainerHigh,
+                          ? cs.surfaceContainerHighest
+                          : cs.surfaceContainerHigh,
                       border: i == step ? Border.all(color: cs.tertiary, width: 2) : null,
                     ),
                   ),

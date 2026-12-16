@@ -25,11 +25,12 @@ class AudioService {
     }
   }
 
-  Future<void> playLoop(Float32List samples) async {
+  /// Phát lặp; [startAt] cho phép tiếp tục từ vị trí cũ khi pattern thay đổi.
+  Future<void> playLoop(Float32List samples, {Duration startAt = Duration.zero}) async {
     try {
       await _loop.stop();
       await _loop.setReleaseMode(ReleaseMode.loop);
-      await _loop.play(BytesSource(encodeWav(samples), mimeType: 'audio/wav'));
+      await _loop.play(BytesSource(encodeWav(samples), mimeType: 'audio/wav'), position: startAt);
     } catch (e) {
       debugPrint('Audio error: $e');
     }

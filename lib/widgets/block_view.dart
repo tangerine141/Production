@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import '../theme/app_style.dart';
 
 class BlockView extends StatelessWidget {
   final Block block;
@@ -13,12 +14,31 @@ class BlockView extends StatelessWidget {
     final body = tt.bodyLarge?.copyWith(height: 1.5);
     switch (block) {
       case H(:final text):
+        final st = context.style;
         return Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
-          child: Text(text, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: cs.primary)),
+          padding: const EdgeInsets.only(top: 26, bottom: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 4,
+                height: 22,
+                margin: const EdgeInsets.only(right: 10, top: 2),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [st.primary, st.secondary]),
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: st.glowOf(st.primary, blur: 8),
+                ),
+              ),
+              Expanded(child: Text(text, style: tt.titleLarge?.copyWith(fontSize: 20))),
+            ],
+          ),
         );
       case P(:final text):
-        return Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(text, style: body));
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(text, style: body),
+        );
       case Bullets(:final items, :final numbered):
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -63,16 +83,17 @@ class BlockView extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: cs.secondaryContainer.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(context.style.radius < 10 ? 4 : 14),
             border: Border.all(color: cs.secondary.withValues(alpha: 0.4)),
           ),
           child: Column(
             children: [
-              Text(text, textAlign: TextAlign.center, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontFamily: 'monospace')),
-              if (caption != null) ...[
-                const SizedBox(height: 6),
-                Text(caption, textAlign: TextAlign.center, style: tt.bodySmall),
-              ],
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontFamily: 'JetBrainsMono', fontSize: 15),
+              ),
+              if (caption != null) ...[const SizedBox(height: 6), Text(caption, textAlign: TextAlign.center, style: tt.bodySmall)],
             ],
           ),
         );
@@ -85,8 +106,9 @@ class BlockView extends StatelessWidget {
               constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 32),
               child: DecoratedBox(
                 decoration: BoxDecoration(
+                  color: context.style.card,
                   border: Border.all(color: cs.outlineVariant),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(context.style.radius < 10 ? 4 : 12),
                 ),
                 child: Table(
                   defaultColumnWidth: const IntrinsicColumnWidth(),
@@ -101,11 +123,7 @@ class BlockView extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 260),
-                                child: Text(c,
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: r == 0 ? FontWeight.bold : FontWeight.normal,
-                                    )),
+                                child: Text(c, style: TextStyle(fontSize: 13.5, fontWeight: r == 0 ? FontWeight.bold : FontWeight.normal)),
                               ),
                             ),
                         ],
@@ -127,7 +145,7 @@ class BlockView extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.style.radius < 10 ? 4 : 12),
         border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Row(
@@ -139,7 +157,10 @@ class BlockView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: tt.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: tt.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 4),
                 Text(text, style: tt.bodyMedium?.copyWith(height: 1.45)),
               ],

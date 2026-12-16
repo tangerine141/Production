@@ -89,3 +89,18 @@ const List<GlossaryTerm> glossary = [
   GlossaryTerm('Voice leading', 'Cách các nốt trong hợp âm di chuyển khi đổi hợp âm.'),
   GlossaryTerm('Wavetable', 'Tập hợp dạng sóng để quét qua trong synth wavetable.'),
 ];
+
+int levelIndex(Level l) => allLevels.indexOf(l);
+
+const dailyTips = [
+  'Mix ở âm lượng nhỏ: nếu bài vẫn cân bằng khi nghe nhỏ, bản mix của bạn đang đi đúng hướng.',
+  'Hoàn thành một bài “tạm được” có giá trị hơn mười vòng lặp 8 ô nhịp dang dở.',
+  'Luôn so sánh trước/sau ở cùng âm lượng — tai người luôn thích bản to hơn.',
+  'Cắt hẹp, tăng rộng: dùng Q cao để cắt cộng hưởng, Q thấp để tô màu.',
+  'Kick và bass cần lãnh thổ riêng: phân chia tần số hoặc dùng sidechain.',
+  'Nghỉ tai 10 phút mỗi giờ. Đôi tai mệt sẽ đánh giá sai.',
+  'Một reference track tốt là người thầy miễn phí luôn ở bên cạnh bạn.',
+  'Kiểm tra mono trước khi xuất bài: nhiều loa điện thoại và Bluetooth là mono.',
+  'Velocity không đều là bí quyết để trống lập trình nghe như người chơi thật.',
+  'Tương phản tạo cảm xúc: drop chỉ mạnh khi phần trước nó đủ yên.',
+];

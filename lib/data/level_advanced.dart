@@ -6,8 +6,7 @@ const advancedLevel = Level(
   id: 'advanced',
   title: 'Nâng cao',
   subtitle: 'Công cụ của kỹ sư âm thanh',
-  description:
-      'Làm chủ EQ, compressor, reverb/delay, sound design với synth, thu âm vocal và quy trình mixing chuyên nghiệp.',
+  description: 'Làm chủ EQ, compressor, reverb/delay, sound design với synth, thu âm vocal và quy trình mixing chuyên nghiệp.',
   icon: Icons.tune_rounded,
   color: Color(0xFFFFA726),
   lessons: [
@@ -25,7 +24,9 @@ const advancedLevel = Level(
       ],
       theory: [
         H('EQ dùng để làm gì?'),
-        P('Equalizer (EQ) tăng hoặc giảm âm lượng của một dải tần số cụ thể. Trong mixing, EQ giúp: (1) loại bỏ phần thừa, (2) làm nổi bật đặc trưng của nhạc cụ, (3) giúp các nhạc cụ không “giẫm chân” nhau.'),
+        P(
+          'Equalizer (EQ) tăng hoặc giảm âm lượng của một dải tần số cụ thể. Trong mixing, EQ giúp: (1) loại bỏ phần thừa, (2) làm nổi bật đặc trưng của nhạc cụ, (3) giúp các nhạc cụ không “giẫm chân” nhau.',
+        ),
         H('Các loại bộ lọc'),
         TableBlock([
           ['Loại', 'Tác dụng', 'Dùng khi'],
@@ -44,7 +45,9 @@ const advancedLevel = Level(
         ]),
         Formula('Cắt hẹp – Tăng rộng', caption: 'Quy tắc vàng: cắt dùng Q cao, tăng dùng Q thấp'),
         H('EQ trừ trước, EQ cộng sau'),
-        P('Thay vì tăng nhạc cụ A để nó nổi lên, hãy thử giảm thứ đang che lấp nó. Cắt thường nghe tự nhiên hơn tăng và không tăng nguy cơ clipping.'),
+        P(
+          'Thay vì tăng nhạc cụ A để nó nổi lên, hãy thử giảm thứ đang che lấp nó. Cắt thường nghe tự nhiên hơn tăng và không tăng nguy cơ clipping.',
+        ),
         H('Kỹ thuật “Sweep” tìm tần số xấu'),
         Bullets([
           'Tạo một bell với Q hẹp (~5–8) và gain +10 dB.',
@@ -52,7 +55,9 @@ const advancedLevel = Level(
           'Chỗ nào nghe đặc biệt khó chịu, ù, gắt → đó là cộng hưởng.',
           'Giảm gain tại đó xuống −3 đến −6 dB.',
         ], numbered: true),
-        Warn('Đừng lạm dụng sweep — bạn sẽ thấy “mọi chỗ đều xấu” khi tăng 10 dB. Chỉ cắt những điểm thật sự nổi bật khi nghe ở gain bình thường.'),
+        Warn(
+          'Đừng lạm dụng sweep — bạn sẽ thấy “mọi chỗ đều xấu” khi tăng 10 dB. Chỉ cắt những điểm thật sự nổi bật khi nghe ở gain bình thường.',
+        ),
         H('Bảng tham khảo EQ theo nhạc cụ'),
         TableBlock([
           ['Nhạc cụ', 'Cắt', 'Nhấn'],
@@ -66,7 +71,10 @@ const advancedLevel = Level(
         ]),
         H('Carving – Chia lãnh thổ tần số'),
         P('Hai nhạc cụ cùng chiếm một dải sẽ che lấp nhau (masking). Giải pháp: ưu tiên một bên ở dải đó, cắt nhẹ dải đó ở bên còn lại.'),
-        Example('Kick và Bass', 'Kick giữ 60 Hz, bass cắt nhẹ ở 60 Hz và nhấn 100 Hz. Hoặc ngược lại tùy bài. Kết hợp với sidechain để chúng không đè nhau.'),
+        Example(
+          'Kick và Bass',
+          'Kick giữ 60 Hz, bass cắt nhẹ ở 60 Hz và nhấn 100 Hz. Hoặc ngược lại tùy bài. Kết hợp với sidechain để chúng không đè nhau.',
+        ),
         Example('Vocal và Synth lead', 'Cắt nhẹ 2–4 kHz ở synth (−2 đến −3 dB) để vocal rõ lời mà không cần tăng vocal.'),
         H('Sai lầm phổ biến'),
         Bullets([
@@ -112,19 +120,42 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Muốn loại tiếng ù tần số thấp ở vocal, dùng?',
-            ['Low-pass', 'High-pass', 'High shelf tăng', 'Notch 10 kHz'], 1, 'HPF cắt phần dưới tần số chọn.'),
-        QuizQuestion('Q cao nghĩa là?',
-            ['Dải tác động rộng', 'Dải tác động hẹp', 'Gain lớn', 'Tần số cao'], 1, 'Q tỉ lệ nghịch với băng thông.'),
-        QuizQuestion('Vùng giúp vocal rõ lời thường là?',
-            ['50–80 Hz', '200–400 Hz', '2–5 kHz', '15–20 kHz'], 2, 'Độ rõ (intelligibility) nằm ở 2–5 kHz.'),
-        QuizQuestion('Masking là gì?',
-            ['Hiệu ứng stereo', 'Một âm thanh che lấp âm thanh khác ở cùng dải tần', 'Một loại compressor', 'Cắt sạch nhiễu'], 1,
-            'Masking xảy ra khi tần số chồng lấn.'),
-        QuizQuestion('Quy tắc phổ biến khi dùng EQ?',
-            ['Tăng hẹp, cắt rộng', 'Cắt hẹp, tăng rộng', 'Luôn tăng 10 dB', 'Chỉ EQ khi solo'], 1, 'Cắt phẫu thuật bằng Q hẹp, tô màu bằng Q rộng.'),
-        QuizQuestion('Vì sao cần gain-match khi so sánh EQ?',
-            ['Để tiết kiệm CPU', 'Vì tai luôn thích bản to hơn', 'Để tránh lỗi phase', 'Không cần thiết'], 1, 'Bản to hơn luôn “nghe hay hơn” — đánh lừa tai.'),
+        QuizQuestion(
+          'Muốn loại tiếng ù tần số thấp ở vocal, dùng?',
+          ['Low-pass', 'High-pass', 'High shelf tăng', 'Notch 10 kHz'],
+          1,
+          'HPF cắt phần dưới tần số chọn.',
+        ),
+        QuizQuestion(
+          'Q cao nghĩa là?',
+          ['Dải tác động rộng', 'Dải tác động hẹp', 'Gain lớn', 'Tần số cao'],
+          1,
+          'Q tỉ lệ nghịch với băng thông.',
+        ),
+        QuizQuestion(
+          'Vùng giúp vocal rõ lời thường là?',
+          ['50–80 Hz', '200–400 Hz', '2–5 kHz', '15–20 kHz'],
+          2,
+          'Độ rõ (intelligibility) nằm ở 2–5 kHz.',
+        ),
+        QuizQuestion(
+          'Masking là gì?',
+          ['Hiệu ứng stereo', 'Một âm thanh che lấp âm thanh khác ở cùng dải tần', 'Một loại compressor', 'Cắt sạch nhiễu'],
+          1,
+          'Masking xảy ra khi tần số chồng lấn.',
+        ),
+        QuizQuestion(
+          'Quy tắc phổ biến khi dùng EQ?',
+          ['Tăng hẹp, cắt rộng', 'Cắt hẹp, tăng rộng', 'Luôn tăng 10 dB', 'Chỉ EQ khi solo'],
+          1,
+          'Cắt phẫu thuật bằng Q hẹp, tô màu bằng Q rộng.',
+        ),
+        QuizQuestion(
+          'Vì sao cần gain-match khi so sánh EQ?',
+          ['Để tiết kiệm CPU', 'Vì tai luôn thích bản to hơn', 'Để tránh lỗi phase', 'Không cần thiết'],
+          1,
+          'Bản to hơn luôn “nghe hay hơn” — đánh lừa tai.',
+        ),
       ],
     ),
     // ================================================================
@@ -141,7 +172,9 @@ const advancedLevel = Level(
       ],
       theory: [
         H('Dải động là gì?'),
-        P('Dải động = khoảng cách giữa phần nhỏ nhất và lớn nhất của âm thanh. Một vocal có câu thì thầm, câu hét → dải động lớn. Compressor tự động giảm âm lượng phần to vượt ngưỡng, làm âm thanh đều và ổn định hơn.'),
+        P(
+          'Dải động = khoảng cách giữa phần nhỏ nhất và lớn nhất của âm thanh. Một vocal có câu thì thầm, câu hét → dải động lớn. Compressor tự động giảm âm lượng phần to vượt ngưỡng, làm âm thanh đều và ổn định hơn.',
+        ),
         H('Các tham số'),
         TableBlock([
           ['Tham số', 'Ý nghĩa'],
@@ -154,7 +187,10 @@ const advancedLevel = Level(
           ['Gain Reduction (GR)', 'Đồng hồ cho biết đang giảm bao nhiêu dB'],
         ]),
         Formula('Output = Threshold + (Input − Threshold) / Ratio', caption: 'Áp dụng khi Input > Threshold (hard knee)'),
-        Example('Tính nhanh', 'Threshold −20 dB, ratio 4:1, input −8 dB → vượt 12 dB → ra còn vượt 3 dB → output −17 dB. Gain reduction = 9 dB.'),
+        Example(
+          'Tính nhanh',
+          'Threshold −20 dB, ratio 4:1, input −8 dB → vượt 12 dB → ra còn vượt 3 dB → output −17 dB. Gain reduction = 9 dB.',
+        ),
         H('Attack & Release ảnh hưởng thế nào'),
         Bullets([
           'Attack nhanh (0.1–5 ms): bắt cả transient (phần đầu tiếng) → âm thanh mềm, lùi xa, kiểm soát đỉnh.',
@@ -190,15 +226,21 @@ const advancedLevel = Level(
           'Digital/Transparent: trong suốt, nhiều tính năng (lookahead, sidechain EQ).',
         ]),
         H('Parallel compression (New York compression)'),
-        P('Gửi trống sang một bus, nén cực mạnh (10:1, GR 10–15 dB), rồi trộn nhỏ bus này với bản gốc. Kết quả: giữ được transient tự nhiên của bản gốc + độ dày và sustain của bản nén.'),
+        P(
+          'Gửi trống sang một bus, nén cực mạnh (10:1, GR 10–15 dB), rồi trộn nhỏ bus này với bản gốc. Kết quả: giữ được transient tự nhiên của bản gốc + độ dày và sustain của bản nén.',
+        ),
         H('Sidechain compression'),
-        P('Compressor của track A được “kích” bởi tín hiệu track B. Ứng dụng kinh điển: bass/pad giảm âm lượng mỗi khi kick đánh → kick rõ ràng và tạo hiệu ứng “pumping” đặc trưng của EDM.'),
+        P(
+          'Compressor của track A được “kích” bởi tín hiệu track B. Ứng dụng kinh điển: bass/pad giảm âm lượng mỗi khi kick đánh → kick rõ ràng và tạo hiệu ứng “pumping” đặc trưng của EDM.',
+        ),
         Bullets([
           'Chèn compressor lên track Bass, chọn nguồn sidechain = Kick.',
           'Ratio 4:1 trở lên, attack nhanh (0–1 ms), release theo nhịp (100–200 ms).',
           'Hoặc dùng plugin “volume shaper” (LFO Tool, Kickstart) vẽ đường cong chính xác.',
         ]),
-        Warn('Nén quá tay (over-compression) làm mất sự sống, mệt tai, “bẹp”. Nếu không nghe ra khác biệt khi bypass ở cùng âm lượng — có thể bạn không cần compressor.'),
+        Warn(
+          'Nén quá tay (over-compression) làm mất sự sống, mệt tai, “bẹp”. Nếu không nghe ra khác biệt khi bypass ở cùng âm lượng — có thể bạn không cần compressor.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -235,18 +277,37 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Threshold −20 dB, ratio 4:1, input −8 dB. Output?',
-            ['−8 dB', '−17 dB', '−20 dB', '−14 dB'], 1, 'Vượt 12 dB / 4 = 3 dB → −20 + 3 = −17 dB.'),
-        QuizQuestion('Muốn trống có nhiều “punch”, attack nên?',
-            ['Cực nhanh 0.1 ms', 'Chậm vừa 20–30 ms', 'Không có attack', 'Bằng release'], 1, 'Attack chậm để transient lọt qua.'),
-        QuizQuestion('Ratio ≥ 20:1 thường gọi là?',
-            ['Expander', 'Gate', 'Limiter', 'Exciter'], 2, 'Ratio rất cao hoạt động như limiter.'),
-        QuizQuestion('Parallel compression là?',
-            ['Nén hai lần nối tiếp', 'Trộn bản nén mạnh với bản gốc', 'Nén stereo riêng L/R', 'Nén theo dải tần'], 1, 'Mix bản nén nặng song song với bản khô.'),
-        QuizQuestion('Sidechain kick → bass để làm gì?',
-            ['Bass to hơn khi kick đánh', 'Bass nhỏ lại khi kick đánh, kick rõ hơn', 'Kick đổi tông', 'Thêm reverb'], 1, 'Nhường chỗ cho kick, tạo pumping.'),
-        QuizQuestion('Compressor dạng Opto (LA-2A) nổi tiếng vì?',
-            ['Cực nhanh, hung hãn', 'Chậm, mượt, âm nhạc', 'Chỉ dùng cho master', 'Không có màu'], 1, 'Opto phản hồi chậm và mượt.'),
+        QuizQuestion(
+          'Threshold −20 dB, ratio 4:1, input −8 dB. Output?',
+          ['−8 dB', '−17 dB', '−20 dB', '−14 dB'],
+          1,
+          'Vượt 12 dB / 4 = 3 dB → −20 + 3 = −17 dB.',
+        ),
+        QuizQuestion(
+          'Muốn trống có nhiều “punch”, attack nên?',
+          ['Cực nhanh 0.1 ms', 'Chậm vừa 20–30 ms', 'Không có attack', 'Bằng release'],
+          1,
+          'Attack chậm để transient lọt qua.',
+        ),
+        QuizQuestion('Ratio ≥ 20:1 thường gọi là?', ['Expander', 'Gate', 'Limiter', 'Exciter'], 2, 'Ratio rất cao hoạt động như limiter.'),
+        QuizQuestion(
+          'Parallel compression là?',
+          ['Nén hai lần nối tiếp', 'Trộn bản nén mạnh với bản gốc', 'Nén stereo riêng L/R', 'Nén theo dải tần'],
+          1,
+          'Mix bản nén nặng song song với bản khô.',
+        ),
+        QuizQuestion(
+          'Sidechain kick → bass để làm gì?',
+          ['Bass to hơn khi kick đánh', 'Bass nhỏ lại khi kick đánh, kick rõ hơn', 'Kick đổi tông', 'Thêm reverb'],
+          1,
+          'Nhường chỗ cho kick, tạo pumping.',
+        ),
+        QuizQuestion(
+          'Compressor dạng Opto (LA-2A) nổi tiếng vì?',
+          ['Cực nhanh, hung hãn', 'Chậm, mượt, âm nhạc', 'Chỉ dùng cho master', 'Không có màu'],
+          1,
+          'Opto phản hồi chậm và mượt.',
+        ),
       ],
     ),
     // ================================================================
@@ -268,7 +329,9 @@ const advancedLevel = Level(
           'Trên – Dưới: tần số (EQ).',
           'Gần – Xa: âm lượng, độ sáng (high-freq), lượng reverb/delay.',
         ]),
-        P('Âm thanh ở xa: nhỏ hơn, tối hơn (ít tần số cao), nhiều reverb hơn và transient mềm hơn. Dùng nguyên tắc này để đặt nhạc cụ trong “sân khấu” ảo.'),
+        P(
+          'Âm thanh ở xa: nhỏ hơn, tối hơn (ít tần số cao), nhiều reverb hơn và transient mềm hơn. Dùng nguyên tắc này để đặt nhạc cụ trong “sân khấu” ảo.',
+        ),
         H('Reverb – Tiếng vang'),
         TableBlock([
           ['Loại', 'Đặc điểm', 'Dùng cho'],
@@ -290,8 +353,13 @@ const advancedLevel = Level(
         ]),
         Tip('EQ reverb! Cắt dưới 200–300 Hz và trên 8–10 kHz trên kênh return reverb để mix không đục và không xì.'),
         H('Send/Return vs Insert'),
-        P('Insert: hiệu ứng xử lý trực tiếp trên track (EQ, compressor). Send/Return (Aux): nhiều track gửi một phần tín hiệu sang một kênh reverb chung. Lợi ích: tiết kiệm CPU, mọi nhạc cụ “chung một phòng” → mix gắn kết.'),
-        Example('Bộ send cơ bản', 'Send A: Plate ngắn (1.2s) cho vocal/snare. Send B: Hall dài (2.5s) cho pad/hiệu ứng. Send C: Delay 1/4 sync. Send D: Delay 1/8 chấm (dotted).'),
+        P(
+          'Insert: hiệu ứng xử lý trực tiếp trên track (EQ, compressor). Send/Return (Aux): nhiều track gửi một phần tín hiệu sang một kênh reverb chung. Lợi ích: tiết kiệm CPU, mọi nhạc cụ “chung một phòng” → mix gắn kết.',
+        ),
+        Example(
+          'Bộ send cơ bản',
+          'Send A: Plate ngắn (1.2s) cho vocal/snare. Send B: Hall dài (2.5s) cho pad/hiệu ứng. Send C: Delay 1/4 sync. Send D: Delay 1/8 chấm (dotted).',
+        ),
         H('Delay – Tiếng vọng'),
         Formula('Delay (ms) = 60.000 / BPM', caption: 'Cho một nốt đen (1/4). 120 BPM → 500 ms'),
         Bullets([
@@ -337,18 +405,32 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Delay nốt đen ở 120 BPM là?',
-            ['250 ms', '500 ms', '1000 ms', '120 ms'], 1, '60000 / 120 = 500 ms.'),
-        QuizQuestion('Pre-delay giúp vocal?',
-            ['Xa hơn', 'Rõ ràng phía trước dù có reverb', 'Trầm hơn', 'Lớn hơn'], 1, 'Khoảng trễ giữ phần đầu tiếng khô và rõ.'),
-        QuizQuestion('Lợi ích chính của reverb trên send?',
-            ['Tốn CPU hơn', 'Nhiều track dùng chung, mix gắn kết', 'Không chỉnh được', 'Tự động EQ'], 1, 'Chung không gian, tiết kiệm tài nguyên.'),
-        QuizQuestion('Âm thanh ở xa thường?',
-            ['To và sáng hơn', 'Nhỏ hơn, tối hơn, nhiều reverb hơn', 'Có nhiều transient', 'Luôn ở giữa'], 1, 'Mô phỏng vật lý của khoảng cách.'),
-        QuizQuestion('Loại reverb kinh điển cho vocal và snare?',
-            ['Spring', 'Plate', 'Convolution nhà thờ', 'Không reverb'], 1, 'Plate sáng, dày, rất hợp vocal/snare.'),
-        QuizQuestion('Delay 1/8 dotted bằng?',
-            ['1/8 × 1.5', '1/8 × 2', '1/8 × 2/3', '1/4 × 2'], 0, 'Dotted = ×1.5.'),
+        QuizQuestion('Delay nốt đen ở 120 BPM là?', ['250 ms', '500 ms', '1000 ms', '120 ms'], 1, '60000 / 120 = 500 ms.'),
+        QuizQuestion(
+          'Pre-delay giúp vocal?',
+          ['Xa hơn', 'Rõ ràng phía trước dù có reverb', 'Trầm hơn', 'Lớn hơn'],
+          1,
+          'Khoảng trễ giữ phần đầu tiếng khô và rõ.',
+        ),
+        QuizQuestion(
+          'Lợi ích chính của reverb trên send?',
+          ['Tốn CPU hơn', 'Nhiều track dùng chung, mix gắn kết', 'Không chỉnh được', 'Tự động EQ'],
+          1,
+          'Chung không gian, tiết kiệm tài nguyên.',
+        ),
+        QuizQuestion(
+          'Âm thanh ở xa thường?',
+          ['To và sáng hơn', 'Nhỏ hơn, tối hơn, nhiều reverb hơn', 'Có nhiều transient', 'Luôn ở giữa'],
+          1,
+          'Mô phỏng vật lý của khoảng cách.',
+        ),
+        QuizQuestion(
+          'Loại reverb kinh điển cho vocal và snare?',
+          ['Spring', 'Plate', 'Convolution nhà thờ', 'Không reverb'],
+          1,
+          'Plate sáng, dày, rất hợp vocal/snare.',
+        ),
+        QuizQuestion('Delay 1/8 dotted bằng?', ['1/8 × 1.5', '1/8 × 2', '1/8 × 2/3', '1/4 × 2'], 0, 'Dotted = ×1.5.'),
       ],
     ),
     // ================================================================
@@ -365,7 +447,9 @@ const advancedLevel = Level(
       ],
       theory: [
         H('Synth subtractive'),
-        P('“Subtractive” = bắt đầu từ sóng giàu hài âm, rồi dùng filter “gọt” bớt. Đây là kiến trúc của đa số synth (Serum, Vital, Sylenth, Minimoog…).'),
+        P(
+          '“Subtractive” = bắt đầu từ sóng giàu hài âm, rồi dùng filter “gọt” bớt. Đây là kiến trúc của đa số synth (Serum, Vital, Sylenth, Minimoog…).',
+        ),
         Formula('Oscillator → Filter → Amp (VCA)', caption: 'Envelope và LFO điều khiển (modulate) các khối này'),
         H('Oscillator – dạng sóng'),
         TableBlock([
@@ -396,15 +480,28 @@ const advancedLevel = Level(
           ['Sustain', 'MỨC (không phải thời gian) giữ khi còn giữ phím'],
           ['Release', 'Thời gian tắt dần sau khi nhả phím'],
         ]),
-        P('Amp envelope quyết định hình dạng âm lượng. Filter envelope mở/đóng filter theo thời gian — bí quyết của tiếng pluck và bass có “độ cắn”.'),
+        P(
+          'Amp envelope quyết định hình dạng âm lượng. Filter envelope mở/đóng filter theo thời gian — bí quyết của tiếng pluck và bass có “độ cắn”.',
+        ),
         H('LFO – Dao động tần số thấp'),
-        P('LFO là oscillator chậm (dưới 20 Hz) dùng để điều chế tham số khác: LFO → pitch = vibrato; LFO → volume = tremolo; LFO → cutoff = “wobble” dubstep; LFO đồng bộ tempo (1/4, 1/8) cho hiệu ứng nhịp nhàng.'),
+        P(
+          'LFO là oscillator chậm (dưới 20 Hz) dùng để điều chế tham số khác: LFO → pitch = vibrato; LFO → volume = tremolo; LFO → cutoff = “wobble” dubstep; LFO đồng bộ tempo (1/4, 1/8) cho hiệu ứng nhịp nhàng.',
+        ),
         H('Công thức preset kinh điển'),
         Example('Sub bass', 'Sine, unison 1, không filter. Amp: A 5 ms, D 0, S 100%, R 50 ms. Mono, glide nhẹ. Chơi ở C1–C2.'),
-        Example('Pluck', 'Saw (hoặc square), LPF cutoff thấp ~400 Hz, filter env amount lớn, decay 150–300 ms, sustain 0. Amp: A 0, D 400 ms, S 0. Thêm reverb + delay.'),
-        Example('Supersaw lead', 'Saw, unison 7, detune 20–30 cents, LPF mở cao ~8 kHz. Amp: A 5 ms, S 100%, R 200 ms. Thêm chorus + reverb.'),
+        Example(
+          'Pluck',
+          'Saw (hoặc square), LPF cutoff thấp ~400 Hz, filter env amount lớn, decay 150–300 ms, sustain 0. Amp: A 0, D 400 ms, S 0. Thêm reverb + delay.',
+        ),
+        Example(
+          'Supersaw lead',
+          'Saw, unison 7, detune 20–30 cents, LPF mở cao ~8 kHz. Amp: A 5 ms, S 100%, R 200 ms. Thêm chorus + reverb.',
+        ),
         Example('Pad', 'Saw hoặc triangle, unison 3–5, LPF ~1.5 kHz, Attack 500 ms–1.5 s, Release 1–2 s. LFO chậm vào cutoff. Reverb dài.'),
-        Example('Reese bass (DnB)', 'Hai saw detune nhẹ, LPF ~800 Hz, LFO chậm vào cutoff hoặc phase → chuyển động “gầm”. Kèm sub sine riêng.'),
+        Example(
+          'Reese bass (DnB)',
+          'Hai saw detune nhẹ, LPF ~800 Hz, LFO chậm vào cutoff hoặc phase → chuyển động “gầm”. Kèm sub sine riêng.',
+        ),
         Tip('Học bằng cách “phá” preset: mở preset có sẵn, tắt từng module để hiểu nó làm gì. Sau đó tự làm lại từ preset “Init”.'),
       ],
       practice: [
@@ -442,17 +539,31 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Dạng sóng nào không có hài âm?',
-            ['Saw', 'Square', 'Sine', 'Noise'], 2, 'Sine là tần số thuần.'),
-        QuizQuestion('Sustain trong ADSR là?',
-            ['Thời gian', 'Mức âm lượng giữ khi còn nhấn phím', 'Tốc độ LFO', 'Tần số cắt'], 1, 'Sustain là level, không phải time.'),
-        QuizQuestion('Tiếng pluck chủ yếu nhờ?',
-            ['Attack dài', 'Filter envelope decay ngắn, sustain 0', 'LFO nhanh vào pitch', 'Reverb dài'], 1,
-            'Filter mở nhanh rồi đóng lại tạo độ “cắn”.'),
-        QuizQuestion('Supersaw được tạo bằng?',
-            ['Nhiều saw unison + detune', 'Một sine', 'Noise + gate', 'Sample piano'], 0, 'Nhiều giọng saw lệch nhẹ cao độ.'),
-        QuizQuestion('LFO điều chế cutoff tạo hiệu ứng?',
-            ['Vibrato', 'Wobble', 'Tremolo', 'Slapback'], 1, 'Wobble bass kinh điển của dubstep.'),
+        QuizQuestion('Dạng sóng nào không có hài âm?', ['Saw', 'Square', 'Sine', 'Noise'], 2, 'Sine là tần số thuần.'),
+        QuizQuestion(
+          'Sustain trong ADSR là?',
+          ['Thời gian', 'Mức âm lượng giữ khi còn nhấn phím', 'Tốc độ LFO', 'Tần số cắt'],
+          1,
+          'Sustain là level, không phải time.',
+        ),
+        QuizQuestion(
+          'Tiếng pluck chủ yếu nhờ?',
+          ['Attack dài', 'Filter envelope decay ngắn, sustain 0', 'LFO nhanh vào pitch', 'Reverb dài'],
+          1,
+          'Filter mở nhanh rồi đóng lại tạo độ “cắn”.',
+        ),
+        QuizQuestion(
+          'Supersaw được tạo bằng?',
+          ['Nhiều saw unison + detune', 'Một sine', 'Noise + gate', 'Sample piano'],
+          0,
+          'Nhiều giọng saw lệch nhẹ cao độ.',
+        ),
+        QuizQuestion(
+          'LFO điều chế cutoff tạo hiệu ứng?',
+          ['Vibrato', 'Wobble', 'Tremolo', 'Slapback'],
+          1,
+          'Wobble bass kinh điển của dubstep.',
+        ),
       ],
     ),
     // ================================================================
@@ -469,7 +580,9 @@ const advancedLevel = Level(
       ],
       theory: [
         H('Sampling'),
-        P('Sampling là dùng một đoạn âm thanh có sẵn (sample) làm nguyên liệu: one-shot (một tiếng trống), loop (vòng lặp), hoặc trích từ bài hát/phim.'),
+        P(
+          'Sampling là dùng một đoạn âm thanh có sẵn (sample) làm nguyên liệu: one-shot (một tiếng trống), loop (vòng lặp), hoặc trích từ bài hát/phim.',
+        ),
         Bullets([
           'Chop: cắt sample thành nhiều mảnh, gán lên pad/phím để chơi lại theo thứ tự mới.',
           'Time-stretch / Warp: đổi tempo không đổi cao độ.',
@@ -477,7 +590,9 @@ const advancedLevel = Level(
           'Reverse, resample, filter, bitcrush để biến đổi hoàn toàn.',
           'Cắt tại zero-crossing và thêm fade ngắn để tránh tiếng click.',
         ]),
-        Warn('Sample từ bài hát có bản quyền cần được “clear” (xin phép chủ sở hữu master và publishing) trước khi phát hành thương mại. Dùng sample pack bản quyền (royalty-free) hoặc tự tạo sample để an toàn.'),
+        Warn(
+          'Sample từ bài hát có bản quyền cần được “clear” (xin phép chủ sở hữu master và publishing) trước khi phát hành thương mại. Dùng sample pack bản quyền (royalty-free) hoặc tự tạo sample để an toàn.',
+        ),
         H('Thiết bị thu vocal'),
         TableBlock([
           ['Loại micro', 'Đặc điểm', 'Phù hợp'],
@@ -547,17 +662,31 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Micro phù hợp nhất khi phòng chưa xử lý âm?',
-            ['Condenser màng lớn', 'Dynamic', 'Micro đo lường', 'Micro trong laptop'], 1, 'Dynamic ít bắt tiếng vang phòng.'),
-        QuizQuestion('Comping là?',
-            ['Nén vocal', 'Ghép phần hay nhất từ nhiều take', 'Thêm reverb', 'Đổi tông'], 1, 'Composite take.'),
-        QuizQuestion('De-esser xử lý vùng tần số nào?',
-            ['50–100 Hz', '300–500 Hz', '5–9 kHz', '15–20 kHz'], 2, 'Âm xì “s” nằm khoảng 5–9 kHz.'),
-        QuizQuestion('Mức đỉnh khi thu vocal 24-bit nên khoảng?',
-            ['0 dBFS', '−10 dBFS', '−40 dBFS', '+3 dBFS'], 1, 'Chừa headroom, tránh clip.'),
-        QuizQuestion('Muốn dùng sample từ một bài hit để phát hành, bạn cần?',
-            ['Không cần gì', 'Clear bản quyền (master + publishing)', 'Chỉ cần đổi tông', 'Chỉ cần ghi tên'], 1,
-            'Phải xin phép cả hai quyền.'),
+        QuizQuestion(
+          'Micro phù hợp nhất khi phòng chưa xử lý âm?',
+          ['Condenser màng lớn', 'Dynamic', 'Micro đo lường', 'Micro trong laptop'],
+          1,
+          'Dynamic ít bắt tiếng vang phòng.',
+        ),
+        QuizQuestion('Comping là?', ['Nén vocal', 'Ghép phần hay nhất từ nhiều take', 'Thêm reverb', 'Đổi tông'], 1, 'Composite take.'),
+        QuizQuestion(
+          'De-esser xử lý vùng tần số nào?',
+          ['50–100 Hz', '300–500 Hz', '5–9 kHz', '15–20 kHz'],
+          2,
+          'Âm xì “s” nằm khoảng 5–9 kHz.',
+        ),
+        QuizQuestion(
+          'Mức đỉnh khi thu vocal 24-bit nên khoảng?',
+          ['0 dBFS', '−10 dBFS', '−40 dBFS', '+3 dBFS'],
+          1,
+          'Chừa headroom, tránh clip.',
+        ),
+        QuizQuestion(
+          'Muốn dùng sample từ một bài hit để phát hành, bạn cần?',
+          ['Không cần gì', 'Clear bản quyền (master + publishing)', 'Chỉ cần đổi tông', 'Chỉ cần ghi tên'],
+          1,
+          'Phải xin phép cả hai quyền.',
+        ),
       ],
     ),
     // ================================================================
@@ -581,7 +710,9 @@ const advancedLevel = Level(
           'Xóa phần im lặng, tạp âm, kiểm tra phase giữa các micro trống.',
         ]),
         H('Gain staging'),
-        P('Đưa mọi track về mức trung bình khoảng −18 dBFS (đỉnh −10 đến −6) trước khi mix. Plugin mô phỏng analog hoạt động “ngọt” nhất ở mức này, và master còn nhiều headroom.'),
+        P(
+          'Đưa mọi track về mức trung bình khoảng −18 dBFS (đỉnh −10 đến −6) trước khi mix. Plugin mô phỏng analog hoạt động “ngọt” nhất ở mức này, và master còn nhiều headroom.',
+        ),
         Tip('Dùng plugin Gain/Trim ở đầu chuỗi để điều chỉnh thay vì kéo fader. Fader để dành cho cân bằng.'),
         H('Thứ tự mix gợi ý'),
         Bullets([
@@ -603,7 +734,9 @@ const advancedLevel = Level(
         ]),
         Tip('Kỹ thuật “LCR”: chỉ pan Trái hẳn – Giữa – Phải hẳn. Tạo mix rộng, rõ ràng, quyết đoán.'),
         H('Reference track'),
-        P('Chọn 2–3 bài chuyên nghiệp cùng thể loại, kéo vào session (không xử lý qua master). Hạ âm lượng reference cho bằng mix của bạn (gain-match) rồi so sánh: lượng bass, độ sáng, vị trí vocal, độ rộng.'),
+        P(
+          'Chọn 2–3 bài chuyên nghiệp cùng thể loại, kéo vào session (không xử lý qua master). Hạ âm lượng reference cho bằng mix của bạn (gain-match) rồi so sánh: lượng bass, độ sáng, vị trí vocal, độ rộng.',
+        ),
         H('Bảo vệ đôi tai'),
         Bullets([
           'Mix ở mức vừa phải (~75–85 dB SPL), thỉnh thoảng nghe rất nhỏ — nếu bài vẫn cân bằng khi nhỏ, mix tốt.',
@@ -618,8 +751,12 @@ const advancedLevel = Level(
           'Ghi chú lại và sửa, đừng sửa ngay khi đang nghe trên xe!',
         ]),
         H('Headroom cho mastering'),
-        P('Khi gửi đi master: đỉnh master khoảng −6 đến −3 dBFS, không đặt limiter trên master bus (hoặc gửi kèm 2 bản: có và không có limiter).'),
-        Warn('Lỗi lớn nhất của người mới: dùng plugin để sửa vấn đề lẽ ra phải sửa ở nguồn (chọn sample kém, arrangement quá dày). Mix tốt bắt đầu từ production tốt.'),
+        P(
+          'Khi gửi đi master: đỉnh master khoảng −6 đến −3 dBFS, không đặt limiter trên master bus (hoặc gửi kèm 2 bản: có và không có limiter).',
+        ),
+        Warn(
+          'Lỗi lớn nhất của người mới: dùng plugin để sửa vấn đề lẽ ra phải sửa ở nguồn (chọn sample kém, arrangement quá dày). Mix tốt bắt đầu từ production tốt.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -654,19 +791,36 @@ const advancedLevel = Level(
         ),
       ],
       quiz: [
-        QuizQuestion('Bước quan trọng nhất trong mixing là?',
-            ['Chọn reverb', 'Static mix: cân bằng fader & pan', 'Master limiter', 'Thêm saturation'], 1,
-            'Cân bằng âm lượng quyết định 80% chất lượng mix.'),
-        QuizQuestion('Mức trung bình gain staging gợi ý?',
-            ['0 dBFS', '−18 dBFS', '−60 dBFS', '+6 dBFS'], 1, '−18 dBFS ≈ 0 VU trong nhiều plugin analog.'),
-        QuizQuestion('Những phần tử thường pan ở giữa?',
-            ['Guitar đôi', 'Kick, snare, bass, vocal chính', 'Pad stereo', 'Overhead'], 1, 'Nền tảng nên ở giữa.'),
-        QuizQuestion('Vì sao cần kiểm tra mono?',
-            ['Để mix to hơn', 'Phát hiện lỗi phase và đảm bảo nghe tốt trên loa mono', 'Để tăng stereo', 'Không cần'], 1,
-            'Nhiều thiết bị phát mono.'),
-        QuizQuestion('Khi gửi mix đi mastering, nên?',
-            ['Limiter mạnh đến 0 dBFS', 'Để headroom, đỉnh −6 đến −3 dBFS', 'Xuất MP3 128 kbps', 'Đẩy master clip'], 1,
-            'Kỹ sư master cần headroom để làm việc.'),
+        QuizQuestion(
+          'Bước quan trọng nhất trong mixing là?',
+          ['Chọn reverb', 'Static mix: cân bằng fader & pan', 'Master limiter', 'Thêm saturation'],
+          1,
+          'Cân bằng âm lượng quyết định 80% chất lượng mix.',
+        ),
+        QuizQuestion(
+          'Mức trung bình gain staging gợi ý?',
+          ['0 dBFS', '−18 dBFS', '−60 dBFS', '+6 dBFS'],
+          1,
+          '−18 dBFS ≈ 0 VU trong nhiều plugin analog.',
+        ),
+        QuizQuestion(
+          'Những phần tử thường pan ở giữa?',
+          ['Guitar đôi', 'Kick, snare, bass, vocal chính', 'Pad stereo', 'Overhead'],
+          1,
+          'Nền tảng nên ở giữa.',
+        ),
+        QuizQuestion(
+          'Vì sao cần kiểm tra mono?',
+          ['Để mix to hơn', 'Phát hiện lỗi phase và đảm bảo nghe tốt trên loa mono', 'Để tăng stereo', 'Không cần'],
+          1,
+          'Nhiều thiết bị phát mono.',
+        ),
+        QuizQuestion(
+          'Khi gửi mix đi mastering, nên?',
+          ['Limiter mạnh đến 0 dBFS', 'Để headroom, đỉnh −6 đến −3 dBFS', 'Xuất MP3 128 kbps', 'Đẩy master clip'],
+          1,
+          'Kỹ sư master cần headroom để làm việc.',
+        ),
       ],
     ),
   ],

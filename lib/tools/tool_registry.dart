@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/styled.dart';
+
 import 'chords_tool.dart';
 import 'compressor_tool.dart';
 import 'eq_trainer_tool.dart';
@@ -21,24 +23,78 @@ class ToolInfo {
 }
 
 final List<ToolInfo> tools = [
-  ToolInfo('sequencer', 'Drum Sequencer', 'Lập trình trống 16 bước, swing, preset theo thể loại — có âm thanh.',
-      Icons.grid_on_rounded, const Color(0xFFEF5350), (_) => const SequencerTool()),
-  ToolInfo('synth', 'Synth Lab', 'Synth subtractive: oscillator, filter, ADSR, unison — tự thiết kế âm thanh.',
-      Icons.waves_rounded, const Color(0xFFAB47BC), (_) => const SynthTool()),
-  ToolInfo('eq_trainer', 'Luyện tai EQ', 'Đoán dải tần bị tăng/giảm và xem đường cong filter.',
-      Icons.hearing_rounded, const Color(0xFF42A5F5), (_) => const EqTrainerTool()),
-  ToolInfo('compressor', 'Compressor Lab', 'Trực quan threshold, ratio, knee, attack, release — nghe trước/sau.',
-      Icons.compress_rounded, const Color(0xFFFFA726), (_) => const CompressorTool()),
-  ToolInfo('chords', 'Hợp âm & Âm giai', 'Âm giai, modes, hợp âm trong giọng, vòng hợp âm phổ biến.',
-      Icons.piano_rounded, const Color(0xFF66BB6A), (_) => const ChordsTool()),
-  ToolInfo('piano', 'Piano & Tần số', 'Nghe nốt, xem tần số Hz, quãng và tỉ lệ.',
-      Icons.music_note_rounded, const Color(0xFF26C6DA), (_) => const PianoTool()),
-  ToolInfo('tempo', 'Máy tính Tempo', 'Tap tempo, thời gian delay/reverb, LFO sync, độ dài bài.',
-      Icons.timer_rounded, const Color(0xFF8D6E63), (_) => const TempoTool()),
-  ToolInfo('loudness', 'dB & Loudness', 'Chuyển đổi dB, cộng nguồn, LUFS và chuẩn hóa streaming.',
-      Icons.speed_rounded, const Color(0xFFEC407A), (_) => const LoudnessTool()),
-  ToolInfo('freq_chart', 'Bản đồ tần số', 'Dải tần các nhạc cụ và ý nghĩa từng vùng tần số.',
-      Icons.bar_chart_rounded, const Color(0xFF78909C), (_) => const FreqChartTool()),
+  ToolInfo(
+    'sequencer',
+    'Drum Sequencer',
+    'Lập trình trống 16 bước, swing, preset theo thể loại — có âm thanh.',
+    Icons.grid_on_rounded,
+    const Color(0xFFEF5350),
+    (_) => const SequencerTool(),
+  ),
+  ToolInfo(
+    'synth',
+    'Synth Lab',
+    'Synth subtractive: oscillator, filter, ADSR, unison — tự thiết kế âm thanh.',
+    Icons.waves_rounded,
+    const Color(0xFFAB47BC),
+    (_) => const SynthTool(),
+  ),
+  ToolInfo(
+    'eq_trainer',
+    'Luyện tai EQ',
+    'Đoán dải tần bị tăng/giảm và xem đường cong filter.',
+    Icons.hearing_rounded,
+    const Color(0xFF42A5F5),
+    (_) => const EqTrainerTool(),
+  ),
+  ToolInfo(
+    'compressor',
+    'Compressor Lab',
+    'Trực quan threshold, ratio, knee, attack, release — nghe trước/sau.',
+    Icons.compress_rounded,
+    const Color(0xFFFFA726),
+    (_) => const CompressorTool(),
+  ),
+  ToolInfo(
+    'chords',
+    'Hợp âm & Âm giai',
+    'Âm giai, modes, hợp âm trong giọng, vòng hợp âm phổ biến.',
+    Icons.piano_rounded,
+    const Color(0xFF66BB6A),
+    (_) => const ChordsTool(),
+  ),
+  ToolInfo(
+    'piano',
+    'Piano & Tần số',
+    'Nghe nốt, xem tần số Hz, quãng và tỉ lệ.',
+    Icons.music_note_rounded,
+    const Color(0xFF26C6DA),
+    (_) => const PianoTool(),
+  ),
+  ToolInfo(
+    'tempo',
+    'Máy tính Tempo',
+    'Tap tempo, thời gian delay/reverb, LFO sync, độ dài bài.',
+    Icons.timer_rounded,
+    const Color(0xFF8D6E63),
+    (_) => const TempoTool(),
+  ),
+  ToolInfo(
+    'loudness',
+    'dB & Loudness',
+    'Chuyển đổi dB, cộng nguồn, LUFS và chuẩn hóa streaming.',
+    Icons.speed_rounded,
+    const Color(0xFFEC407A),
+    (_) => const LoudnessTool(),
+  ),
+  ToolInfo(
+    'freq_chart',
+    'Bản đồ tần số',
+    'Dải tần các nhạc cụ và ý nghĩa từng vùng tần số.',
+    Icons.bar_chart_rounded,
+    const Color(0xFF78909C),
+    (_) => const FreqChartTool(),
+  ),
 ];
 
 ToolInfo? toolById(String id) {
@@ -60,16 +116,17 @@ class ToolScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tool.name)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: tool.builder(context),
-          ),
+    return AppScaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            IconBadge(tool.icon, tool.color, size: 34),
+            const SizedBox(width: 12),
+            Expanded(child: Text(tool.name, overflow: TextOverflow.ellipsis)),
+          ],
         ),
       ),
+      body: SafeArea(top: false, child: MaxWidth(child: tool.builder(context))),
     );
   }
 }

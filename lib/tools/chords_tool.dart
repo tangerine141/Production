@@ -46,8 +46,11 @@ class _ChordsToolState extends State<ChordsTool> {
     final notes = [...scale.steps.map((s) => 60 + tonic + s), 72 + tonic];
     final buf = <double>[];
     for (final n in notes) {
-      final s = renderNotes([midiToFreq(n)], const SynthPatch(wave: Wave.triangle, cutoff: 4000,
-          amp: Adsr(attack: 0.005, decay: 0.2, sustain: 0.5, release: 0.08)), hold: 0.25);
+      final s = renderNotes(
+        [midiToFreq(n)],
+        const SynthPatch(wave: Wave.triangle, cutoff: 4000, amp: Adsr(attack: 0.005, decay: 0.2, sustain: 0.5, release: 0.08)),
+        hold: 0.25,
+      );
       buf.addAll(s);
     }
     setState(() {
@@ -85,9 +88,7 @@ class _ChordsToolState extends State<ChordsTool> {
     for (var m = 48; m <= 84; m++) {
       final idx = scaleNotes.indexOf(m % 12);
       if (idx >= 0) {
-        highlights[m] = idx == 0
-            ? cs.primary
-            : (scale.characteristic == idx ? Colors.amber : cs.secondary.withValues(alpha: 0.55));
+        highlights[m] = idx == 0 ? cs.primary : (scale.characteristic == idx ? Colors.amber : cs.secondary.withValues(alpha: 0.55));
       }
     }
     return ListView(
@@ -105,7 +106,13 @@ class _ChordsToolState extends State<ChordsTool> {
               child: DropdownButton<int>(
                 isExpanded: true,
                 value: scaleIdx,
-                items: [for (var i = 0; i < scales.length; i++) DropdownMenuItem(value: i, child: Text('${scales[i].vi}  ·  ${scales[i].name}', overflow: TextOverflow.ellipsis))],
+                items: [
+                  for (var i = 0; i < scales.length; i++)
+                    DropdownMenuItem(
+                      value: i,
+                      child: Text('${scales[i].vi}  ·  ${scales[i].name}', overflow: TextOverflow.ellipsis),
+                    ),
+                ],
                 onChanged: (v) => setState(() => scaleIdx = v!),
               ),
             ),
@@ -126,7 +133,10 @@ class _ChordsToolState extends State<ChordsTool> {
           height: 140,
         ),
         const SizedBox(height: 8),
-        if (shownName.isNotEmpty) Center(child: Text(shownName, style: tt.titleLarge?.copyWith(color: cs.primary))),
+        if (shownName.isNotEmpty)
+          Center(
+            child: Text(shownName, style: tt.titleLarge?.copyWith(color: cs.primary)),
+          ),
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: _playScale, icon: const Icon(Icons.trending_up), label: const Text('Phát âm giai')),
         const SizedBox(height: 16),
@@ -173,10 +183,7 @@ class _ChordsToolState extends State<ChordsTool> {
                 ('IV–V–iii–vi', [3, 4, 2, 5]),
                 ('i–VI–III–VII*', [0, 5, 2, 6]),
               ])
-                ActionChip(
-                  label: Text(p.$1),
-                  onPressed: () => _playProgression(p.$2),
-                ),
+                ActionChip(label: Text(p.$1), onPressed: () => _playProgression(p.$2)),
             ],
           ),
           Text('* Dùng với âm giai thứ. Tên số La Mã của vòng tính theo giọng đang chọn.', style: tt.bodySmall),
