@@ -360,7 +360,7 @@ class StyleController extends ChangeNotifier {
   StyleController._();
   static final StyleController instance = StyleController._();
 
-  AppStyleId _id = AppStyleId.light;
+  AppStyleId _id = AppStyleId.pastel;
   AppStyleId get id => _id;
   StyleTokens get tokens => appStyles[_id]!;
 
@@ -370,7 +370,7 @@ class StyleController extends ChangeNotifier {
     // Cho phép xem trước qua URL (bản web): ?style=analog
     final fromUrl = kIsWeb ? Uri.base.queryParameters['style'] : null;
     final name = fromUrl ?? saved;
-    _id = AppStyleId.values.firstWhere((e) => e.name == name, orElse: () => AppStyleId.light);
+    _id = AppStyleId.values.firstWhere((e) => e.name == name, orElse: () => AppStyleId.pastel);
   }
 
   Future<void> set(AppStyleId id) async {

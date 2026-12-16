@@ -28,7 +28,7 @@ class ProgressScreen extends StatelessWidget {
           final quizPassed = lessons.where((e) => (p.quizBest(e.$2.id) ?? 0) >= 70).length;
           return MaxWidth(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Text('Tiến độ của bạn', style: tt.headlineSmall),
                 const SizedBox(height: 16),

@@ -14,6 +14,8 @@ Widget? previewHome() {
   final q = Uri.base.queryParameters['screen'];
   if (q == null) return null;
   if (q == 'tools') return const HomeShell(initialTab: 1);
+  if (q == 'glossary') return const HomeShell(initialTab: 2);
+  if (q == 'progress') return const HomeShell(initialTab: 3);
   if (q == 'picker') return const StylePickerScreen();
   if (q == 'level') return LevelScreen(level: allLevels[1]);
   if (q == 'lesson') return LessonScreen(level: allLevels[1], lesson: allLevels[1].lessons[0]);

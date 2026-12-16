@@ -207,12 +207,14 @@ class _SynthToolState extends State<SynthTool> {
         sl('Release', '${(r * 1000).round()} ms', r, 0.01, 3, (v) => r = v),
         sl('Giữ phím', '${(hold * 1000).round()} ms', hold, 0.1, 2.5, (v) => hold = v),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
+          runSpacing: 4,
           children: [
             IconButton(onPressed: octave > 1 ? () => setState(() => octave--) : null, icon: const Icon(Icons.chevron_left)),
             Text('Quãng tám C$octave', style: tt.titleSmall),
             IconButton(onPressed: octave < 6 ? () => setState(() => octave++) : null, icon: const Icon(Icons.chevron_right)),
-            const Spacer(),
             FilledButton.tonal(
               onPressed: () {
                 final root = (octave + 1) * 12 + 9; // A

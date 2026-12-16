@@ -45,7 +45,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
               child: items.isEmpty
                   ? const Center(child: Text('Không tìm thấy thuật ngữ.'))
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                      padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.paddingOf(context).bottom),
                       itemCount: items.length,
                       itemBuilder: (context, i) => StyledCard(
                         margin: const EdgeInsets.only(bottom: 10),

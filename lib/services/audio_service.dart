@@ -9,11 +9,18 @@ class AudioService {
   AudioService._();
   static final AudioService instance = AudioService._();
 
-  final AudioPlayer _loop = AudioPlayer(playerId: 'loop');
-  final List<AudioPlayer> _shots = List.generate(4, (i) => AudioPlayer(playerId: 'shot$i'));
+  /// Dùng trong kiểm thử: nếu được gán, mọi lệnh phát được ghi lại thay vì phát thật.
+  @visibleForTesting
+  void Function(String kind, Float32List samples, Duration startAt)? testHook;
+  @visibleForTesting
+  VoidCallback? testStopHook;
+
+  late final AudioPlayer _loop = AudioPlayer(playerId: 'loop');
+  late final List<AudioPlayer> _shots = List.generate(4, (i) => AudioPlayer(playerId: 'shot$i'));
   int _next = 0;
 
   Future<void> playOnce(Float32List samples) async {
+    if (testHook != null) return testHook!('once', samples, Duration.zero);
     final p = _shots[_next];
     _next = (_next + 1) % _shots.length;
     try {
@@ -27,6 +34,7 @@ class AudioService {
 
   /// Phát lặp; [startAt] cho phép tiếp tục từ vị trí cũ khi pattern thay đổi.
   Future<void> playLoop(Float32List samples, {Duration startAt = Duration.zero}) async {
+    if (testHook != null) return testHook!('loop', samples, startAt);
     try {
       await _loop.stop();
       await _loop.setReleaseMode(ReleaseMode.loop);
@@ -37,17 +45,9 @@ class AudioService {
   }
 
   Future<void> stopLoop() async {
+    if (testHook != null) return testStopHook?.call();
     try {
       await _loop.stop();
     } catch (_) {}
-  }
-
-  Future<void> stopAll() async {
-    await stopLoop();
-    for (final p in _shots) {
-      try {
-        await p.stop();
-      } catch (_) {}
-    }
   }
 }

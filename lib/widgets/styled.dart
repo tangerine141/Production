@@ -9,7 +9,8 @@ class AppScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget body;
   final Widget? bottomNavigationBar;
-  const AppScaffold({super.key, this.appBar, required this.body, this.bottomNavigationBar});
+  final bool extendBody;
+  const AppScaffold({super.key, this.appBar, required this.body, this.bottomNavigationBar, this.extendBody = false});
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +23,20 @@ class AppScaffold extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(child: CustomPaint(painter: _BackdropPainter(s))),
             ),
-          Scaffold(backgroundColor: Colors.transparent, appBar: appBar, body: body, bottomNavigationBar: bottomNavigationBar),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBody: extendBody,
+            appBar: appBar,
+            body: body,
+            bottomNavigationBar: bottomNavigationBar,
+          ),
         ],
       ),
     );
   }
 }
 
-/// Họa tiết nền: lưới phối cảnh (synthwave) hoặc quầng sáng (neon).
+/// Họa tiết nền: quầng màu (pastel) hoặc lưới chấm (mint).
 class _BackdropPainter extends CustomPainter {
   final StyleTokens s;
   _BackdropPainter(this.s);

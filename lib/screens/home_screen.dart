@@ -5,6 +5,7 @@ import '../models/course.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
 import '../tools/tool_registry.dart';
+import '../widgets/pill_nav_bar.dart';
 import '../widgets/styled.dart';
 import 'glossary_screen.dart';
 import 'lesson_screen.dart';
@@ -56,12 +57,12 @@ class _HomeShellState extends State<HomeShell> {
       );
     }
     return AppScaffold(
+      extendBody: true,
       body: body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        height: 68,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: [for (final d in dests) NavigationDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: d.$3)],
+      bottomNavigationBar: PillNavBar(
+        selected: tab,
+        onSelected: (i) => setState(() => tab = i),
+        items: [for (final d in dests) PillNavItem(d.$1, d.$2, d.$3)],
       ),
     );
   }
@@ -90,7 +91,7 @@ class LearnPage extends StatelessWidget {
           final quizPassed = lessons.where((e) => (p.quizBest(e.$2.id) ?? 0) >= 70).length;
           return MaxWidth(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Row(
                   children: [
@@ -414,7 +415,7 @@ class ToolsPage extends StatelessWidget {
       bottom: false,
       child: MaxWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Text('Phòng thực hành', style: tt.headlineSmall),
             const SizedBox(height: 4),

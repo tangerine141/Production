@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:music_production_academy/data/course_data.dart';
 import 'package:music_production_academy/main.dart';
 import 'package:music_production_academy/screens/lesson_screen.dart';
+import 'package:music_production_academy/services/audio_service.dart';
 import 'package:music_production_academy/services/progress_service.dart';
 import 'package:music_production_academy/theme/app_style.dart';
 import 'package:music_production_academy/tools/tool_registry.dart';
@@ -11,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() async {
+    AudioService.instance.testHook = (_, _, _) {};
     SharedPreferences.setMockInitialValues({});
     await ProgressService.instance.load();
   });
@@ -25,9 +27,16 @@ void main() {
         await tester.pumpWidget(const ProductionAcademyApp());
         await tester.pumpAndSettle();
         expect(find.text('Production Academy'), findsOneWidget);
-        for (final label in ['Thực hành', 'Từ điển', 'Tiến độ']) {
-          await tester.tap(find.text(label).last);
+        for (final (icon, title) in [
+          (Icons.tune_outlined, 'Phòng thực hành'),
+          (Icons.menu_book_outlined, 'Từ điển thuật ngữ'),
+          (Icons.insights_outlined, 'Tiến độ của bạn'),
+          (Icons.home_outlined, 'Lộ trình học'),
+        ]) {
+          await tester.tap(find.byIcon(icon).last);
           await tester.pumpAndSettle();
+          final shown = find.byWidgetPredicate((w) => w is Text && w.data?.toLowerCase() == title.toLowerCase());
+          expect(shown.hitTestable(), findsWidgets, reason: title);
         }
       });
     }
