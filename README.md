@@ -36,9 +36,25 @@ Mỗi bài gồm:
 
 Ngoài ra: **Từ điển** ~75 thuật ngữ có tìm kiếm, và màn hình **Tiến độ** (lưu cục bộ bằng `shared_preferences`).
 
+## Hướng dẫn theo dòng nhạc (38 dòng, kể cả sub-genre)
+
+Trang chủ → **Hướng dẫn theo dòng nhạc** (tìm kiếm không dấu, lọc theo 6 nhóm):
+
+- **Pop & V-pop**: Dance-pop, V-pop Ballad, K-pop, Synthwave, City pop, Bedroom pop, Hyperpop
+- **Indie & Rock**: Indie rock, Indie pop, **Shoegaze**, Dream pop, Post-rock, Math rock, Pop-punk
+- **R&B, Soul & Funk**: **Neo-soul**, R&B hiện đại, Alt R&B, Funk, Nu-disco
+- **Hip-hop**: Boom bap, Trap, Drill, Lo-fi hip-hop, Phonk, Jersey club
+- **Electronic**: Deep house, Tech house, Techno, Future bass, Dubstep, Drum & Bass, Liquid DnB, UK garage, Ambient
+- **Latin, Afro & World**: Reggaeton, Afrobeats, Amapiano, Bossa nova
+
+Mỗi hướng dẫn gồm: nguồn gốc, BPM, cảm giác, độ khó; dấu hiệu nhận biết; trống, bass, hòa âm, giai điệu/vocal, âm sắc, mix; **bố cục bài** (dòng thời gian theo BPM); công thức từng bước; lỗi thường gặp; nghệ sĩ tham khảo; dòng nhạc liên quan.
+Có **beat mẫu** (pattern A/B + bố cục bài + FX) để nghe thử ngay hoặc **mở trong Beat Studio**. Bản nháp đang làm được tự cất vào thư viện “(nháp)” trước khi mở. Đánh dấu đã học: +15 XP.
+
+Thêm dòng nhạc: thêm một `GenreGuide(...)` vào `lib/data/genres/<nhóm>.dart`; `test/genre_test.dart` tự kiểm tra nội dung, beat mẫu và liên kết.
+
 ## Động lực học mỗi ngày
 
-- **XP**: lý thuyết +20, bài tập +15, quiz đạt +30, thi tổng kết đạt +100, mở công cụ +5/ngày, luyện tai đúng +3 (tối đa 10 lần/ngày), lưu beat +10. Phần thưởng một lần không “cày” lại được.
+- **XP**: lý thuyết +20, bài tập +15, quiz đạt +30, thi tổng kết đạt +100, mở công cụ +5/ngày, luyện tai đúng +3 (tối đa 10 lần/ngày), lưu beat +10, học một dòng nhạc +15. Phần thưởng một lần không “cày” lại được.
 - **Chuỗi ngày học** (streak) + kỷ lục, **mục tiêu ngày** (20/30/50/100 XP), biểu đồ XP 14 ngày, **danh hiệu** từ “Người mới” tới “Huyền thoại phòng thu”.
 - **Nhắc học hằng ngày** (Android/iOS, `flutter_local_notifications`): chọn giờ; app đặt trước 7 ngày và **bỏ qua hôm nay nếu bạn đã học**, nội dung nhắc giữ chuỗi.
 
@@ -55,7 +71,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 127 kiểm thử: dữ liệu, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
+flutter test           # 136 kiểm thử: dữ liệu, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 
@@ -64,11 +80,12 @@ AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV 
 ```
 lib/
   data/         Nội dung khóa học (level_basic/advanced/expert.dart) + từ điển + progressions (vòng hợp âm gợi ý)
-  models/       Level, Lesson, Block (lý thuyết), PracticeTask, QuizQuestion, Beat (Pattern, SongSection)
+                + genres/ (38 hướng dẫn dòng nhạc kèm beat mẫu)
+  models/       Level, Lesson, Block (lý thuyết), PracticeTask, QuizQuestion, Beat (Pattern, SongSection), GenreGuide (BeatRecipe)
   services/     dsp.dart (synth, trống, biquad EQ, reverb, delay, WAV), beat_engine (bass/hợp âm/giai điệu, dựng bài, WAV/MIDI), beat_store,
                 progress_service (XP, streak), reminder_service, file_share, audio_service, music_theory
   tools/        11 công cụ thực hành + tool_registry (Beat Studio: sequencer_tool, beat_song_view, beat_fx_panel, beat_sheets)
-  screens/      Trang chủ, cấp độ, bài học, quiz, từ điển, tiến độ
+  screens/      Trang chủ, cấp độ, bài học, quiz, từ điển, tiến độ, dòng nhạc (genre_screens)
   widgets/      Bàn phím piano, hiển thị khối lý thuyết
 ```
 

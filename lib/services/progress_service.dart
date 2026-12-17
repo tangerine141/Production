@@ -30,6 +30,7 @@ abstract final class Xp {
   static const toolDaily = 5;
   static const earCorrect = 3;
   static const beatSaved = 10;
+  static const genreGuide = 15;
 }
 
 /// Lưu tiến độ học: bài đã đọc, bài thực hành đã làm, điểm quiz,
@@ -190,6 +191,9 @@ class ProgressService extends ChangeNotifier {
     }
     return amount;
   }
+
+  /// Đã nhận phần thưởng một lần [key] chưa.
+  bool awarded(String key) => _awarded.contains(key);
 
   /// Thưởng có giới hạn số lần mỗi ngày (vd: luyện tai đúng tối đa 10 lần/ngày).
   int addCapped(String tag, int amount, int maxPerDay) {

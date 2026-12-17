@@ -146,7 +146,8 @@ class _ToolScreenState extends State<ToolScreen> {
   @override
   void initState() {
     super.initState();
-    ProgressService.instance.recordToolOpened(tool.id);
+    // Sau khung hình đầu: tránh báo thay đổi khi màn bên dưới đang build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => ProgressService.instance.recordToolOpened(tool.id));
   }
 
   @override

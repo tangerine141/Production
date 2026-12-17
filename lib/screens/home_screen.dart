@@ -7,6 +7,7 @@ import '../theme/app_style.dart';
 import '../tools/tool_registry.dart';
 import '../widgets/pill_nav_bar.dart';
 import '../widgets/styled.dart';
+import 'genre_screens.dart';
 import 'glossary_screen.dart';
 import 'lesson_screen.dart';
 import 'level_screen.dart';
@@ -152,6 +153,7 @@ class LearnPage extends StatelessWidget {
                     itemBuilder: (context, i) => SizedBox(width: 150, child: _ToolTile(tool: tools[i], compact: true)),
                   ),
                 ),
+                const GenreHomeSection(),
                 const SectionTitle('Mẹo hôm nay'),
                 StyledCard(
                   child: Row(

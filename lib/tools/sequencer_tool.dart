@@ -259,7 +259,10 @@ enum _Mode { pattern, song }
 class SequencerTool extends StatefulWidget {
   /// Bố cục bài để dựng ngay khi mở (từ công cụ “Bố cục bài hát”).
   final List<Section>? initialSections;
-  const SequencerTool({super.key, this.initialSections});
+
+  /// Beat mở sẵn (vd. beat mẫu của một dòng nhạc). Nháp đang có sẽ được lưu vào thư viện trước.
+  final Beat? initialBeat;
+  const SequencerTool({super.key, this.initialSections, this.initialBeat});
 
   @override
   State<SequencerTool> createState() => _SequencerToolState();
@@ -284,9 +287,20 @@ class _SequencerToolState extends State<SequencerTool> {
   void initState() {
     super.initState();
     BeatStore.instance.load();
-    if (widget.initialSections != null) mode = _Mode.song;
-    BeatStore.instance.loadDraft().then((d) {
+    if (widget.initialSections != null || widget.initialBeat != null) mode = _Mode.song;
+    BeatStore.instance.loadDraft().then((d) async {
       if (!mounted) return;
+      if (widget.initialBeat != null) {
+        if (d != null && !d.isEmpty) {
+          final backup = d.copy()..name = '${d.name.trim().isEmpty ? 'Beat' : d.name.trim()} (nháp)';
+          await BeatStore.instance.save(backup);
+          if (!mounted) return;
+          _message('Đã cất bản nháp cũ vào thư viện: “${backup.name}”.');
+        }
+        beat = widget.initialBeat!.copy();
+        _changed();
+        return;
+      }
       if (d != null && !d.isEmpty) beat = d;
       if (widget.initialSections != null) {
         final created = applySections(beat, widget.initialSections!);
