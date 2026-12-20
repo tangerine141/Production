@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_advanced_more.dart';
 
 const advancedLevel = Level(
   id: 'advanced',
@@ -36,6 +37,21 @@ const advancedLevel = Level(
           ['Low shelf / High shelf', 'Tăng/giảm toàn bộ phía dưới/trên', 'Thêm “air”, thêm ấm'],
           ['Notch', 'Cắt rất hẹp, rất sâu', 'Diệt tiếng ù 50/60 Hz, tiếng hú'],
         ]),
+        Fig(
+          EqFig([
+            EqBand(EqType.highPass, 100, q: 0.7, label: 'High-pass 100 Hz'),
+            EqBand(EqType.lowPass, 8000, q: 0.7, label: 'Low-pass 8 kHz'),
+          ]),
+          'High-pass cắt phần trầm dưới 100 Hz, Low-pass cắt phần cao trên 8 kHz. Hai filter tạo thành “cửa sổ” tần số.',
+        ),
+        Fig(
+          EqFig([
+            EqBand(EqType.lowShelf, 120, gain: 5, q: 0.7, label: 'Low shelf +5'),
+            EqBand(EqType.bell, 1000, gain: -5, q: 1.2, label: 'Bell −5'),
+            EqBand(EqType.notch, 4000, q: 8, label: 'Notch'),
+          ]),
+          'Shelf nâng/hạ cả một vùng; Bell tác động quanh một tần số; Notch khoét một khe rất hẹp.',
+        ),
         H('Ba tham số chính'),
         Bullets([
           'Frequency: tần số trung tâm/điểm cắt.',
@@ -44,6 +60,13 @@ const advancedLevel = Level(
           'Slope (với HPF/LPF): 6, 12, 18, 24, 48 dB/octave — càng cao càng dốc.',
         ]),
         Formula('Cắt hẹp – Tăng rộng', caption: 'Quy tắc vàng: cắt dùng Q cao, tăng dùng Q thấp'),
+        Fig(
+          EqFig([
+            EqBand(EqType.bell, 150, gain: 8, q: 0.6, label: 'Q 0.6 (rộng)'),
+            EqBand(EqType.bell, 3000, gain: 8, q: 6, label: 'Q 6 (hẹp)'),
+          ]),
+          'Cùng gain +8 dB: Q nhỏ ảnh hưởng vùng rộng, Q lớn chỉ tác động một khe hẹp.',
+        ),
         H('EQ trừ trước, EQ cộng sau'),
         P(
           'Thay vì tăng nhạc cụ A để nó nổi lên, hãy thử giảm thứ đang che lấp nó. Cắt thường nghe tự nhiên hơn tăng và không tăng nguy cơ clipping.',
@@ -58,6 +81,10 @@ const advancedLevel = Level(
         Warn(
           'Đừng lạm dụng sweep — bạn sẽ thấy “mọi chỗ đều xấu” khi tăng 10 dB. Chỉ cắt những điểm thật sự nổi bật khi nghe ở gain bình thường.',
         ),
+        Fig(
+          EqFig([EqBand(EqType.bell, 400, gain: 14, q: 7, label: 'Tăng hẹp rồi quét')]),
+          'Bước 1: tăng mạnh một bell thật hẹp, kéo qua lại để nghe chỗ nào “chói/ù”. Bước 2: tìm được rồi thì đổi thành cắt.',
+        ),
         H('Bảng tham khảo EQ theo nhạc cụ'),
         TableBlock([
           ['Nhạc cụ', 'Cắt', 'Nhấn'],
@@ -69,6 +96,17 @@ const advancedLevel = Level(
           ['Hi-hat / Cymbal', 'HPF 300–500 Hz', '8–12 kHz'],
           ['Pad / Synth', 'HPF 150–300 Hz, cắt low-mid', 'Tùy vai trò'],
         ]),
+        Fig(
+          SpectrumFig([
+            ('Kick', 40, 5000),
+            ('Bass', 35, 1500),
+            ('Snare', 150, 8000),
+            ('Vocal', 120, 12000),
+            ('Guitar', 90, 6000),
+            ('Hi-hat', 3000, 18000),
+          ]),
+          'Dải tần chính của các nhạc cụ. Vùng chồng lấn (nhất là 100–500 Hz) là nơi dễ bị “đục”.',
+        ),
         H('Carving – Chia lãnh thổ tần số'),
         P('Hai nhạc cụ cùng chiếm một dải sẽ che lấp nhau (masking). Giải pháp: ưu tiên một bên ở dải đó, cắt nhẹ dải đó ở bên còn lại.'),
         Example(
@@ -76,6 +114,14 @@ const advancedLevel = Level(
           'Kick giữ 60 Hz, bass cắt nhẹ ở 60 Hz và nhấn 100 Hz. Hoặc ngược lại tùy bài. Kết hợp với sidechain để chúng không đè nhau.',
         ),
         Example('Vocal và Synth lead', 'Cắt nhẹ 2–4 kHz ở synth (−2 đến −3 dB) để vocal rõ lời mà không cần tăng vocal.'),
+        Fig(
+          EqFig([
+            EqBand(EqType.highPass, 35, q: 0.7, label: 'HPF'),
+            EqBand(EqType.bell, 60, gain: -4, q: 1.5, label: 'Nhường kick'),
+            EqBand(EqType.bell, 110, gain: 3, q: 1, label: 'Giữ thân bass'),
+          ]),
+          'EQ cho bass: khoét nhẹ chỗ kick “đấm” (60 Hz) và giữ thân bass (100 Hz) → mỗi nhạc cụ có lãnh thổ riêng.',
+        ),
         H('Sai lầm phổ biến'),
         Bullets([
           'EQ ở chế độ solo: nhạc cụ nghe hay khi solo nhưng không hợp trong mix. Hãy EQ trong ngữ cảnh cả bài.',
@@ -175,6 +221,10 @@ const advancedLevel = Level(
         P(
           'Dải động = khoảng cách giữa phần nhỏ nhất và lớn nhất của âm thanh. Một vocal có câu thì thầm, câu hét → dải động lớn. Compressor tự động giảm âm lượng phần to vượt ngưỡng, làm âm thanh đều và ổn định hơn.',
         ),
+        Fig(
+          DynFig(),
+          'Compressor hạ những đỉnh vượt ngưỡng, sau đó makeup gain kéo cả tín hiệu lên → phần nhỏ nghe rõ hơn, tổng thể đều hơn.',
+        ),
         H('Các tham số'),
         TableBlock([
           ['Tham số', 'Ý nghĩa'],
@@ -190,6 +240,10 @@ const advancedLevel = Level(
         Example(
           'Tính nhanh',
           'Threshold −20 dB, ratio 4:1, input −8 dB → vượt 12 dB → ra còn vượt 3 dB → output −17 dB. Gain reduction = 9 dB.',
+        ),
+        Fig(
+          CompFig(threshold: -20, ratio: 4, knee: 6),
+          'Dưới ngưỡng: ra = vào. Trên ngưỡng tỉ lệ 4:1: vào tăng 4 dB thì ra chỉ tăng 1 dB. Knee mềm làm chỗ gãy cong lại, nén tự nhiên hơn.',
         ),
         H('Attack & Release ảnh hưởng thế nào'),
         Bullets([
@@ -207,6 +261,7 @@ const advancedLevel = Level(
           ['6:1 – 10:1', 'Kiểm soát mạnh, trống, hiệu ứng'],
           ['≥ 20:1', 'Limiter — chặn đỉnh tuyệt đối'],
         ]),
+        Fig(CompFig(threshold: -12, ratio: 30), 'Ratio rất cao (≥ 20:1) = limiter: tín hiệu gần như không vượt được ngưỡng.'),
         H('Setting khởi điểm'),
         TableBlock([
           ['Nguồn', 'Ratio', 'Attack', 'Release', 'GR'],
@@ -229,6 +284,10 @@ const advancedLevel = Level(
         P(
           'Gửi trống sang một bus, nén cực mạnh (10:1, GR 10–15 dB), rồi trộn nhỏ bus này với bản gốc. Kết quả: giữ được transient tự nhiên của bản gốc + độ dày và sustain của bản nén.',
         ),
+        Fig(
+          BusFig(['Kick', 'Snare', 'Hi-hat'], bus: 'Drums (gốc)', send: 'Drums nén mạnh'),
+          'Gửi trống sang một kênh nén thật mạnh rồi trộn nhỏ vào bản gốc: giữ được độ “đấm” mà vẫn dày.',
+        ),
         H('Sidechain compression'),
         P(
           'Compressor của track A được “kích” bởi tín hiệu track B. Ứng dụng kinh điển: bass/pad giảm âm lượng mỗi khi kick đánh → kick rõ ràng và tạo hiệu ứng “pumping” đặc trưng của EDM.',
@@ -240,6 +299,10 @@ const advancedLevel = Level(
         ]),
         Warn(
           'Nén quá tay (over-compression) làm mất sự sống, mệt tai, “bẹp”. Nếu không nghe ra khác biệt khi bypass ở cùng âm lượng — có thể bạn không cần compressor.',
+        ),
+        Fig(
+          DuckFig(),
+          'Mỗi khi kick đánh, compressor trên bass được “ra lệnh” hạ âm lượng rồi nhả ra → kick nghe rõ, bass nhún theo nhịp.',
         ),
       ],
       practice: [
@@ -332,6 +395,17 @@ const advancedLevel = Level(
         P(
           'Âm thanh ở xa: nhỏ hơn, tối hơn (ít tần số cao), nhiều reverb hơn và transient mềm hơn. Dùng nguyên tắc này để đặt nhạc cụ trong “sân khấu” ảo.',
         ),
+        Fig(
+          PanFig([
+            ('Vocal', 0, 0.05),
+            ('Snare', 0.1, 0.3),
+            ('Guitar L', -0.85, 0.35),
+            ('Guitar R', 0.85, 0.35),
+            ('Synth', 0.45, 0.6),
+            ('Pad', -0.3, 0.92),
+          ]),
+          'Trái–phải (pan), gần–xa (âm lượng + reverb), cao–thấp (EQ). Mỗi nhạc cụ một “chỗ đứng” riêng trên sân khấu.',
+        ),
         H('Reverb – Tiếng vang'),
         TableBlock([
           ['Loại', 'Đặc điểm', 'Dùng cho'],
@@ -342,6 +416,10 @@ const advancedLevel = Level(
           ['Chamber', 'Phòng vang chuyên dụng, ấm', 'Vocal, nhạc cụ'],
           ['Convolution', 'Mô phỏng không gian thật bằng IR', 'Nhạc phim, hậu kỳ'],
         ]),
+        Fig(
+          EchoFig(reverb: true),
+          'Reverb gồm: pre-delay (khoảng lặng trước khi vang), phản xạ sớm (cho biết kích thước phòng) và đuôi vang tắt dần (decay).',
+        ),
         H('Tham số reverb'),
         Bullets([
           'Decay / RT60: thời gian tiếng vang giảm 60 dB.',
@@ -360,6 +438,10 @@ const advancedLevel = Level(
           'Bộ send cơ bản',
           'Send A: Plate ngắn (1.2s) cho vocal/snare. Send B: Hall dài (2.5s) cho pad/hiệu ứng. Send C: Delay 1/4 sync. Send D: Delay 1/8 chấm (dotted).',
         ),
+        Fig(
+          BusFig(['Vocal', 'Snare', 'Guitar'], bus: 'Kênh gốc (dry)', send: 'Return: Reverb'),
+          'Send/Return: nhiều kênh dùng chung một reverb (100% wet) → tiết kiệm CPU và đặt mọi thứ vào cùng một “căn phòng”.',
+        ),
         H('Delay – Tiếng vọng'),
         Formula('Delay (ms) = 60.000 / BPM', caption: 'Cho một nốt đen (1/4). 120 BPM → 500 ms'),
         Bullets([
@@ -370,6 +452,7 @@ const advancedLevel = Level(
           'Slapback: 80–120 ms, một lần lặp — vocal rockabilly, rap.',
           'Throw delay: chỉ bật send delay ở từ cuối câu hát (automation).',
         ]),
+        Fig(EchoFig(feedback: 0.6), 'Delay lặp lại âm thanh sau một khoảng thời gian; feedback quyết định số lần lặp (mỗi lần nhỏ đi).'),
         H('Modulation effects'),
         TableBlock([
           ['Hiệu ứng', 'Nguyên lý', 'Âm thanh'],
@@ -451,6 +534,10 @@ const advancedLevel = Level(
           '“Subtractive” = bắt đầu từ sóng giàu hài âm, rồi dùng filter “gọt” bớt. Đây là kiến trúc của đa số synth (Serum, Vital, Sylenth, Minimoog…).',
         ),
         Formula('Oscillator → Filter → Amp (VCA)', caption: 'Envelope và LFO điều khiển (modulate) các khối này'),
+        Fig(
+          FlowFig(['Oscillator', 'Filter', 'Amp', 'Loa'], notes: ['tạo sóng nhiều hài âm', 'gọt bớt tần số', 'âm lượng theo ADSR', '']),
+          'Subtractive = “điêu khắc trừ”: bắt đầu từ sóng giàu hài âm rồi gọt bớt bằng filter.',
+        ),
         H('Oscillator – dạng sóng'),
         TableBlock([
           ['Sóng', 'Hài âm', 'Âm thanh', 'Dùng cho'],
@@ -465,6 +552,11 @@ const advancedLevel = Level(
           'Octave/Semitone: chồng oscillator cách quãng 8 hoặc quãng 5.',
           'Noise: thêm hơi thở, độ “bẩn” cho transient.',
         ]),
+        Fig(WaveFig(), 'Bấm từng ô để nghe cùng nốt A với bốn dạng sóng.'),
+        Fig(
+          HarmonicsFig([1, 0, 0.33, 0, 0.2, 0, 0.14, 0], title: 'Hài âm của sóng Square (chỉ bội số lẻ)'),
+          'Square chỉ có hài âm lẻ (3f, 5f, 7f…) nên nghe “rỗng”, giống clarinet; Saw có đủ chẵn lẻ nên sáng và dày.',
+        ),
         H('Filter'),
         Bullets([
           'Cutoff: tần số cắt. Low-pass cutoff thấp → âm tối, mềm.',
@@ -472,6 +564,10 @@ const advancedLevel = Level(
           'Slope: 12 dB/oct (mềm) hay 24 dB/oct (mạnh).',
           'Key tracking: cutoff đi theo cao độ nốt.',
         ]),
+        Fig(
+          EqFig([EqBand(EqType.lowPass, 1200, q: 4, label: 'Cutoff 1.2 kHz + Resonance')]),
+          'Low-pass có resonance cao tạo “gờ” nhọn ngay tại cutoff — tiếng synth nghe “ướt”, đặc trưng của acid bass.',
+        ),
         H('Envelope ADSR'),
         TableBlock([
           ['Giai đoạn', 'Ý nghĩa'],
@@ -483,9 +579,31 @@ const advancedLevel = Level(
         P(
           'Amp envelope quyết định hình dạng âm lượng. Filter envelope mở/đóng filter theo thời gian — bí quyết của tiếng pluck và bass có “độ cắn”.',
         ),
+        Fig(
+          AdsrFig(attack: 0.005, decay: 0.25, sustain: 0, release: 0.2),
+          'Pluck: attack gần 0, decay ngắn, sustain 0 → tiếng gảy rồi tắt nhanh. Bấm Nghe.',
+        ),
+        Fig(
+          AdsrFig(attack: 0.8, decay: 0.5, sustain: 0.8, release: 1.2),
+          'Pad: attack chậm, sustain cao, release dài → tiếng nền mềm, “nở” từ từ.',
+        ),
         H('LFO – Dao động tần số thấp'),
         P(
           'LFO là oscillator chậm (dưới 20 Hz) dùng để điều chế tham số khác: LFO → pitch = vibrato; LFO → volume = tremolo; LFO → cutoff = “wobble” dubstep; LFO đồng bộ tempo (1/4, 1/8) cho hiệu ứng nhịp nhàng.',
+        ),
+        Fig(
+          AutoFig([
+            (0, 0.2),
+            (0.125, 0.85),
+            (0.25, 0.2),
+            (0.375, 0.85),
+            (0.5, 0.2),
+            (0.625, 0.85),
+            (0.75, 0.2),
+            (0.875, 0.85),
+            (1, 0.2),
+          ], param: 'LFO → Filter cutoff'),
+          'LFO là một sóng rất chậm tự động “vặn núm” giúp bạn — ở đây làm cutoff mở/đóng theo nhịp, tạo tiếng wobble.',
         ),
         H('Công thức preset kinh điển'),
         Example('Sub bass', 'Sine, unison 1, không filter. Amp: A 5 ms, D 0, S 100%, R 50 ms. Mono, glide nhẹ. Chơi ở C1–C2.'),
@@ -593,6 +711,10 @@ const advancedLevel = Level(
         Warn(
           'Sample từ bài hát có bản quyền cần được “clear” (xin phép chủ sở hữu master và publishing) trước khi phát hành thương mại. Dùng sample pack bản quyền (royalty-free) hoặc tự tạo sample để an toàn.',
         ),
+        Fig(
+          FlowFig(['Tìm sample', 'Cắt (chop)', 'Gán lên pad', 'Chơi lại theo ý', 'Xử lý']),
+          'Quy trình sampling: chọn đoạn hay, cắt thành nhiều mảnh, rồi sắp xếp lại thành giai điệu/nhịp mới.',
+        ),
         H('Thiết bị thu vocal'),
         TableBlock([
           ['Loại micro', 'Đặc điểm', 'Phù hợp'],
@@ -608,6 +730,10 @@ const advancedLevel = Level(
         H('Gain staging khi thu'),
         Formula('Đỉnh khoảng −10 dBFS, trung bình khoảng −18 dBFS', caption: 'Thu 24-bit thì không cần thu “to” sát 0'),
         Tip('Để ca sĩ hát phần to nhất của bài khi chỉnh gain. Thà thu nhỏ một chút còn hơn clip.'),
+        Fig(
+          MeterFig([('Quá nhỏ', -40), ('Vừa đẹp', -10), ('Hơi to', -3), ('Clip!', 1)], target: -10),
+          'Thu 24-bit: để đỉnh khoảng −10 dBFS là đủ. Quá nhỏ thì nhiều nhiễu, chạm 0 dBFS thì vỡ tiếng không cứu được.',
+        ),
         H('Biên tập vocal'),
         Bullets([
           'Comping: thu nhiều take, chọn câu/chữ hay nhất ghép lại thành bản hoàn hảo.',
@@ -628,6 +754,10 @@ const advancedLevel = Level(
           'Saturation nhẹ: thêm hài âm, ấm.',
           'Send: reverb plate + delay.',
         ], numbered: true),
+        Fig(
+          FlowFig(['Tuning', 'EQ cắt', 'Compressor', 'De-esser', 'EQ màu', 'Saturation', 'Reverb/Delay (send)']),
+          'Thứ tự gợi ý: sửa lỗi trước (cao độ, tần số xấu), kiểm soát động, rồi mới tô màu và đặt vào không gian.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -714,6 +844,10 @@ const advancedLevel = Level(
           'Đưa mọi track về mức trung bình khoảng −18 dBFS (đỉnh −10 đến −6) trước khi mix. Plugin mô phỏng analog hoạt động “ngọt” nhất ở mức này, và master còn nhiều headroom.',
         ),
         Tip('Dùng plugin Gain/Trim ở đầu chuỗi để điều chỉnh thay vì kéo fader. Fader để dành cho cân bằng.'),
+        Fig(
+          MeterFig([('Kick', -8), ('Bass', -10), ('Vocal', -9), ('Synth', -12), ('Mix bus', -6)], target: -6),
+          'Giữ đỉnh từng kênh khoảng −10 đến −6 dBFS và mix bus đỉnh quanh −6 dBFS để còn headroom cho mastering.',
+        ),
         H('Thứ tự mix gợi ý'),
         Bullets([
           'Static mix: chỉ dùng fader và pan để đạt cân bằng 80%. Đây là bước quan trọng nhất!',
@@ -725,6 +859,10 @@ const advancedLevel = Level(
           'Automation: âm lượng, hiệu ứng thay đổi theo từng đoạn.',
           'Kiểm tra & sửa: mono, nhiều hệ thống, nghỉ tai.',
         ], numbered: true),
+        Fig(
+          FlowFig(['Cân fader & pan', 'EQ sửa lỗi', 'Nén', 'Không gian', 'Automation', 'Kiểm tra']),
+          'Phần lớn chất lượng mix đến từ bước 1: cân âm lượng và pan cho đúng.',
+        ),
         H('Panning gợi ý'),
         TableBlock([
           ['Vị trí', 'Phần tử'],
@@ -733,6 +871,18 @@ const advancedLevel = Level(
           ['Rộng (50–100%)', 'Guitar đôi L/R, vocal đôi, pad stereo, overhead'],
         ]),
         Tip('Kỹ thuật “LCR”: chỉ pan Trái hẳn – Giữa – Phải hẳn. Tạo mix rộng, rõ ràng, quyết đoán.'),
+        Fig(
+          PanFig([
+            ('Kick', 0, 0.2),
+            ('Bass', 0, 0.3),
+            ('Vocal', 0, 0.05),
+            ('Hat', 0.35, 0.5),
+            ('Guitar', -0.7, 0.45),
+            ('Keys', 0.7, 0.45),
+            ('Pad', 0, 0.95),
+          ]),
+          'Trầm và chính ở giữa; nhạc cụ phụ chia hai bên để cân bằng trái–phải.',
+        ),
         H('Reference track'),
         P(
           'Chọn 2–3 bài chuyên nghiệp cùng thể loại, kéo vào session (không xử lý qua master). Hạ âm lượng reference cho bằng mix của bạn (gain-match) rồi so sánh: lượng bass, độ sáng, vị trí vocal, độ rộng.',
@@ -756,6 +906,10 @@ const advancedLevel = Level(
         ),
         Warn(
           'Lỗi lớn nhất của người mới: dùng plugin để sửa vấn đề lẽ ra phải sửa ở nguồn (chọn sample kém, arrangement quá dày). Mix tốt bắt đầu từ production tốt.',
+        ),
+        Fig(
+          MeterFig([('Mix gửi master', -6), ('Sau master', -1)], target: -6),
+          'Gửi bản mix có đỉnh khoảng −6 dBFS, không limiter trên mix bus — kỹ sư master cần khoảng trống này.',
         ),
       ],
       practice: [
@@ -823,5 +977,6 @@ const advancedLevel = Level(
         ),
       ],
     ),
+    ...advancedMoreLessons,
   ],
 );

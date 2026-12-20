@@ -9,6 +9,9 @@ import 'screens/lesson_screen.dart';
 import 'screens/level_screen.dart';
 import 'screens/style_picker_screen.dart';
 import 'tools/tool_registry.dart';
+import 'widgets/figure_samples.dart';
+import 'widgets/figures.dart';
+import 'widgets/styled.dart';
 
 /// Chỉ dùng trên web để chụp ảnh xem trước: `?screen=level|lesson|tool:ID|tools|picker`
 Widget? previewHome() {
@@ -22,6 +25,16 @@ Widget? previewHome() {
   if (q == 'level') return LevelScreen(level: allLevels[1]);
   if (q == 'lesson') return LessonScreen(level: allLevels[1], lesson: allLevels[1].lessons[0]);
   if (q == 'practice') return LessonScreen(level: allLevels[1], lesson: allLevels[1].lessons[0], initialTab: 1);
+  if (q == 'figs') {
+    return AppScaffold(
+      appBar: AppBar(title: const Text('Hình minh hoạ')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [for (final f in figureSamples) FigureView(f.figure, f.caption)]),
+    );
+  }
+  if (q.startsWith('lesson:')) {
+    final hit = allLessons().where((e) => e.$2.id == q.substring(7)).firstOrNull;
+    if (hit != null) return LessonScreen(level: hit.$1, lesson: hit.$2);
+  }
   if (q == 'genres') return const GenreLibraryScreen();
   if (q.startsWith('genre:')) {
     final g = genreById(q.substring(6));

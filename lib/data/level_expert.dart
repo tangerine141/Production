@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_expert_more.dart';
 
 const expertLevel = Level(
   id: 'expert',
@@ -58,6 +59,10 @@ const expertLevel = Level(
           'Không bắt buộc master đúng −14 LUFS. Nhiều bài pop/EDM thương mại ở −9 đến −7 LUFS vì cảm giác đậm đặc. Quan trọng là bài nghe hay SAU KHI bị chuẩn hóa — so sánh bằng cách gain-match.',
         ),
         Formula('True Peak ≤ −1 dBTP', caption: 'Dùng −1 đến −2 dBTP nếu bài rất to, để tránh méo khi chuyển sang MP3/AAC/Ogg'),
+        Fig(
+          MeterFig([('Spotify', -14), ('YouTube', -14), ('Apple', -16), ('Club', -8)], target: -14),
+          'Mức loudness mục tiêu (LUFS tích hợp) của từng nền tảng. Master to hơn mức này sẽ bị nền tảng hạ xuống.',
+        ),
         H('Chuỗi mastering điển hình'),
         Bullets([
           'Corrective EQ: sửa cộng hưởng, cắt sub thừa dưới 25–30 Hz.',
@@ -69,6 +74,10 @@ const expertLevel = Level(
           'Limiter: đặt ceiling −1 dBTP, đẩy input gain đến mức loudness mong muốn.',
           'Dither (khi giảm bit depth) và xuất file.',
         ], numbered: true),
+        Fig(
+          FlowFig(['EQ sửa', 'Glue comp', 'Saturation', 'Stereo', 'Limiter', 'Dither → Xuất']),
+          'Chuỗi master gọn: mỗi bước chỉnh rất nhẹ (vài dB), cộng dồn lại tạo khác biệt lớn.',
+        ),
         H('Limiter đúng cách'),
         Bullets([
           'Gain reduction trung bình 2–4 dB cho nhạc đại chúng; > 6 dB thường bắt đầu méo, mất punch.',
@@ -76,6 +85,10 @@ const expertLevel = Level(
           'Bật True Peak / Oversampling.',
           'Lookahead và release ảnh hưởng độ trong/độ “bơm” — nghe kỹ kick và vocal.',
         ]),
+        Fig(
+          CompFig(threshold: -6, ratio: 30),
+          'Limiter là compressor ratio vô hạn: đỉnh không bao giờ vượt ceiling. Đẩy quá nhiều → mất độ “đấm” (transient bị bẹp).',
+        ),
         H('Dithering'),
         P(
           'Khi giảm bit depth (24 → 16 bit) cần thêm dither — nhiễu rất nhỏ giúp che sai số làm tròn (quantization distortion). Chỉ dither một lần, ở bước cuối cùng. Xuất 24-bit cho nền tảng số thì thường không cần dither xuống 16 bit.',
@@ -165,12 +178,20 @@ const expertLevel = Level(
         P(
           'Tai người nhạy nhất ở khoảng 2–5 kHz và kém nhạy ở bass và treble — đặc biệt khi nghe nhỏ. Nghe to → cảm giác nhiều bass và treble hơn. Đây là lý do mix phải được kiểm tra ở nhiều mức âm lượng, và vì sao “to hơn = hay hơn” đánh lừa chúng ta.',
         ),
+        Fig(
+          LoudnessCurveFig(),
+          'Mỗi đường = các mức nghe to như nhau. Ở mức nhỏ, tai rất kém nhạy với bass và treble → mix ở âm lượng nhỏ sẽ dễ thừa bass.',
+        ),
         H('Masking'),
         Bullets([
           'Simultaneous masking: âm to che âm nhỏ cùng dải tần ở cùng thời điểm.',
           'Upward masking: âm trầm to che lấp tần số cao hơn mạnh hơn chiều ngược lại → kiểm soát low-mid giúp mix rõ ràng.',
           'Temporal masking: âm to che âm nhỏ ngay trước (vài ms) và sau (tới ~100 ms).',
         ]),
+        Fig(
+          SpectrumFig([('Kick', 45, 150), ('Bass', 40, 300), ('Guitar', 100, 5000), ('Vocal', 150, 8000), ('Synth pad', 200, 6000)]),
+          'Các nhạc cụ chồng lên nhau ở 100–500 Hz và 1–5 kHz: âm to hơn che âm nhỏ hơn (masking). Giải pháp: EQ chia vùng, pan, hoặc sắp xếp lại.',
+        ),
         H('Hiệu ứng Haas (Precedence effect)'),
         P(
           'Nếu cùng một âm thanh phát ở hai loa lệch nhau 1–35 ms, não nghe thành MỘT âm thanh đến từ hướng loa phát trước. Dùng để tạo độ rộng: nhân bản track, delay một bên 10–25 ms.',
@@ -207,6 +228,7 @@ const expertLevel = Level(
           ['Bitcrusher', 'Aliasing, lượng tử hóa', 'Lo-fi, số hóa'],
         ]),
         Tip('Saturation song song (parallel) trên bass và vocal giúp chúng nổi trên loa nhỏ mà không tăng âm lượng tổng nhiều.'),
+        Fig(ShaperFig(), 'Saturation bẻ cong đỉnh sóng: kiểu mềm (băng từ, đèn) thêm hài âm ấm, kiểu cứng (clip) gắt và dày hơn.'),
         H('Automation – phần “biểu diễn” của mixing'),
         Bullets([
           'Vocal ride: chỉnh âm lượng từng từ/câu để vocal luôn rõ, thay vì nén quá tay.',
@@ -215,6 +237,14 @@ const expertLevel = Level(
           'Automate filter/độ rộng cho build-up.',
           'Dùng clip gain trước compressor để compressor làm việc đều hơn.',
         ]),
+        Fig(
+          AutoFig(
+            [(0, 0.55), (0.2, 0.55), (0.25, 0.7), (0.45, 0.6), (0.5, 0.8), (0.75, 0.8), (0.8, 0.6), (1, 0.55)],
+            param: 'Âm lượng vocal',
+            sections: ['Verse', 'Pre', 'Chorus', 'Verse 2'],
+          ),
+          'Volume ride: nâng vocal ở câu hát nhỏ, chorus, hạ ở câu hát to — làm thủ công mượt hơn compressor.',
+        ),
         H('Kiểm soát transient'),
         P(
           'Transient shaper tăng/giảm phần đầu tiếng (attack) và phần đuôi (sustain) mà không phụ thuộc threshold. Hữu ích hơn compressor khi chỉ muốn trống “đấm” hơn hoặc bớt tiếng phòng.',
@@ -298,6 +328,10 @@ const expertLevel = Level(
           'Phòng và tai nghe phổ thông tái tạo bass kém chính xác nhất.',
           'Bước sóng dài → dễ triệt tiêu pha.',
         ]),
+        Fig(
+          SpectrumFig([('Sub 808', 30, 70), ('Kick (punch)', 50, 120), ('Bass (thân)', 80, 300)]),
+          'Kick, 808 và bass cùng chen nhau trong khoảng chưa tới 3 quãng tám — trong khi tai và loa lại kém chính xác ở vùng này.',
+        ),
         H('Tune kick và 808'),
         P(
           'Kick và 808 có cao độ cơ bản. Nếu lệch giọng bài, low-end nghe “đục” hoặc chọi. Dùng tuner/spectrum để tìm nốt gốc của kick (thường 45–65 Hz) và pitch-shift về nốt gốc hoặc quãng 5 của giọng.',
@@ -312,6 +346,10 @@ const expertLevel = Level(
           ['A', '55.0', '110.0'],
           ['B', '61.7', '123.5'],
         ]),
+        Fig(
+          KeysFig([29, 36], start: 24, labels: ['F1 ≈ 43.7 Hz', 'C2 ≈ 65.4 Hz']),
+          'Tune 808 theo giọng bài (ví dụ F hoặc C). Bấm phím để nghe — ở loa nhỏ bạn sẽ khó nghe nốt thấp.',
+        ),
         H('5 kỹ thuật cho kick & bass'),
         Bullets([
           'Arrangement: bass không đánh cùng lúc với kick (chơi trên off-beat như house bassline).',
@@ -320,9 +358,14 @@ const expertLevel = Level(
           'Layering: kick ngắn (không đuôi) + 808 làm phần đuôi sub (trap), hoặc kick dài thay bass.',
           'Dynamic EQ sidechain: chỉ giảm dải 50–80 Hz của bass khi kick đánh, phần trên giữ nguyên.',
         ], numbered: true),
+        Fig(DuckFig(depth: 0.85), 'Sidechain là kỹ thuật phổ biến nhất: bass nhường chỗ trong ~100 ms mỗi khi kick đánh.'),
         H('Phase giữa kick và bass'),
         P(
           'Khi kick và bass đánh cùng lúc, nếu sóng lệch pha, sub bị triệt tiêu. Phóng to waveform và: dịch thời điểm bass vài ms, đảo polarity thử, hoặc dùng công cụ căn pha. Khởi đầu sóng sub ở pha 0 (bắt đầu từ zero-crossing đi lên) cho kick/808 nhất quán.',
+        ),
+        Fig(
+          SinesFig([('Kick', 2, 0.8, 0), ('Bass lệch pha', 2, 0.8, 0.45)], sum: true),
+          'Kick và bass gần như ngược pha thì cộng lại gần bằng 0 → low-end “thủng”. Thử đảo phase hoặc dịch bass vài ms.',
         ),
         H('Sub mono và giới hạn sub'),
         Bullets([
@@ -340,6 +383,10 @@ const expertLevel = Level(
           'Cut đuôi 808 trước kick kế tiếp hoặc dùng sidechain nhẹ.',
         ]),
         Tip('Chọn giọng bài theo tầm 808: giọng F, F#, G thường cho 808 “ngọt” nhất vì nốt gốc rơi vào 43–49 Hz.'),
+        Fig(
+          RollFig([(0, 6, 41), (6, 2, 41), (8, 4, 44), (12, 4, 39)], bpm: 140),
+          '808 trap chơi theo vòng hợp âm, nốt dài, có thể glide giữa các nốt.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -424,6 +471,10 @@ const expertLevel = Level(
         ]),
         Example('E-piano FM', 'Carrier 1:1, modulator ratio 1 (hoặc 14 cho tiếng “tine”), index cao lúc đầu và giảm nhanh.'),
         Example('Chuông', 'Ratio 1 : 3.5, index trung bình, decay dài.'),
+        Fig(
+          SinesFig([('Carrier', 6, 0.8, 0), ('Modulator', 1.5, 0.8, 0)]),
+          'FM: modulator làm tần số của carrier rung lên xuống rất nhanh → sinh ra nhiều hài âm mới (tiếng chuông, bass “kim loại”).',
+        ),
         H('Wavetable Synthesis'),
         P(
           'Wavetable là tập hợp nhiều dạng sóng (frame). Thay đổi “wavetable position” chuyển mượt giữa các frame → âm sắc thay đổi theo thời gian. Serum, Vital, Pigments là đại diện.',
@@ -433,6 +484,7 @@ const expertLevel = Level(
           'Warp modes: bend, sync, PWM, FM từ osc khác, mirror… biến đổi sóng.',
           'Có thể nhập âm thanh (vocal, tiếng động) để tạo wavetable.',
         ]),
+        Fig(WaveFig(), 'Wavetable lưu một dãy dạng sóng; quét “vị trí” sẽ biến dần từ dạng này sang dạng khác, tạo âm sắc chuyển động.'),
         H('Granular Synthesis'),
         P(
           'Chia âm thanh thành “hạt” (grain) 1–100 ms rồi phát lại với vị trí, mật độ, cao độ, hướng khác nhau. Tạo ra texture, pad, âm thanh khí quyển, kéo dãn thời gian cực đoan.',
@@ -456,6 +508,10 @@ const expertLevel = Level(
           'Xử lý tiếp: chop, reverse, stretch, distort, đưa vào sampler/granular.',
           'Lặp lại nhiều vòng → âm thanh độc nhất (kỹ thuật của bass music, neuro).',
         ]),
+        Fig(
+          FlowFig(['Synth/MIDI', 'Bounce audio', 'Cắt, đảo, pitch', 'Xử lý FX', 'Bounce lại']),
+          'Mỗi vòng resampling làm âm thanh “của riêng bạn” hơn — kỹ thuật chủ lực của bass music.',
+        ),
         H('Layering chuyên nghiệp'),
         P('Một âm thanh lớn thường được ghép từ nhiều lớp, mỗi lớp lo một dải hoặc một giai đoạn:'),
         Bullets([
@@ -467,6 +523,10 @@ const expertLevel = Level(
         Example(
           'Snare EDM',
           'Lớp 1: transient click (HPF 2 kHz). Lớp 2: thân 200 Hz (tone). Lớp 3: noise tail + reverb. Bus: comp + saturation.',
+        ),
+        Fig(
+          SpectrumFig([('Sub (sine)', 30, 110), ('Body (saw)', 110, 2500), ('Top (noise)', 3000, 16000)], bands: true),
+          'Layer theo dải tần: mỗi lớp lo một vùng, high-pass/low-pass để chúng không giẫm lên nhau.',
         ),
         H('Foley & Sound design cho media'),
         P(
@@ -565,6 +625,10 @@ const expertLevel = Level(
         Tip(
           'Bí quyết nghe ra mode: chơi nốt gốc kéo dài (drone) dưới giai điệu, nhấn nốt đặc trưng (#6 của Dorian, b2 của Phrygian, #4 của Lydian).',
         ),
+        Fig(
+          KeysFig([62, 64, 65, 67, 69, 71, 72, 74], octaves: 2, labels: ['D', 'E', 'F', 'G', 'A', 'B', 'C', 'D']),
+          'D Dorian: giống D thứ nhưng có B (thay vì Bb) → buồn mà vẫn “sáng”, rất hay trong funk, neo-soul.',
+        ),
         H('Hợp âm mượn (Modal interchange)'),
         P(
           'Mượn hợp âm từ giọng song song cùng chủ âm (C trưởng mượn từ C thứ). Ví dụ phổ biến: iv (Fm), bVI (Ab), bVII (Bb), bIII (Eb) trong giọng C trưởng.',
@@ -588,6 +652,10 @@ const expertLevel = Level(
           'Slash chord (C/E, F/G): đổi nốt bass để tạo đường bass mượt hoặc treo căng thẳng.',
           'Tritone substitution: thay G7 bằng Db7 khi về C — đường bass đi xuống nửa cung.',
         ]),
+        Fig(
+          KeysFig([60, 64, 67, 71, 74], octaves: 2, chord: true, labels: ['C', 'E', 'G', 'B (7)', 'D (9)']),
+          'Cmaj9 = hợp âm C + nốt 7 trưởng + nốt 9: màu mơ màng, hiện đại.',
+        ),
         H('Voicing & Voice leading'),
         Bullets([
           'Đảo phách (inversion): đổi nốt thấp nhất. C/E là đảo 1, C/G là đảo 2.',
@@ -599,6 +667,27 @@ const expertLevel = Level(
         Example(
           'Voice leading C – Am – F – G',
           'C(C E G) → Am(C E A): chỉ G→A. → F(C F A): E→F. → G(B D G): mỗi giọng bước liền. Nghe mượt hơn nhiều so với chơi mọi hợp âm ở thế gốc.',
+        ),
+        Fig(
+          RollFig([
+            (0, 4, 60),
+            (0, 4, 64),
+            (0, 4, 67),
+            (0, 4, 71),
+            (4, 4, 60),
+            (4, 4, 64),
+            (4, 4, 67),
+            (4, 4, 69),
+            (8, 4, 60),
+            (8, 4, 62),
+            (8, 4, 65),
+            (8, 4, 69),
+            (12, 4, 59),
+            (12, 4, 62),
+            (12, 4, 65),
+            (12, 4, 67),
+          ], bpm: 60),
+          'Cmaj7 → Am7 → Dm7 → G7 với voice leading: mỗi giọng chỉ di chuyển 1–2 nửa cung, nghe liền mạch.',
         ),
         H('Căng thẳng và giải tỏa (Tension & Release)'),
         Bullets([
@@ -690,6 +779,10 @@ const expertLevel = Level(
           'Thư viện sample được sắp xếp và gắn tag; tạo bộ “kit” cá nhân.',
           'Hạn chế plugin: thành thạo 1 EQ, 1 compressor, 1 reverb, 1 synth.',
         ]),
+        Fig(
+          FlowFig(['Ý tưởng', 'Bản nháp', 'Arrangement', 'Mix', 'Master', 'Phát hành']),
+          'Đặt hạn chót cho từng bước. Một bài “tạm ổn” đã phát hành có giá trị hơn mười bài hoàn hảo nằm trong ổ cứng.',
+        ),
         H('Giao nộp chuyên nghiệp'),
         TableBlock([
           ['File', 'Mô tả'],
@@ -723,6 +816,10 @@ const expertLevel = Level(
           'Đăng trước 3–4 tuần để pitch playlist biên tập (Spotify for Artists).',
           'Content ID: bảo vệ bản ghi trên YouTube — cẩn thận khi dùng beat không độc quyền.',
         ]),
+        Fig(
+          FlowFig(['WAV + artwork + metadata', 'Distributor', 'Spotify, Apple, YouTube…', 'Tiền bản quyền']),
+          'Bạn không đưa nhạc trực tiếp lên Spotify mà qua một nhà phân phối (distributor).',
+        ),
         H('Nguồn thu của producer'),
         TableBlock([
           ['Nguồn', 'Mô tả'],
@@ -804,5 +901,6 @@ const expertLevel = Level(
         ),
       ],
     ),
+    ...expertMoreLessons,
   ],
 );

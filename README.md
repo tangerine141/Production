@@ -2,16 +2,19 @@
 
 Ứng dụng Flutter dạy **Music Production** bài bản — từ con số 0 đến trình độ chuyên nghiệp, có **lý thuyết**, **thực hành** (công cụ tương tác có âm thanh thật) và **kiểm tra**.
 
-## Lộ trình (18 bài · 3 cấp độ)
+## Lộ trình (36 bài · 3 cấp độ · 153 hình minh hoạ)
 
 | Cấp độ | Bài học |
 |---|---|
-| **1 · Cơ bản** | Nhập môn Music Production · Âm thanh hoạt động như thế nào · Làm quen DAW · Nhịp điệu & Lập trình trống · Lý thuyết âm nhạc cho Producer · Arrangement |
-| **2 · Nâng cao** | EQ · Compression · Reverb, Delay & Modulation · Sound Design với synth subtractive · Sampling & Thu âm vocal · Quy trình Mixing chuyên nghiệp |
-| **3 · Rất nâng cao** | Mastering & chuẩn Loudness (LUFS) · Psychoacoustics & kỹ thuật mix cao cấp (M/S, dynamic EQ, saturation) · Low-end chuyên sâu (kick, bass, 808) · FM / Wavetable / Granular · Hòa âm nâng cao (modes, hợp âm mượn, voice leading) · Sự nghiệp, workflow & phát hành |
+| **1 · Cơ bản** | Nhập môn Music Production · Âm thanh hoạt động như thế nào · Làm quen DAW · Nhịp điệu & Lập trình trống · Lý thuyết âm nhạc cho Producer · Arrangement · Mixer, Gain & đồng hồ mức · Sample, Loop & thư viện · Bass & bassline · Viết giai điệu & hook · Nhạc cụ ảo & synth cơ bản · Groove: quantize, swing, humanize |
+| **2 · Nâng cao** | EQ · Compression · Reverb, Delay & Modulation · Sound Design với synth subtractive · Sampling & Thu âm vocal · Quy trình Mixing chuyên nghiệp · Bus, Send & Routing · Saturation & Distortion · Automation & chuyển đoạn · Mix trống chuyên sâu · Mix vocal chuyên sâu · Stereo, panning & độ rộng |
+| **3 · Rất nâng cao** | Mastering & chuẩn Loudness (LUFS) · Psychoacoustics & kỹ thuật mix cao cấp (M/S, dynamic EQ, saturation) · Low-end chuyên sâu (kick, bass, 808) · FM / Wavetable / Granular · Hòa âm nâng cao (modes, hợp âm mượn, voice leading) · Sự nghiệp, workflow & phát hành · Đo lường & phân tích (LUFS, true peak, correlation) · Remix & stems · Vocal production nâng cao · Nhịp nâng cao (polyrhythm, odd meter) · Âm học phòng & monitoring · Sound design bass hiện đại (Reese, wobble, growl) |
 
 Mỗi bài gồm:
-- **Lý thuyết**: mục tiêu, nội dung có bảng, công thức, ví dụ, mẹo và lưu ý.
+- **Lý thuyết**: mục tiêu, nội dung có bảng, công thức, ví dụ, mẹo và lưu ý, kèm **hình minh hoạ vẽ trong app** (theo giao diện sáng/tối):
+  dạng sóng, phổ tần, đường cong EQ/filter, compressor, ADSR, phím đàn, lưới trống, piano roll, sơ đồ tín hiệu & bus, đồng hồ mức,
+  sân khấu stereo, delay/reverb, bố cục bài, sidechain, hài âm, automation, saturation, đặt loa, đường đồng âm lượng…
+  Nhiều hình **bấm “Nghe” được** (hợp âm, âm giai, nhịp trống, giai điệu, envelope, từng dạng sóng).
 - **Thực hành**: bài tập từng bước — làm ngay trong app hoặc trên DAW, đánh dấu hoàn thành.
 - **Kiểm tra**: quiz có giải thích, đạt ≥ 70% để hoàn thành. Mỗi cấp độ có thêm **bài thi tổng kết**.
 
@@ -71,7 +74,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 136 kiểm thử: dữ liệu, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
+flutter test           # 162 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 
@@ -86,7 +89,7 @@ lib/
                 progress_service (XP, streak), reminder_service, file_share, audio_service, music_theory
   tools/        11 công cụ thực hành + tool_registry (Beat Studio: sequencer_tool, beat_song_view, beat_fx_panel, beat_sheets)
   screens/      Trang chủ, cấp độ, bài học, quiz, từ điển, tiến độ, dòng nhạc (genre_screens)
-  widgets/      Bàn phím piano, hiển thị khối lý thuyết
+  widgets/      Bàn phím piano, hiển thị khối lý thuyết, figures.dart (hình minh hoạ vẽ bằng CustomPainter)
 ```
 
-Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/`. Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `arrange`, `checklist`, `piano`, `tempo`, `loudness`, `freq_chart`).
+Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/` (bài 7–12 nằm ở `lessons_*_more.dart`). Thêm hình: chèn `Fig(EqFig([...]), 'chú thích')` vào `theory` (xem các loại trong `lib/models/figure.dart`). Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `arrange`, `checklist`, `piano`, `tempo`, `loudness`, `freq_chart`).

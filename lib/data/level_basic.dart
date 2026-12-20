@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_basic_more.dart';
 
 const basicLevel = Level(
   id: 'basic',
@@ -41,6 +42,10 @@ const basicLevel = Level(
         ], numbered: true),
         Tip(
           'Các bước không nhất thiết theo thứ tự cứng nhắc. Producer hiện đại thường “mix trong lúc làm” (mix-as-you-go), nhưng vẫn nên dành một phiên riêng cho mixing cuối cùng.',
+        ),
+        Fig(
+          FlowFig(['Ý tưởng', 'Sáng tác', 'Phối khí', 'Sound design', 'Thu âm', 'Mixing', 'Mastering']),
+          'Bảy bước từ ý tưởng tới bản phát hành. Thực tế bạn sẽ quay lại bước trước nhiều lần — đó là chuyện bình thường.',
         ),
         H('Bộ thiết bị tối thiểu'),
         TableBlock([
@@ -154,6 +159,10 @@ const basicLevel = Level(
           ['Presence/Brilliance', '6–12 kHz', 'Độ sáng, tiếng “s” xì'],
           ['Air', '12–20 kHz', 'Độ thoáng, lấp lánh'],
         ]),
+        Fig(
+          SinesFig([('110 Hz', 2, 0.85, 0), ('220 Hz', 4, 0.85, 0), ('880 Hz', 16, 0.85, 0)]),
+          'Cùng một khoảng thời gian: sóng càng dày (nhiều chu kỳ/giây) thì nốt càng cao. 220 Hz gấp đôi 110 Hz = cao hơn đúng một quãng tám.',
+        ),
         H('Biên độ – Âm lượng – Decibel'),
         P('Biên độ là độ lớn của dao động. Ta đo âm lượng bằng decibel (dB) — thang logarit, gần với cách tai cảm nhận.'),
         Bullets([
@@ -168,9 +177,16 @@ const basicLevel = Level(
         Warn(
           'Kênh master KHÔNG BAO GIỜ được đỏ (vượt 0 dBFS) khi xuất file. Clipping kỹ thuật số nghe rất khó chịu và không thể sửa sau đó.',
         ),
+        Fig(SinesFig([('To', 3, 0.95, 0), ('Nhỏ', 3, 0.3, 0)]), 'Cùng tần số (cùng cao độ), khác biên độ: sóng “cao” hơn thì nghe to hơn.'),
+        Fig(ClipFig(), 'Vượt 0 dBFS, đỉnh sóng bị cắt phẳng → tiếng rè, vỡ. Luôn chừa khoảng trống (headroom) trên đồng hồ.'),
         H('Âm sắc (Timbre) và hài âm'),
         P(
           'Cùng nốt La 440 Hz nhưng piano và violin nghe khác nhau nhờ hài âm (harmonics): các tần số bội số 2×, 3×, 4×… của tần số gốc với độ lớn khác nhau. Sóng sine không có hài âm; sóng saw có đủ mọi hài âm nên nghe “sáng” và “gắt”.',
+        ),
+        Fig(WaveFig(), 'Cùng nốt A (220 Hz) nhưng bốn dạng sóng cho bốn âm sắc khác nhau — bấm từng ô để nghe.'),
+        Fig(
+          HarmonicsFig([1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12], title: 'Hài âm của sóng Saw'),
+          'Sóng Saw chứa mọi bội số của tần số gốc (2f, 3f, 4f…) nhỏ dần → tiếng sáng, “gắt”. Sóng Sine chỉ có đúng cột đầu tiên.',
         ),
         H('Âm thanh số: Sample rate & Bit depth'),
         P(
@@ -183,9 +199,17 @@ const basicLevel = Level(
           ['Định dạng', 'WAV/AIFF (không nén), MP3/AAC (nén)', 'Làm việc với WAV, chia sẻ demo bằng MP3'],
         ]),
         Tip('Thiết lập khuyên dùng khi mới bắt đầu: 48 kHz / 24-bit cho project. Đủ chất lượng và nhẹ máy.'),
+        Fig(
+          SampleFig(),
+          'Máy tính “chụp” sóng âm hàng chục nghìn lần mỗi giây (sample rate) và làm tròn mỗi lần chụp về một mức (bit depth). Càng nhiều lần chụp và càng nhiều mức → càng sát sóng gốc.',
+        ),
         H('Mono, Stereo, Panning'),
         P(
           'Mono là một kênh; stereo là hai kênh trái (L) và phải (R). Panning là đặt âm thanh sang trái/phải trong trường stereo. Các phần tử nền tảng (kick, bass, vocal chính, snare) thường để giữa.',
+        ),
+        Fig(
+          PanFig([('Vocal', 0, 0.1), ('Kick', 0.0, 0.35), ('Guitar', -0.75, 0.4), ('Keys', 0.7, 0.45), ('Pad', 0.0, 0.9)]),
+          'Pan đặt nhạc cụ sang trái/phải; âm lượng và reverb tạo cảm giác gần/xa. Kick, bass, vocal thường ở giữa.',
         ),
         H('Phase (pha)'),
         P(
@@ -195,9 +219,20 @@ const basicLevel = Level(
           'Thử nghiệm ngược pha',
           'Nhân bản một track, đảo phase (polarity invert) ở bản sao: âm thanh biến mất hoàn toàn. Đó là lý do cần kiểm tra mono khi mix.',
         ),
+        Fig(
+          SinesFig([('Sóng A', 2, 0.8, 0), ('Sóng B (ngược pha)', 2, 0.8, 0.5)], sum: true),
+          'Hai sóng giống hệt nhưng lệch nửa chu kỳ: chỗ này dương thì chỗ kia âm → cộng lại bằng 0, âm thanh biến mất. Đó là lý do tiếng bị “mỏng” khi lệch pha.',
+        ),
         H('Độ trễ (Latency) và Buffer size'),
         P(
           'Buffer size quyết định máy tính xử lý âm thanh theo từng “gói” bao nhiêu mẫu. Buffer nhỏ (64–128) → độ trễ thấp, dùng khi thu âm/chơi MIDI. Buffer lớn (512–1024) → máy nhẹ hơn, dùng khi mix nhiều plugin.',
+        ),
+        Fig(
+          FlowFig(
+            ['Bấm phím', 'Buffer vào', 'DAW xử lý', 'Buffer ra', 'Tai nghe'],
+            notes: ['', 'chờ đủ mẫu', 'plugin, synth', 'chờ đủ mẫu', ''],
+          ),
+          'Mỗi buffer là một “thùng chờ”. Thùng nhỏ → trễ ít nhưng CPU vất vả; thùng lớn → nhẹ máy nhưng bấm phím nghe tiếng chậm.',
         ),
       ],
       practice: [
@@ -326,6 +361,10 @@ const basicLevel = Level(
           ['Dung lượng', 'Rất nhẹ', 'Nặng'],
         ]),
         P('Một nốt MIDI có các thông tin: pitch (cao độ, 0–127, nốt C4 = 60), velocity (độ mạnh 0–127), độ dài, thời điểm bắt đầu.'),
+        Fig(
+          RollFig([(0, 2, 60), (2, 2, 64), (4, 2, 67), (6, 2, 72), (8, 4, 71), (12, 4, 67)], bpm: 96),
+          'MIDI chỉ là “bản nhạc”: nốt nào, lúc nào, dài bao lâu, mạnh hay nhẹ. Cùng dữ liệu này có thể phát bằng piano, synth hay violin.',
+        ),
         H('Tempo, Grid và Quantize'),
         P(
           'Tempo (BPM) là số phách mỗi phút. Grid (lưới) chia ô nhịp thành 1/4, 1/8, 1/16… Quantize là “hút” nốt vào lưới để chơi đúng nhịp tuyệt đối.',
@@ -337,6 +376,13 @@ const basicLevel = Level(
           'Effect: xử lý âm thanh — EQ, compressor, reverb, delay, distortion.',
           'Định dạng: VST3 (Windows/Mac), AU (Mac), AAX (Pro Tools), CLAP (mới).',
         ]),
+        Fig(
+          FlowFig(
+            ['Nốt MIDI', 'Instrument', 'EQ', 'Compressor', 'Reverb', 'Master'],
+            notes: ['', 'tạo âm thanh', 'effect', 'effect', 'effect', ''],
+          ),
+          'Một kênh nhạc cụ: Instrument biến MIDI thành âm thanh, các Effect phía sau lần lượt chỉnh sửa âm thanh đó.',
+        ),
         H('Quy tắc quản lý project'),
         Bullets([
           'Lưu thường xuyên (Ctrl/Cmd + S) và bật autosave.',
@@ -424,6 +470,10 @@ const basicLevel = Level(
         ),
         Formula('1 ô nhịp 4/4 = 4 phách = 16 bước 1/16', caption: 'Bước 1, 5, 9, 13 là 4 phách chính'),
         P('Đếm 16 bước: “1 e & a 2 e & a 3 e & a 4 e & a”.'),
+        Fig(
+          GridFig([GridRow('Phách', 'x...x...x...x...'), GridRow('Nốt 1/8', 'x.o.x.o.x.o.x.o.'), GridRow('Nốt 1/16', 'xooooooooooooooo')]),
+          'Một ô nhịp 4/4 = 4 phách. Mỗi phách chia 4 ô nhỏ (1/16) → lưới 16 bước quen thuộc của step sequencer.',
+        ),
         H('Vai trò các thành phần trống'),
         TableBlock([
           ['Thành phần', 'Vai trò', 'Vị trí điển hình'],
@@ -444,6 +494,35 @@ const basicLevel = Level(
           'Snare/clap chỉ ở bước 9 (phách 3) mỗi ô nhịp → cảm giác chậm một nửa. Hi-hat 1/16 liên tục kèm “roll” 1/32, 1/64. Kick ngắt quãng theo 808 bass.',
         ),
         Example('Pop / Rock cơ bản', 'Kick bước 1 và 9, snare bước 5 và 13, hi-hat 1/8 đều (bước lẻ).'),
+        Fig(
+          GridFig([
+            GridRow('Kick', 'x...x...x...x...', sound: DrumSound.kick),
+            GridRow('Clap', '....x.......x...', sound: DrumSound.clap),
+            GridRow('Hi-hat', '..x...x...x...x.', sound: DrumSound.closedHat),
+            GridRow('Open hat', '..............o.', sound: DrumSound.openHat),
+          ], bpm: 124),
+          'House / four-on-the-floor: kick mọi phách, clap phách 2 và 4, hi-hat ở nhịp lẻ (offbeat).',
+        ),
+        Fig(
+          GridFig(
+            [
+              GridRow('Kick', 'x.........x.x...', sound: DrumSound.kick),
+              GridRow('Snare', '....x.......x...', sound: DrumSound.snare),
+              GridRow('Hi-hat', 'x.x.x.x.x.x.x.xo', sound: DrumSound.closedHat),
+            ],
+            bpm: 90,
+            swing: 0.3,
+          ),
+          'Boom-bap: kick “lệch” tự do, snare chắc ở 2 và 4, hi-hat 1/8 có swing → cảm giác “nhún”.',
+        ),
+        Fig(
+          GridFig([
+            GridRow('Kick', 'x......x..x.....', sound: DrumSound.kick),
+            GridRow('Snare', '........x.......', sound: DrumSound.snare),
+            GridRow('Hi-hat', 'xoxoxoxoxxxxxoxo', sound: DrumSound.closedHat),
+          ], bpm: 140),
+          'Trap half-time: snare chỉ ở phách 3 nên nghe chậm một nửa, hi-hat dày với các cú “roll”.',
+        ),
         H('Bảng BPM theo thể loại'),
         TableBlock([
           ['Thể loại', 'BPM'],
@@ -465,6 +544,18 @@ const basicLevel = Level(
           'Layer: chồng 2 tiếng (ví dụ snare + clap) để tạo tiếng dày hơn, nhưng kiểm tra pha.',
         ]),
         Tip('Hãy luôn bật metronome và đếm thành tiếng khi mới tập lập trình trống. Tai bạn sẽ quen với lưới rất nhanh.'),
+        Fig(
+          GridFig(
+            [
+              GridRow('Kick', 'x.....x...x.....', sound: DrumSound.kick),
+              GridRow('Snare', '....x..o.o..x..o', sound: DrumSound.snare),
+              GridRow('Hi-hat', 'xoxoxoxoxoxoxoxo', sound: DrumSound.closedHat),
+            ],
+            bpm: 92,
+            swing: 0.2,
+          ),
+          'Ô đậm = đánh mạnh, ô nhạt = ghost note (rất nhẹ). Xen kẽ mạnh–nhẹ là bí quyết làm trống “sống”.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -566,6 +657,13 @@ const basicLevel = Level(
         P(
           'Tên Việt: C = Đô, D = Rê, E = Mi, F = Fa, G = Sol, A = La, B = Si. Lưu ý: E–F và B–C chỉ cách nhau 1 bán cung (không có phím đen ở giữa).',
         ),
+        Fig(
+          KeysFig(
+            [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71],
+            labels: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+          ),
+          '12 nốt lặp lại theo từng quãng tám. Hai phím cạnh nhau (kể cả phím đen) cách nhau nửa cung. Bấm phím để nghe.',
+        ),
         H('Quãng (Interval)'),
         TableBlock([
           ['Bán cung', 'Quãng', 'Cảm giác'],
@@ -578,6 +676,11 @@ const basicLevel = Level(
           ['11', 'Quãng 7 trưởng', 'Mơ màng, căng'],
           ['12', 'Quãng 8', 'Cùng nốt, cao hơn'],
         ]),
+        Fig(KeysFig([60, 64], chord: true, labels: ['C', 'E — quãng 3 trưởng (4 nửa cung)']), 'Quãng 3 trưởng nghe sáng, vui.'),
+        Fig(
+          KeysFig([60, 67], chord: true, labels: ['C', 'G — quãng 5 đúng (7 nửa cung)']),
+          'Quãng 5 đúng nghe “rỗng”, vững — chính là power chord của guitar rock.',
+        ),
         H('Âm giai (Scale)'),
         Formula('Trưởng (Major): W – W – H – W – W – W – H', caption: 'C trưởng: C D E F G A B'),
         Formula('Thứ tự nhiên (Natural minor): W – H – W – W – H – W – W', caption: 'A thứ: A B C D E F G'),
@@ -585,6 +688,14 @@ const basicLevel = Level(
           'C trưởng và A thứ dùng chung các nốt (toàn phím trắng) — gọi là giọng song song (relative). Âm giai trưởng nghe tươi sáng, âm giai thứ nghe buồn/tối hơn.',
         ),
         Tip('Nếu chưa vững lý thuyết, cứ làm nhạc ở C trưởng hoặc A thứ (chỉ phím trắng), sau đó dùng transpose để chuyển giọng.'),
+        Fig(
+          KeysFig([60, 62, 64, 65, 67, 69, 71, 72], labels: ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C']),
+          'Âm giai C trưởng: toàn phím trắng. Khoảng cách: cung – cung – nửa – cung – cung – cung – nửa.',
+        ),
+        Fig(
+          KeysFig([57, 59, 60, 62, 64, 65, 67, 69], start: 57, octaves: 1, labels: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'A']),
+          'Âm giai A thứ: cùng các phím trắng nhưng bắt đầu từ A → nghe buồn hơn.',
+        ),
         H('Hợp âm 3 nốt (Triad)'),
         P('Hợp âm được xây bằng cách “chồng quãng 3”: lấy nốt gốc, bỏ một nốt trong âm giai, lấy nốt kế tiếp…'),
         TableBlock([
@@ -598,6 +709,14 @@ const basicLevel = Level(
           ['minor 7', '0 – 3 – 7 – 10', 'Am7 = A C E G'],
           ['Dominant 7', '0 – 4 – 7 – 10', 'G7 = G B D F'],
         ]),
+        Fig(
+          KeysFig([60, 64, 67], chord: true, labels: ['C', 'E', 'G']),
+          'Hợp âm C trưởng = nốt gốc + quãng 3 trưởng + quãng 5. Công thức: 4 + 3 nửa cung.',
+        ),
+        Fig(
+          KeysFig([57, 60, 64], start: 57, chord: true, labels: ['A', 'C', 'E']),
+          'Hợp âm A thứ = gốc + quãng 3 thứ + quãng 5. Công thức: 3 + 4 nửa cung — chỉ đổi một nốt mà màu sắc khác hẳn.',
+        ),
         H('Hợp âm trong giọng & số La Mã'),
         P('Mỗi nốt của âm giai trưởng tạo thành một hợp âm. Ta đánh số bằng số La Mã: chữ HOA = trưởng, chữ thường = thứ.'),
         Formula('I – ii – iii – IV – V – vi – vii°', caption: 'Ở C trưởng: C – Dm – Em – F – G – Am – Bdim'),
@@ -610,6 +729,23 @@ const basicLevel = Level(
           'i – VI – III – VII (Am – F – C – G ở giọng thứ): EDM, trap u tối.',
           'vi – IV – V – iii hay IV – V – iii – vi (“Royal Road”): pop Á Đông.',
         ]),
+        Fig(
+          RollFig([
+            (0, 4, 60),
+            (0, 4, 64),
+            (0, 4, 67),
+            (4, 4, 59),
+            (4, 4, 62),
+            (4, 4, 67),
+            (8, 4, 57),
+            (8, 4, 60),
+            (8, 4, 64),
+            (12, 4, 57),
+            (12, 4, 60),
+            (12, 4, 65),
+          ], bpm: 60),
+          'Vòng I–V–vi–IV ở giọng C: C – G – Am – F. Các nốt di chuyển rất ít giữa các hợp âm nên nghe mượt.',
+        ),
         H('Bassline'),
         Bullets([
           'Cách an toàn nhất: bass chơi nốt gốc (root) của hợp âm.',
@@ -617,6 +753,10 @@ const basicLevel = Level(
           'Thêm nốt chuyển (passing note) và quãng 8 để bass có chuyển động.',
           'Bass thường ở quãng tám 1–2 (C1–C3), tránh chồng nhiều nốt ở dải thấp → đục.',
         ]),
+        Fig(
+          RollFig([(0, 3, 36), (3, 1, 36), (4, 3, 43), (7, 1, 43), (8, 3, 45), (11, 1, 45), (12, 3, 41), (15, 1, 41)], bpm: 100),
+          'Bassline đơn giản cho vòng C–G–Am–F: chơi nốt gốc của từng hợp âm, thêm một nốt ngắn để tạo nhịp.',
+        ),
         H('Giai điệu (Melody)'),
         Bullets([
           'Dùng nốt trong âm giai, ưu tiên nốt thuộc hợp âm đang chơi ở các phách mạnh.',
@@ -625,6 +765,26 @@ const basicLevel = Level(
           'Nhịp điệu của giai điệu quan trọng ngang với cao độ — chừa khoảng nghỉ để “thở”.',
           'Hook = phần giai điệu dễ nhớ nhất, thường ở chorus.',
         ]),
+        Fig(
+          RollFig(
+            [
+              (0, 2, 67),
+              (2, 2, 69),
+              (4, 4, 72),
+              (8, 2, 71),
+              (10, 2, 69),
+              (12, 4, 67),
+              (16, 2, 64),
+              (18, 2, 67),
+              (20, 6, 69),
+              (26, 2, 67),
+              (28, 4, 64),
+            ],
+            steps: 32,
+            bpm: 100,
+          ),
+          'Giai điệu tốt: phần lớn đi từng bậc, thỉnh thoảng nhảy quãng; câu đầu “hỏi”, câu sau “trả lời” và kết về nốt ổn định.',
+        ),
       ],
       practice: [
         PracticeTask(
@@ -728,6 +888,20 @@ const basicLevel = Level(
           'Giảm năng lượng: bỏ trống/kick, lọc bớt cao (low-pass), chỉ giữ pad + vocal.',
           'Tương phản là chìa khóa: drop chỉ ấn tượng khi phần trước đó yên hơn.',
         ]),
+        Fig(
+          EnergyFig([
+            ('Intro', 8, 1),
+            ('Verse', 16, 2),
+            ('Pre-chorus', 8, 3),
+            ('Chorus', 16, 5),
+            ('Verse', 16, 2),
+            ('Chorus', 16, 5),
+            ('Bridge', 8, 2),
+            ('Chorus', 16, 5),
+            ('Outro', 8, 1),
+          ]),
+          'Bố cục pop điển hình: năng lượng lên xuống như sóng, cao nhất ở Chorus cuối. Số dưới mỗi đoạn = số ô nhịp.',
+        ),
         H('Kỹ thuật “Subtractive arrangement”'),
         Bullets([
           'Bước 1: Làm phần “đầy nhất” (thường là chorus/drop) dài 8–16 ô nhịp với mọi lớp.',
@@ -746,6 +920,10 @@ const basicLevel = Level(
           'Filter sweep: mở dần high-pass hoặc low-pass trên master/bus nhạc cụ.',
         ]),
         Warn('Không lạm dụng riser cho mọi chuyển đoạn. Đôi khi sự im lặng là transition mạnh nhất.'),
+        Fig(
+          AutoFig([(0, 0.15), (0.5, 0.15), (0.97, 0.95), (1, 1)], param: 'Filter cutoff (mở dần)', sections: ['Verse', 'Build-up', 'Drop']),
+          'Build-up: filter mở dần + riser khiến người nghe chờ đợi Drop.',
+        ),
         H('Thêm sự biến hóa'),
         Bullets([
           'Mỗi lần lặp lại một phần, thay đổi ít nhất một thứ (thêm counter-melody, đổi pattern hi-hat, đổi voicing hợp âm).',
@@ -815,5 +993,6 @@ const basicLevel = Level(
         ),
       ],
     ),
+    ...basicMoreLessons,
   ],
 );

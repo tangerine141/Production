@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
 import '../theme/app_style.dart';
+import 'figures.dart';
 
 class BlockView extends StatelessWidget {
   final Block block;
@@ -97,6 +98,8 @@ class BlockView extends StatelessWidget {
             ],
           ),
         );
+      case Fig(:final figure, :final caption):
+        return FigureView(figure, caption);
       case TableBlock(:final rows):
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),

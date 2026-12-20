@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'figure.dart';
+
+export '../services/dsp.dart' show Wave, DrumSound;
+export 'figure.dart';
+
 /// Cấp độ học: Cơ bản, Nâng cao, Chuyên sâu.
 class Level {
   final String id;
@@ -93,6 +98,13 @@ class Formula extends Block {
   final String text;
   final String? caption;
   const Formula(this.text, {this.caption});
+}
+
+/// Hình minh hoạ (vẽ trong app, có thể bấm nghe).
+class Fig extends Block {
+  final Figure figure;
+  final String caption;
+  const Fig(this.figure, this.caption);
 }
 
 /// Bài thực hành.
