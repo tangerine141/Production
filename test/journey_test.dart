@@ -95,7 +95,7 @@ void main() {
     phone(t);
     await t.pumpWidget(const ProductionAcademyApp());
     await t.pumpAndSettle();
-    expect(find.text('0/38'), findsOneWidget);
+    expect(find.text('0/43'), findsOneWidget);
     await tapText(t, 'Học ngay');
     final lesson = allLevels[0].lessons[0];
     expect(find.text(lesson.title), findsWidgets);
@@ -120,7 +120,7 @@ void main() {
 
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.text('1/38'), findsOneWidget);
+    expect(find.text('1/43'), findsOneWidget);
     // Bài tiếp theo được đề xuất.
     expect(find.text(allLevels[0].lessons[1].title), findsWidgets);
   });

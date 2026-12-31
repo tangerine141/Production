@@ -140,6 +140,24 @@ const lessonGuides = <String, LessonGuide>{
     ],
     ['Cân bằng bằng fader trước mọi hiệu ứng.', 'Master đỏ thì hạ các kênh.', 'Nghe nhỏ để biết tiếng nào đang quá to.'],
   ),
+  'b15': LessonGuide(
+    'Lời Việt giống xỏ giày vào chân: chữ phải vừa với nốt, cố nhét thì đau, người nghe cũng nghe nhầm.',
+    [
+      ('Thanh điệu', 'Sáu dấu của tiếng Việt.'),
+      ('Âm tiết', 'Một tiếng phát ra, thường ứng với một nốt.'),
+      ('Luyến', 'Hát trượt một chữ qua nhiều nốt.'),
+    ],
+    [
+      'Sắc, ngã lên cao; huyền, nặng, hỏi xuống thấp.',
+      'Ngân giai điệu trước, ghép chữ sau.',
+      'Hát cho người khác nghe để bắt lỗi nghe nhầm.',
+    ],
+  ),
+  'b16': LessonGuide(
+    'Giống bài thi lái xe: từng thao tác bạn đã tập riêng, giờ chạy trọn một vòng.',
+    [('Đồ án', 'Bài làm trọn một sản phẩm.'), ('Demo', 'Bản nháp nghe được trọn bài.'), ('Deadline', 'Hạn phải xong.')],
+    ['Xong quan trọng hơn hoàn hảo.', 'Đi từ trống lên, xếp bài và cân sau cùng.', 'Ghi một điều để làm tốt hơn ở bài sau.'],
+  ),
   // ---------------- Nâng cao ----------------
   'a4': LessonGuide(
     'Subtractive nghĩa là gọt bớt, giống tạc tượng: bắt đầu từ khối âm thanh dày rồi cắt đi phần không cần.',
@@ -269,6 +287,20 @@ const lessonGuides = <String, LessonGuide>{
     ],
     ['Gần như núm nào cũng automate được.', 'Build-up tăng dần, drop bung ra.', 'Khoảng lặng ngắn trước drop rất hiệu quả.'],
   ),
+  'a13': LessonGuide(
+    'Giống đi khám bệnh: nói đúng triệu chứng, tìm đúng chỗ đau, rồi mới kê thuốc.',
+    [('Muddy', 'Đục, bùn ở dải trầm giữa.'), ('Harsh', 'Chói, mệt tai.'), ('Clipper', 'Công cụ gọt đỉnh nhọn.')],
+    ['Tìm thủ phạm bằng mute trước khi thêm plugin.', 'Đục: 200–500 Hz. Chói: 2–5 kHz.', 'Sửa bằng cách đơn giản nhất trước.'],
+  ),
+  'a14': LessonGuide(
+    'Giống nấu trọn một bữa: biết từng món rồi, giờ phải lo thứ tự, thời gian và nếm lại trước khi dọn.',
+    [
+      ('Multitrack', 'Bộ file riêng của từng nhạc cụ.'),
+      ('Headroom', 'Chỗ trống còn lại dưới 0 dBFS.'),
+      ('Recall', 'Mở lại bản mix để sửa sau.'),
+    ],
+    ['Mỗi lượt mix một mục đích.', 'Luôn so trước – sau ở cùng độ to.', 'Giới hạn số lần sửa rồi chốt.'],
+  ),
   // ---------------- Rất nâng cao ----------------
   'e5': LessonGuide(
     'Nếu 7 hợp âm trong giọng là bảng màu cơ bản, bài này dạy cách mượn thêm màu từ hộp khác đúng lúc.',
@@ -393,5 +425,15 @@ const lessonGuides = <String, LessonGuide>{
       ('ISRC', 'Mã định danh bản ghi.'),
     ],
     ['Hoàn thành đều đặn quan trọng hơn hoàn hảo.', 'Thỏa thuận tỉ lệ sở hữu ngay khi làm chung.', 'Lưu stems và giấy phép sample.'],
+  ),
+  'e13': LessonGuide(
+    'Phát hành giống khai trương quán: món ngon thôi chưa đủ, cần giấy phép, biển hiệu và người biết đến.',
+    [
+      ('Single', 'Một bài phát hành riêng.'),
+      ('Distributor', 'Dịch vụ đưa nhạc lên nền tảng.'),
+      ('Instrumental', 'Bản không lời.'),
+      ('Pitch', 'Gửi đề xuất bài vào playlist.'),
+    ],
+    ['Quyền và giấy tờ xong trước khi tải lên.', 'Tải lên sớm 3–4 tuần.', 'Quảng bá cả trước và sau ngày ra.'],
   ),
 };

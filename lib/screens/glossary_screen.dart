@@ -18,8 +18,9 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final items = glossary.where((g) => q.isEmpty || g.term.toLowerCase().contains(q) || g.definition.toLowerCase().contains(q)).toList()
-      ..sort((a, b) => a.term.toLowerCase().compareTo(b.term.toLowerCase()));
+    final items =
+        fullGlossary.where((g) => q.isEmpty || g.term.toLowerCase().contains(q) || g.definition.toLowerCase().contains(q)).toList()
+          ..sort((a, b) => a.term.toLowerCase().compareTo(b.term.toLowerCase()));
     return SafeArea(
       bottom: false,
       child: MaxWidth(
@@ -31,7 +32,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Từ điển thuật ngữ', style: tt.headlineSmall),
-                  Text('${glossary.length} thuật ngữ thường gặp', style: tt.bodyMedium?.copyWith(color: context.style.textMuted)),
+                  Text('${fullGlossary.length} thuật ngữ thường gặp', style: tt.bodyMedium?.copyWith(color: context.style.textMuted)),
                   const SizedBox(height: 12),
                   SearchBar(
                     hintText: 'Tìm thuật ngữ (vd: sidechain, LUFS…)',

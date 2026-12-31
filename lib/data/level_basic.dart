@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_projects.dart';
 import 'lessons_basic_more.dart';
 
 const basicLevel = Level(
@@ -58,6 +59,8 @@ const basicLevel = Level(
           'Kỹ sư thu âm: thu giọng và nhạc cụ.',
           'Kỹ sư mixing / mastering: chỉnh âm thanh ở hai chặng cuối.',
         ]),
+        H('Giữ đôi tai'),
+        Warn('Tai hỏng thì không chữa lại được. Nghe ở mức vừa đủ, nghỉ 10 phút sau mỗi giờ, và đeo nút tai khi ở chỗ có nhạc rất to.'),
         P('Một người có thể kiêm nhiều vai. Khi mới học, bạn đang kiêm tất cả, và như vậy hoàn toàn ổn.'),
       ],
       practice: [
@@ -1001,5 +1004,6 @@ const basicLevel = Level(
       ],
     ),
     ...basicMoreLessons,
+    ...basicProjectLessons,
   ],
 );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_projects.dart';
 import 'lessons_expert_more.dart';
 
 const expertLevel = Level(
@@ -902,5 +903,6 @@ const expertLevel = Level(
       ],
     ),
     ...expertMoreLessons,
+    ...expertProjectLessons,
   ],
 );

@@ -20,13 +20,20 @@ double peak(List<double> d) => d.fold(0.0, (a, v) => v.abs() > a ? v.abs() : a);
 
 void main() {
   group('Nội dung khóa học', () {
-    test('38 bài, mỗi bài nằm trong đúng một chương', () {
-      expect(allLevels.map((l) => l.lessons.length), [14, 12, 12]);
+    test('43 bài, mỗi bài nằm trong đúng một chương', () {
+      expect(allLevels.map((l) => l.lessons.length), [16, 14, 13]);
       for (final (prefix, l) in [('b', allLevels[0]), ('a', allLevels[1]), ('e', allLevels[2])]) {
         final inChapters = [for (final c in l.chapters) ...c.lessonIds];
         expect(inChapters.toSet(), {for (var i = 1; i <= l.lessons.length; i++) '$prefix$i'});
         expect(l.lessons.map((e) => e.id), inChapters);
       }
+    });
+
+    test('Từ điển có đủ từ mới của các bài, không trùng', () {
+      final names = fullGlossary.map((g) => g.term.toLowerCase()).toList();
+      expect(names.toSet().length, names.length);
+      expect(fullGlossary.length, greaterThan(glossary.length));
+      expect(names, containsAll(['âm giai', 'thanh điệu', 'multitrack']));
     });
 
     test('Mỗi bài có phần dẫn dắt', () {

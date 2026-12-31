@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import 'lessons_projects.dart';
 import 'lessons_advanced_more.dart';
 
 const advancedLevel = Level(
@@ -978,5 +979,6 @@ const advancedLevel = Level(
       ],
     ),
     ...advancedMoreLessons,
+    ...advancedProjectLessons,
   ],
 );

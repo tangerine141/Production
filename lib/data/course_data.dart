@@ -1,5 +1,6 @@
 import '../models/course.dart';
 import 'curriculum.dart';
+import 'lesson_guides.dart';
 import 'level_advanced.dart';
 import 'level_basic.dart';
 import 'level_expert.dart';
@@ -94,6 +95,22 @@ const List<GlossaryTerm> glossary = [
   GlossaryTerm('Voice leading', 'Cách các nốt trong hợp âm di chuyển khi đổi hợp âm.'),
   GlossaryTerm('Wavetable', 'Tập hợp dạng sóng để quét qua trong synth wavetable.'),
 ];
+
+/// Từ điển đầy đủ: thuật ngữ chung cộng các “từ mới” của từng bài chưa có trong đó.
+final List<GlossaryTerm> fullGlossary = () {
+  Iterable<String> names(String term) => term.toLowerCase().replaceAll(RegExp(r'\([^)]*\)'), '').split('/').map((e) => e.trim());
+  final seen = {for (final g in glossary) ...names(g.term)};
+  final extra = <GlossaryTerm>[];
+  for (final (_, lesson) in allLessons()) {
+    for (final (term, meaning) in lessonGuides[lesson.id]!.terms) {
+      final parts = names(term).toList();
+      if (parts.every(seen.contains)) continue;
+      seen.addAll(parts);
+      extra.add(GlossaryTerm(term, meaning));
+    }
+  }
+  return [...glossary, ...extra];
+}();
 
 int levelIndex(Level l) => allLevels.indexOf(l);
 
