@@ -1,9 +1,14 @@
 import '../models/course.dart';
+import 'curriculum.dart';
 import 'level_advanced.dart';
 import 'level_basic.dart';
 import 'level_expert.dart';
 
-const List<Level> allLevels = [basicLevel, advancedLevel, expertLevel];
+final List<Level> allLevels = [
+  basicLevel.arrange(basicChapters),
+  advancedLevel.arrange(advancedChapters),
+  expertLevel.arrange(expertChapters),
+];
 
 Iterable<(Level, Lesson)> allLessons() sync* {
   for (final l in allLevels) {

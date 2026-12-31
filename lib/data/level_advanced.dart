@@ -7,7 +7,7 @@ const advancedLevel = Level(
   id: 'advanced',
   title: 'Nâng cao',
   subtitle: 'Công cụ của kỹ sư âm thanh',
-  description: 'Làm chủ EQ, compressor, reverb/delay, sound design với synth, thu âm vocal và quy trình mixing chuyên nghiệp.',
+  description: 'Tạo và thu âm thanh, học các công cụ mix (EQ, compressor, reverb…), rồi áp dụng vào trống, giọng hát và cả bài.',
   icon: Icons.tune_rounded,
   color: Color(0xFFFFA726),
   lessons: [

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
@@ -101,42 +103,7 @@ class BlockView extends StatelessWidget {
       case Fig(:final figure, :final caption):
         return FigureView(figure, caption);
       case TableBlock(:final rows):
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 32),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: context.style.card,
-                  border: Border.all(color: cs.outlineVariant),
-                  borderRadius: BorderRadius.circular(context.style.radius < 10 ? 4 : 12),
-                ),
-                child: Table(
-                  defaultColumnWidth: const IntrinsicColumnWidth(),
-                  border: TableBorder(horizontalInside: BorderSide(color: cs.outlineVariant)),
-                  children: [
-                    for (var r = 0; r < rows.length; r++)
-                      TableRow(
-                        decoration: r == 0 ? BoxDecoration(color: cs.surfaceContainerHighest) : null,
-                        children: [
-                          for (final c in rows[r])
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 260),
-                                child: Text(c, style: TextStyle(fontSize: 13.5, fontWeight: r == 0 ? FontWeight.bold : FontWeight.normal)),
-                              ),
-                            ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
+        return _FitTable(rows);
     }
   }
 
@@ -170,6 +137,94 @@ class BlockView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bảng tự chia cột cho vừa màn hình; chỉ cuộn ngang khi có chữ không thể ngắt nhỏ hơn.
+class _FitTable extends StatelessWidget {
+  final List<List<String>> rows;
+  const _FitTable(this.rows);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final cols = rows.first.length;
+    final pad = cols >= 4 ? 6.0 : 10.0;
+    final base = DefaultTextStyle.of(context).style.copyWith(fontSize: cols >= 4 ? 12.5 : 13.5);
+    final head = base.copyWith(fontWeight: FontWeight.bold);
+    final scaler = MediaQuery.textScalerOf(context);
+
+    double measure(String text, TextStyle style) {
+      final p = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      final w = p.width.ceilToDouble() + pad * 2 + 1;
+      p.dispose();
+      return w;
+    }
+
+    // min: từ dài nhất của cột; natural: cả ô trên một dòng.
+    final min = List.filled(cols, 0.0);
+    final natural = List.filled(cols, 0.0);
+    for (var r = 0; r < rows.length; r++) {
+      final style = r == 0 ? head : base;
+      for (var c = 0; c < cols; c++) {
+        for (final word in rows[r][c].split(RegExp(r' |(?<=[/→])'))) {
+          min[c] = math.max(min[c], measure(word, style));
+        }
+        natural[c] = math.max(natural[c], math.max(min[c], math.min(260, measure(rows[r][c], style))));
+      }
+    }
+    final sumMin = min.fold(0.0, (a, b) => a + b);
+    final sumNatural = natural.fold(0.0, (a, b) => a + b);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final avail = box.maxWidth - 2;
+          final List<double> widths;
+          if (sumNatural <= avail) {
+            widths = [for (final w in natural) w * avail / sumNatural];
+          } else if (sumMin <= avail) {
+            final extra = (avail - sumMin) / (sumNatural - sumMin);
+            widths = [for (var c = 0; c < cols; c++) min[c] + (natural[c] - min[c]) * extra];
+          } else {
+            widths = natural;
+          }
+          final table = DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.style.card,
+              border: Border.all(color: cs.outlineVariant),
+              borderRadius: BorderRadius.circular(context.style.radius < 10 ? 4 : 12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(1),
+              child: Table(
+                columnWidths: {for (var c = 0; c < cols; c++) c: FixedColumnWidth(widths[c])},
+                border: TableBorder(horizontalInside: BorderSide(color: cs.outlineVariant)),
+                children: [
+                  for (var r = 0; r < rows.length; r++)
+                    TableRow(
+                      decoration: r == 0 ? BoxDecoration(color: cs.surfaceContainerHighest) : null,
+                      children: [
+                        for (final cell in rows[r])
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: pad, vertical: 8),
+                            child: Text(cell, style: r == 0 ? head : base),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          );
+          return sumMin <= avail || sumNatural <= avail ? table : SingleChildScrollView(scrollDirection: Axis.horizontal, child: table);
+        },
       ),
     );
   }

@@ -5,6 +5,22 @@ import 'figure.dart';
 export '../services/dsp.dart' show Wave, DrumSound;
 export 'figure.dart';
 
+/// Một chương: nhóm các bài cùng chủ đề, theo đúng thứ tự nên học.
+class Chapter {
+  final String title;
+  final String goal;
+  final List<String> lessonIds;
+  const Chapter(this.title, this.goal, this.lessonIds);
+}
+
+/// Phần dẫn dắt của một bài: ví von dễ hiểu, từ mới và điều cần nhớ.
+class LessonGuide {
+  final String plain;
+  final List<(String, String)> terms;
+  final List<String> recap;
+  const LessonGuide(this.plain, this.terms, this.recap);
+}
+
 /// Cấp độ học: Cơ bản, Nâng cao, Chuyên sâu.
 class Level {
   final String id;
@@ -14,6 +30,7 @@ class Level {
   final IconData icon;
   final Color color;
   final List<Lesson> lessons;
+  final List<Chapter> chapters;
 
   const Level({
     required this.id,
@@ -23,7 +40,26 @@ class Level {
     required this.icon,
     required this.color,
     required this.lessons,
+    this.chapters = const [],
   });
+
+  /// Xếp bài theo thứ tự của các chương.
+  Level arrange(List<Chapter> order) {
+    final byId = {for (final l in lessons) l.id: l};
+    return Level(
+      id: id,
+      title: title,
+      subtitle: subtitle,
+      description: description,
+      icon: icon,
+      color: color,
+      chapters: order,
+      lessons: [
+        for (final c in order)
+          for (final lessonId in c.lessonIds) byId[lessonId]!,
+      ],
+    );
+  }
 }
 
 /// Một bài học gồm Lý thuyết, Thực hành và Kiểm tra.

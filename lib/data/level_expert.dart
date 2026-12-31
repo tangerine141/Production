@@ -7,7 +7,7 @@ const expertLevel = Level(
   id: 'expert',
   title: 'Rất nâng cao',
   subtitle: 'Kỹ thuật chuyên sâu & chuyên nghiệp',
-  description: 'Mastering theo chuẩn streaming, psychoacoustics, mid/side, low-end chuyên sâu, FM/wavetable/granular, hòa âm nâng cao và con đường phát hành chuyên nghiệp.',
+  description: 'Hòa âm và sound design nâng cao, sản xuất giọng hát và remix, mix đỉnh cao, rồi mastering và phát hành.',
   icon: Icons.workspace_premium_rounded,
   color: Color(0xFFEF5350),
   lessons: [

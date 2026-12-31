@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:music_production_academy/data/course_data.dart';
+import 'package:music_production_academy/data/lesson_guides.dart';
 import 'package:music_production_academy/models/course.dart';
 import 'package:music_production_academy/services/audio_service.dart';
 import 'package:music_production_academy/theme/app_style.dart';
@@ -19,10 +20,22 @@ double peak(List<double> d) => d.fold(0.0, (a, v) => v.abs() > a ? v.abs() : a);
 
 void main() {
   group('Nội dung khóa học', () {
-    test('36 bài, mỗi cấp 12 bài, id đúng thứ tự', () {
-      expect(allLevels.map((l) => l.lessons.length), [12, 12, 12]);
+    test('38 bài, mỗi bài nằm trong đúng một chương', () {
+      expect(allLevels.map((l) => l.lessons.length), [14, 12, 12]);
       for (final (prefix, l) in [('b', allLevels[0]), ('a', allLevels[1]), ('e', allLevels[2])]) {
-        expect(l.lessons.map((e) => e.id), [for (var i = 1; i <= 12; i++) '$prefix$i']);
+        final inChapters = [for (final c in l.chapters) ...c.lessonIds];
+        expect(inChapters.toSet(), {for (var i = 1; i <= l.lessons.length; i++) '$prefix$i'});
+        expect(l.lessons.map((e) => e.id), inChapters);
+      }
+    });
+
+    test('Mỗi bài có phần dẫn dắt', () {
+      final ids = [for (final (_, l) in allLessons()) l.id];
+      expect(lessonGuides.keys.toSet(), ids.toSet());
+      for (final g in lessonGuides.values) {
+        expect(g.plain, isNotEmpty);
+        expect(g.terms.length, greaterThanOrEqualTo(3));
+        expect(g.recap.length, 3);
       }
     });
 

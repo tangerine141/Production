@@ -23,6 +23,7 @@ Widget? previewHome() {
   if (q == 'progress') return const HomeShell(initialTab: 3);
   if (q == 'picker') return const StylePickerScreen();
   if (q == 'level') return LevelScreen(level: allLevels[1]);
+  if (q.startsWith('level:')) return LevelScreen(level: allLevels[int.parse(q.substring(6))]);
   if (q == 'lesson') return LessonScreen(level: allLevels[1], lesson: allLevels[1].lessons[0]);
   if (q == 'practice') return LessonScreen(level: allLevels[1], lesson: allLevels[1].lessons[0], initialTab: 1);
   if (q == 'figs') {

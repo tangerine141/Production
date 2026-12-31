@@ -285,6 +285,10 @@ const basicMoreLessons = <Lesson>[
         RollFig([(0, 3, 36), (3, 1, 36), (6, 2, 36), (8, 3, 43), (11, 1, 43), (14, 2, 43)], bpm: 100),
         'Cùng nốt gốc nhưng có nhịp: nốt dài ở phách mạnh, nốt ngắn “đẩy” sang phách sau.',
       ),
+      Fig(
+        RollFig([(0, 3, 36), (3, 1, 36), (4, 3, 43), (7, 1, 43), (8, 3, 45), (11, 1, 45), (12, 3, 41), (15, 1, 41)], bpm: 100),
+        'Bassline đơn giản cho vòng C–G–Am–F: chơi nốt gốc của từng hợp âm, thêm một nốt ngắn để tạo nhịp.',
+      ),
       H('Bước 3: Quãng 8 và quãng 5'),
       Bullets([
         'Nhảy lên quãng 8 (cùng tên nốt, cao hơn 12 nửa cung): tạo cảm giác “nảy”, rất hay trong disco, house.',
@@ -446,6 +450,26 @@ const basicMoreLessons = <Lesson>[
           bpm: 100,
         ),
         'Câu hỏi kết ở D (lửng, chờ đợi) — câu đáp gần giống hệt nhưng kết ở C (trọn vẹn). Bấm Nghe để cảm nhận.',
+      ),
+      Fig(
+        RollFig(
+          [
+            (0, 2, 67),
+            (2, 2, 69),
+            (4, 4, 72),
+            (8, 2, 71),
+            (10, 2, 69),
+            (12, 4, 67),
+            (16, 2, 64),
+            (18, 2, 67),
+            (20, 6, 69),
+            (26, 2, 67),
+            (28, 4, 64),
+          ],
+          steps: 32,
+          bpm: 100,
+        ),
+        'Giai điệu tốt: phần lớn đi từng bậc, thỉnh thoảng nhảy quãng; câu đầu “hỏi”, câu sau “trả lời” và kết về nốt ổn định.',
       ),
       H('Nhịp điệu của giai điệu'),
       P(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/course_data.dart';
+import '../data/lesson_guides.dart';
 import '../models/course.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
@@ -39,6 +40,7 @@ class LessonScreen extends StatelessWidget {
                 child: TabBar(
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
+                  labelPadding: EdgeInsets.zero,
                   labelColor: s.brightness == Brightness.light || s.primary.computeLuminance() > 0.45 ? Colors.black : Colors.white,
                   indicator: BoxDecoration(
                     color: s.brightness == Brightness.light ? s.primary.withValues(alpha: 0.14) : s.primary,
@@ -147,7 +149,40 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
                 ],
               ),
             ),
+            if (lessonGuides[l.id] case final g?) ...[
+              const SizedBox(height: 12),
+              _GuideCard(Icons.emoji_objects_rounded, 'Hiểu nôm na', c, [Text(g.plain, style: tt.bodyLarge?.copyWith(height: 1.5))]),
+              const SizedBox(height: 12),
+              _GuideCard(Icons.translate_rounded, 'Từ mới trong bài', c, [
+                for (final (term, meaning) in g.terms)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$term: ',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          TextSpan(text: meaning),
+                        ],
+                      ),
+                      style: const TextStyle(height: 1.4),
+                    ),
+                  ),
+              ]),
+            ],
             for (final b in l.theory) BlockView(b),
+            if (lessonGuides[l.id] case final g?) ...[
+              const SizedBox(height: 16),
+              _GuideCard(Icons.push_pin_rounded, 'Ghi nhớ', c, [
+                for (final (i, r) in g.recap.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text('${i + 1}. $r', style: const TextStyle(height: 1.4)),
+                  ),
+              ]),
+            ],
             const SizedBox(height: 20),
             FilledButton.icon(
               style: FilledButton.styleFrom(
@@ -165,6 +200,42 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
           ],
         );
       },
+    );
+  }
+}
+
+class _GuideCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Color color;
+  final List<Widget> children;
+  const _GuideCard(this.icon, this.title, this.color, this.children);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.style;
+    final tt = Theme.of(context).textTheme;
+    return StyledCard(
+      borderColor: color.withValues(alpha: 0.4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  s.label(title),
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...children,
+        ],
+      ),
     );
   }
 }

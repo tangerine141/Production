@@ -83,8 +83,25 @@ class LevelScreen extends StatelessWidget {
                   ),
                 ),
                 const SectionTitle('Các bài học'),
-                for (var i = 0; i < level.lessons.length; i++)
-                  _TimelineItem(level: level, index: i, color: c, last: i == level.lessons.length - 1),
+                for (final (n, chapter) in level.chapters.indexed) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Chương ${n + 1} · ${chapter.title}',
+                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(chapter.goal, style: tt.bodySmall?.copyWith(color: s.textMuted, height: 1.4)),
+                      ],
+                    ),
+                  ),
+                  for (final (i, lesson) in level.lessons.indexed)
+                    if (chapter.lessonIds.contains(lesson.id))
+                      _TimelineItem(level: level, index: i, color: c, last: lesson.id == chapter.lessonIds.last),
+                ],
                 const SizedBox(height: 8),
                 StyledCard(
                   gradient: LinearGradient(colors: [c.withValues(alpha: 0.28), c.withValues(alpha: 0.08)]),

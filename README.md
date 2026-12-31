@@ -2,16 +2,34 @@
 
 Ứng dụng Flutter dạy **Music Production** bài bản — từ con số 0 đến trình độ chuyên nghiệp, có **lý thuyết**, **thực hành** (công cụ tương tác có âm thanh thật) và **kiểm tra**.
 
-## Lộ trình (36 bài · 3 cấp độ · 153 hình minh hoạ)
+## Lộ trình (38 bài · 3 cấp độ · 153 hình minh hoạ)
 
-| Cấp độ | Bài học |
-|---|---|
-| **1 · Cơ bản** | Nhập môn Music Production · Âm thanh hoạt động như thế nào · Làm quen DAW · Nhịp điệu & Lập trình trống · Lý thuyết âm nhạc cho Producer · Arrangement · Mixer, Gain & đồng hồ mức · Sample, Loop & thư viện · Bass & bassline · Viết giai điệu & hook · Nhạc cụ ảo & synth cơ bản · Groove: quantize, swing, humanize |
-| **2 · Nâng cao** | EQ · Compression · Reverb, Delay & Modulation · Sound Design với synth subtractive · Sampling & Thu âm vocal · Quy trình Mixing chuyên nghiệp · Bus, Send & Routing · Saturation & Distortion · Automation & chuyển đoạn · Mix trống chuyên sâu · Mix vocal chuyên sâu · Stereo, panning & độ rộng |
-| **3 · Rất nâng cao** | Mastering & chuẩn Loudness (LUFS) · Psychoacoustics & kỹ thuật mix cao cấp (M/S, dynamic EQ, saturation) · Low-end chuyên sâu (kick, bass, 808) · FM / Wavetable / Granular · Hòa âm nâng cao (modes, hợp âm mượn, voice leading) · Sự nghiệp, workflow & phát hành · Đo lường & phân tích (LUFS, true peak, correlation) · Remix & stems · Vocal production nâng cao · Nhịp nâng cao (polyrhythm, odd meter) · Âm học phòng & monitoring · Sound design bass hiện đại (Reese, wobble, growl) |
+Thứ tự bài nằm ở `lib/data/curriculum.dart`.
+
+### 1 · Cơ bản
+
+1. **Bắt đầu:** Nhập môn Music Production → Âm thanh: cao thấp, to nhỏ, âm sắc → Âm thanh trong máy tính → Làm quen DAW
+2. **Nhịp:** Nhịp điệu & lập trình trống → Groove: Quantize, Swing & Humanize
+3. **Nốt nhạc & hòa âm:** Nốt nhạc, quãng & âm giai → Hợp âm & vòng hợp âm → Bass & Bassline cho người mới → Viết giai điệu & Hook
+4. **Hoàn thành một bài hát:** Sample, Loop & Thư viện âm thanh → Nhạc cụ ảo & Synth cơ bản → Arrangement: từ vòng lặp thành bài hát → Mixer, Gain & Đồng hồ mức
+
+### 2 · Nâng cao
+
+1. **Tạo âm thanh:** Sound Design với Synth Subtractive → Sampling & Thu âm Vocal
+2. **Công cụ mix cốt lõi:** Quy trình Mixing chuyên nghiệp → EQ – Cân bằng tần số → Compression – Kiểm soát động → Saturation & Distortion
+3. **Không gian & độ rộng:** Bus, Send & Routing → Không gian: Reverb, Delay & Modulation → Stereo, Panning & Độ rộng
+4. **Áp dụng vào bài thật:** Mix trống chuyên sâu → Mix vocal chuyên sâu → Automation & Chuyển đoạn
+
+### 3 · Rất nâng cao
+
+1. **Sáng tác nâng cao:** Hòa âm nâng cao & Sáng tác chuyên sâu → Nhịp nâng cao: Polyrhythm, Odd meter & Tempo
+2. **Sound design nâng cao:** Sound Design nâng cao: FM, Wavetable, Granular → Sound design bass hiện đại: Reese, Growl, Wobble
+3. **Sản xuất chuyên sâu:** Vocal Production nâng cao → Remix & Làm việc với Stems
+4. **Nghe & mix đỉnh cao:** Âm học phòng & Monitoring → Psychoacoustics & Kỹ thuật mix cao cấp → Low-end chuyên sâu: Kick, Bass & 808
+5. **Hoàn thiện & phát hành:** Đo lường & Phân tích âm thanh → Mastering & Chuẩn Loudness → Sự nghiệp, Workflow & Phát hành
 
 Mỗi bài gồm:
-- **Lý thuyết**: mục tiêu, nội dung có bảng, công thức, ví dụ, mẹo và lưu ý, kèm **hình minh hoạ vẽ trong app** (theo giao diện sáng/tối):
+- **Lý thuyết**: mục tiêu, “Hiểu nôm na”, từ mới, nội dung, “Ghi nhớ”; nội dung có bảng, công thức, ví dụ, mẹo và lưu ý, kèm **hình minh hoạ vẽ trong app** (theo giao diện sáng/tối):
   dạng sóng, phổ tần, đường cong EQ/filter, compressor, ADSR, phím đàn, lưới trống, piano roll, sơ đồ tín hiệu & bus, đồng hồ mức,
   sân khấu stereo, delay/reverb, bố cục bài, sidechain, hài âm, automation, saturation, đặt loa, đường đồng âm lượng…
   Nhiều hình **bấm “Nghe” được** (hợp âm, âm giai, nhịp trống, giai điệu, envelope, từng dạng sóng).
