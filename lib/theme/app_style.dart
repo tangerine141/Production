@@ -57,9 +57,30 @@ class StyleTokens extends ThemeExtension<StyleTokens> {
 
   Color levelColor(int i) => levels[i % levels.length];
 
+  /// Nền đặc nằm dưới các màu trong suốt, để bóng đổ không hắt qua làm thẻ bị sẫm.
+  Color get solid => brightness == Brightness.light ? Colors.white : const Color(0xFF241836);
+
+  Gradient _flat(Gradient g) => g is LinearGradient
+      ? LinearGradient(begin: g.begin, end: g.end, stops: g.stops, colors: [for (final c in g.colors) Color.alphaBlend(c, solid)])
+      : g;
+
+  /// Màu dùng cho chữ: tự đậm lên (nền sáng) hoặc nhạt đi (nền tối) tới khi đọc rõ.
+  Color ink(Color c) {
+    final light = brightness == Brightness.light;
+    final bg = solid.computeLuminance();
+    var out = c;
+    for (var i = 1; i <= 12; i++) {
+      final l = out.computeLuminance();
+      final ratio = light ? (bg + 0.05) / (l + 0.05) : (l + 0.05) / (bg + 0.05);
+      if (ratio >= 5.5) break;
+      out = Color.lerp(c, light ? Colors.black : Colors.white, i * 0.06)!;
+    }
+    return out;
+  }
+
   BoxDecoration cardDecoration({Color? color, Gradient? gradient, Color? border, double? radius}) => BoxDecoration(
-    color: gradient == null ? (color ?? card) : null,
-    gradient: gradient,
+    color: gradient == null ? Color.alphaBlend(color ?? card, solid) : null,
+    gradient: gradient == null ? null : _flat(gradient),
     borderRadius: BorderRadius.circular(radius ?? this.radius),
     border: Border.all(color: border ?? cardBorder, width: 1),
     boxShadow: cardShadow,
@@ -161,11 +182,11 @@ const _pastelPop = StyleTokens(
   name: 'Pastel Pop',
   tagline: 'Hồng – tím – đào pastel, thẻ kính mờ mềm mại và sáng tạo',
   brightness: Brightness.light,
-  primary: Color(0xFFE11D74),
+  primary: Color(0xFFC81866),
   secondary: Color(0xFF7C3AED),
   tertiary: Color(0xFFF97316),
   text: Color(0xFF2A1B3D),
-  textMuted: Color(0xFF7A6A8E),
+  textMuted: Color(0xFF584870),
   background: LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -174,7 +195,7 @@ const _pastelPop = StyleTokens(
   hero: LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF6CAB), Color(0xFFA16BFE), Color(0xFFFFA06B)],
+    colors: [Color(0xFFDE3F86), Color(0xFF8450EC), Color(0xFFE5712F)],
   ),
   onHero: Colors.white,
   card: Color(0xD9FFFFFF),
@@ -182,7 +203,7 @@ const _pastelPop = StyleTokens(
   cardBorder: Color(0xFFF1DDF0),
   cardShadow: [BoxShadow(color: Color(0x1FA16BFE), blurRadius: 24, offset: Offset(0, 8))],
   radius: 24,
-  levels: [Color(0xFF7C3AED), Color(0xFFF97316), Color(0xFFE11D74)],
+  levels: [Color(0xFF6D28D9), Color(0xFFB4530A), Color(0xFFBE125E)],
   headingFont: 'SpaceGrotesk',
   headingLetterSpacing: -0.6,
 );
@@ -374,8 +395,9 @@ ThemeData buildTheme(StyleTokens t) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: t.primary, linearTrackColor: t.cardHigh),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: t.primary.withValues(alpha: 0.22),
-        selectedForegroundColor: t.primary,
+        foregroundColor: t.text,
+        selectedBackgroundColor: Color.alphaBlend(t.primary.withValues(alpha: dark ? 0.32 : 0.12), t.solid),
+        selectedForegroundColor: t.ink(t.primary),
         side: BorderSide(color: t.cardBorder),
       ),
     ),

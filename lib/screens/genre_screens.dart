@@ -176,7 +176,7 @@ class GenreCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    _Tag(text: g.bpmLabel, color: g.family.color),
+                    _Tag(text: g.bpmLabel, color: context.style.ink(g.family.color)),
                     const SizedBox(width: 8),
                     DifficultyDots(level: g.difficulty, color: g.family.color),
                   ],
@@ -302,7 +302,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
   Widget build(BuildContext context) {
     final s = context.style;
     final tt = Theme.of(context).textTheme;
-    final c = g.family.color;
+    final c = context.style.ink(g.family.color);
     final r = g.recipe;
     return AppScaffold(
       appBar: AppBar(title: Text(g.name), backgroundColor: Colors.transparent),
@@ -318,42 +318,44 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                 // Hero
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(s.radius + 4),
+                  // Nền nhạt, chữ đậm: đọc rõ với mọi màu nhóm nhạc.
+                  decoration: s.cardDecoration(
+                    radius: s.radius + 4,
+                    border: c.withValues(alpha: 0.45),
                     gradient: LinearGradient(
-                      colors: [c.withValues(alpha: 0.9), Color.lerp(c, s.primary, 0.45)!.withValues(alpha: 0.85)],
+                      colors: [c.withValues(alpha: 0.16), Color.lerp(c, s.primary, 0.45)!.withValues(alpha: 0.08)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    boxShadow: [BoxShadow(color: c.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8))],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Icon(g.family.icon, color: Colors.white, size: 18),
+                          Icon(g.family.icon, color: c, size: 18),
                           const SizedBox(width: 6),
-                          Text(g.family.label, style: tt.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                          Text(g.family.label, style: tt.labelLarge?.copyWith(color: c)),
                           const Spacer(),
-                          if (done) const Icon(Icons.verified_rounded, color: Colors.white, size: 20),
+                          if (done) Icon(Icons.verified_rounded, color: c, size: 20),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        g.name,
-                        style: tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                      ),
+                      Text(g.name, style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
                       const SizedBox(height: 6),
-                      Text(g.tagline, style: tt.bodyMedium?.copyWith(color: Colors.white, height: 1.45)),
+                      Text(g.tagline, style: tt.bodyMedium?.copyWith(height: 1.45)),
                       const SizedBox(height: 14),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _HeroFact(icon: Icons.speed_rounded, text: g.bpmLabel),
-                          _HeroFact(icon: Icons.signal_cellular_alt_rounded, text: 'Độ khó: ${DifficultyDots.labels[g.difficulty - 1]}'),
-                          _HeroFact(icon: Icons.schedule_rounded, text: 'Bài mẫu ~${fmtTime(g.songSeconds)}'),
+                          _HeroFact(color: c, icon: Icons.speed_rounded, text: g.bpmLabel),
+                          _HeroFact(
+                            color: c,
+                            icon: Icons.signal_cellular_alt_rounded,
+                            text: 'Độ khó: ${DifficultyDots.labels[g.difficulty - 1]}',
+                          ),
+                          _HeroFact(color: c, icon: Icons.schedule_rounded, text: 'Bài mẫu ~${fmtTime(g.songSeconds)}'),
                         ],
                       ),
                     ],
@@ -533,21 +535,19 @@ String _keyName(int k) => _keyNames[k % 12];
 class _HeroFact extends StatelessWidget {
   final IconData icon;
   final String text;
-  const _HeroFact({required this.icon, required this.text});
+  final Color color;
+  const _HeroFact({required this.icon, required this.text, required this.color});
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(color: context.style.solid, borderRadius: BorderRadius.circular(20)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: Colors.white),
+        Icon(icon, size: 14, color: color),
         const SizedBox(width: 5),
-        Text(
-          text,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-        ),
+        Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
       ],
     ),
   );
@@ -650,7 +650,7 @@ class _ArrangementTimeline extends StatelessWidget {
     final s = context.style;
     final tt = Theme.of(context).textTheme;
     final g = guide;
-    final c = g.family.color;
+    final c = context.style.ink(g.family.color);
     final barSec = 4 * 60 / g.recipe.bpm;
     var t = 0.0;
     return Column(
@@ -752,7 +752,7 @@ class GenreHomeSection extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final g = genreById(featured[i])!;
-              final c = g.family.color;
+              final c = context.style.ink(g.family.color);
               return SizedBox(
                 width: 168,
                 child: StyledCard(

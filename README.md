@@ -92,7 +92,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 171 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
+flutter test           # 175 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 

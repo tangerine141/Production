@@ -9,7 +9,10 @@ class QuizView extends StatefulWidget {
   final String quizId;
   final List<QuizQuestion> questions;
   final bool shuffle;
-  const QuizView({super.key, required this.quizId, required this.questions, this.shuffle = true});
+
+  /// Phần thêm ở màn kết quả (ví dụ nút sang bài tiếp); nhận vào đã đạt hay chưa.
+  final Widget Function(bool passed)? footer;
+  const QuizView({super.key, required this.quizId, required this.questions, this.shuffle = true, this.footer});
 
   @override
   State<QuizView> createState() => _QuizViewState();
@@ -98,7 +101,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
       final pct = (score * 100 / qs.length).round();
       final pass = pct >= 70;
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -112,7 +115,11 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
-              FilledButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại')),
+              if (widget.footer != null) ...[widget.footer!(pass), const SizedBox(height: 10)],
+              if (pass && widget.footer != null)
+                TextButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại'))
+              else
+                FilledButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại')),
             ],
           ),
         ),

@@ -112,6 +112,13 @@ final List<GlossaryTerm> fullGlossary = () {
   return [...glossary, ...extra];
 }();
 
+/// Bài kế tiếp trong lộ trình (hết cấp thì sang cấp sau); null nếu đã là bài cuối.
+(Level, Lesson)? nextLesson(Lesson lesson) {
+  final all = allLessons().toList();
+  final i = all.indexWhere((e) => e.$2.id == lesson.id);
+  return i >= 0 && i + 1 < all.length ? all[i + 1] : null;
+}
+
 int levelIndex(Level l) => allLevels.indexOf(l);
 
 const dailyTips = [

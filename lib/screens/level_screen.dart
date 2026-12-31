@@ -44,7 +44,7 @@ class LevelScreen extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [c.withValues(alpha: 0.35), c.withValues(alpha: 0.06)],
+                      colors: [c.withValues(alpha: 0.14), c.withValues(alpha: 0.04)],
                     ),
                     border: Border.all(color: c.withValues(alpha: 0.4)),
                     boxShadow: s.glowOf(c, blur: 24),
@@ -62,7 +62,7 @@ class LevelScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'CẤP ĐỘ ${idx + 1}',
-                                  style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.5),
+                                  style: TextStyle(color: s.ink(c), fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.5),
                                 ),
                                 Text(level.title, style: tt.headlineSmall),
                               ],
@@ -91,7 +91,7 @@ class LevelScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Chương ${n + 1} · ${chapter.title}',
-                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c),
+                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: s.ink(c)),
                         ),
                         const SizedBox(height: 2),
                         Text(chapter.goal, style: tt.bodySmall?.copyWith(color: s.textMuted, height: 1.4)),
@@ -104,7 +104,7 @@ class LevelScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 StyledCard(
-                  gradient: LinearGradient(colors: [c.withValues(alpha: 0.28), c.withValues(alpha: 0.08)]),
+                  gradient: LinearGradient(colors: [c.withValues(alpha: 0.12), c.withValues(alpha: 0.04)]),
                   borderColor: c.withValues(alpha: 0.5),
                   onTap: () {
                     final all = [for (final x in level.lessons) ...x.quiz]..shuffle();
@@ -251,7 +251,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.style;
-    final c = ok ? const Color(0xFF22C55E) : s.textMuted;
+    final c = ok ? s.ink(const Color(0xFF22C55E)) : s.textMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(s.radius < 10 ? 3 : 100)),

@@ -736,7 +736,7 @@ class FigureBody extends StatelessWidget {
                 decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
                 child: Text(
                   labels[i],
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.primary),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.style.ink(p.primary)),
                 ),
               ),
           ],

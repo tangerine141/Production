@@ -109,6 +109,7 @@ class BlockView extends StatelessWidget {
 
   Widget _callout(BuildContext context, IconData icon, String title, String text, Color color) {
     final tt = Theme.of(context).textTheme;
+    final ink = context.style.ink(color);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -121,7 +122,7 @@ class BlockView extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 22),
+          Icon(icon, color: ink, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -129,7 +130,7 @@ class BlockView extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: tt.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
+                  style: tt.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(text, style: tt.bodyMedium?.copyWith(height: 1.45)),

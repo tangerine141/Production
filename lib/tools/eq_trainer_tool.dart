@@ -241,10 +241,11 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
                 width: 74,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
                     backgroundColor: answered == null
                         ? cs.surfaceContainerHighest
                         : i == target
-                        ? Colors.green
+                        ? const Color(0xFF15803D)
                         : i == answered
                         ? cs.error
                         : cs.surfaceContainerHighest,

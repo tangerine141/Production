@@ -100,6 +100,7 @@ class _PianoToolState extends State<PianoTool> {
         ),
         const SizedBox(height: 8),
         SegmentedButton<Wave>(
+          showSelectedIcon: false,
           segments: [for (final w in Wave.values) ButtonSegment(value: w, label: Text(w.label))],
           selected: {wave},
           onSelectionChanged: (s) => setState(() => wave = s.first),

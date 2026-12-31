@@ -514,7 +514,9 @@ class _LevelCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [c, Color.lerp(c, Colors.black, 0.25)!],
+                colors: _onC(c) == Colors.white
+                    ? [Color.lerp(c, Colors.black, 0.08)!, Color.lerp(c, Colors.black, 0.3)!]
+                    : [Color.lerp(c, Colors.white, 0.25)!, c],
               ),
               borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 16),
               boxShadow: s.glowOf(c),
@@ -558,7 +560,7 @@ class _LevelCard extends StatelessWidget {
   }
 }
 
-Color _onC(Color c) => c.computeLuminance() > 0.45 ? Colors.black87 : Colors.white;
+Color _onC(Color c) => c.computeLuminance() > 0.3 ? const Color(0xFF14081F) : Colors.white;
 
 class _ToolTile extends StatelessWidget {
   final ToolInfo tool;

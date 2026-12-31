@@ -58,7 +58,7 @@ class PianoKeyboard extends StatelessWidget {
     final hl = highlights[m];
     final isPressed = pressed.contains(m);
     Color bg = black ? const Color(0xFF1B1B22) : const Color(0xFFF4F4F6);
-    if (hl != null) bg = black ? Color.lerp(bg, hl, 0.75)! : Color.lerp(bg, hl, 0.6)!;
+    if (hl != null) bg = black ? Color.lerp(bg, hl, 0.75)! : Color.lerp(bg, hl, 0.34)!;
     if (isPressed) bg = Theme.of(context).colorScheme.primary;
     final label = noteNames[m % 12] + (m % 12 == 0 ? '${m ~/ 12 - 1}' : '');
     return GestureDetector(
@@ -80,7 +80,7 @@ class PianoKeyboard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: hl != null ? FontWeight.bold : FontWeight.normal,
-                    color: black || isPressed ? Colors.white70 : Colors.black87,
+                    color: black || isPressed ? Colors.white : Colors.black,
                   ),
                 ),
               )

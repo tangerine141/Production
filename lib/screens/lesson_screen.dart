@@ -65,7 +65,11 @@ class LessonScreen extends StatelessWidget {
               children: [
                 _TheoryTab(level: level, lesson: lesson),
                 _PracticeTab(lesson: lesson),
-                QuizView(quizId: lesson.id, questions: lesson.quiz),
+                QuizView(
+                  quizId: lesson.id,
+                  questions: lesson.quiz,
+                  footer: (passed) => NextLessonButton(lesson, primary: passed),
+                ),
               ],
             ),
           ),
@@ -129,7 +133,7 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
                       const SizedBox(width: 8),
                       Text(
                         s.label('Mục tiêu bài học'),
-                        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: c),
+                        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: s.ink(c)),
                       ),
                     ],
                   ),
@@ -187,7 +191,7 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.all(18),
-                backgroundColor: done ? const Color(0xFF22C55E) : null,
+                backgroundColor: done ? const Color(0xFF15803D) : null,
                 foregroundColor: done ? Colors.white : null,
               ),
               onPressed: () {
@@ -197,9 +201,55 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
               icon: Icon(done ? Icons.check_circle_rounded : Icons.done_all_rounded),
               label: Text(done ? 'Đã học xong lý thuyết' : 'Hoàn thành lý thuyết → Thực hành'),
             ),
+            const SizedBox(height: 10),
+            NextLessonButton(l, primary: done),
           ],
         );
       },
+    );
+  }
+}
+
+/// Nút đi thẳng sang bài kế, không phải quay ra danh sách.
+class NextLessonButton extends StatelessWidget {
+  final Lesson lesson;
+  final bool primary;
+  const NextLessonButton(this.lesson, {super.key, this.primary = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final next = nextLesson(lesson);
+    final String label;
+    if (next == null) {
+      label = 'Bạn đã tới bài cuối. Quay về lộ trình';
+    } else {
+      final sameLevel = next.$1.lessons.any((e) => e.id == lesson.id);
+      label = sameLevel ? 'Bài tiếp theo: ${next.$2.title}' : 'Sang cấp ${next.$1.title}: ${next.$2.title}';
+    }
+    void go() => next == null
+        ? Navigator.of(context).maybePop()
+        : Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => LessonScreen(level: next.$1, lesson: next.$2),
+            ),
+          );
+    final child = Text(label, textAlign: TextAlign.center);
+    const icon = Icon(Icons.arrow_forward_rounded);
+    final style = ButtonStyle(padding: const WidgetStatePropertyAll(EdgeInsets.all(16)));
+    return SizedBox(
+      key: const Key('next-lesson'),
+      width: double.infinity,
+      child: primary
+          ? FilledButton.icon(onPressed: go, style: style, icon: icon, label: child, iconAlignment: IconAlignment.end)
+          : OutlinedButton.icon(
+              onPressed: go,
+              style: style.copyWith(
+                side: WidgetStatePropertyAll(BorderSide(color: context.style.primary.withValues(alpha: 0.55), width: 1.4)),
+              ),
+              icon: icon,
+              label: child,
+              iconAlignment: IconAlignment.end,
+            ),
     );
   }
 }
@@ -227,7 +277,7 @@ class _GuideCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   s.label(title),
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color),
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: s.ink(color)),
                 ),
               ),
             ],
@@ -263,7 +313,7 @@ class _Tag extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             text,
-            style: TextStyle(fontSize: 12, color: color == s.textMuted ? s.text : color, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 12, color: color == s.textMuted ? s.text : s.ink(color), fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -283,8 +333,23 @@ class _PracticeTab extends StatelessWidget {
       listenable: ProgressService.instance,
       builder: (context, _) => ListView.builder(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        itemCount: lesson.practice.length + 1,
+        itemCount: lesson.practice.length + 2,
         itemBuilder: (context, i) {
+          if (i == lesson.practice.length + 1) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed: () => DefaultTabController.of(context).animateTo(2),
+                  icon: const Icon(Icons.quiz_rounded),
+                  label: const Text('Làm bài kiểm tra'),
+                ),
+                const SizedBox(height: 10),
+                NextLessonButton(lesson),
+              ],
+            );
+          }
           if (i == 0) {
             final n = ProgressService.instance.practiceCount(lesson.id);
             return Padding(
