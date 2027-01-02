@@ -288,3 +288,10 @@ class MaxWidth extends StatelessWidget {
     ),
   );
 }
+
+/// Chiều cao cho khung cố định có chứa chữ: [base] ở cỡ chữ thường, nới thêm
+/// theo phần chữ [textPart] khi người dùng phóng to chữ hệ thống.
+double textBoxHeight(BuildContext context, double base, double textPart) {
+  final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+  return scale <= 1 ? base : base + textPart * (scale - 1);
+}

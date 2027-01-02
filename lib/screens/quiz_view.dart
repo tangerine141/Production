@@ -75,7 +75,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
 
     if (!started) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -129,6 +129,8 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
 
     final q = qs[index];
     return ListView(
+      // Mỗi câu một danh sách mới, để sang câu tiếp luôn bắt đầu từ đầu trang.
+      key: ValueKey('question-$index'),
       padding: const EdgeInsets.all(16),
       children: [
         StyledProgressBar(value: (index + (selected != null ? 1 : 0)) / qs.length, height: 8),

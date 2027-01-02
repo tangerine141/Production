@@ -290,7 +290,9 @@ class _GoalSetting extends StatelessWidget {
             children: [
               Icon(Icons.flag_outlined),
               SizedBox(width: 16),
-              Text(tr('Mục tiêu mỗi ngày'), style: TextStyle(fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(tr('Mục tiêu mỗi ngày'), style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
           const SizedBox(height: 10),

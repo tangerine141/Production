@@ -21,7 +21,23 @@ class BeatStore extends ChangeNotifier {
   Future<void> load() async {
     final p = await _p;
     final raw = p.getString(_key);
-    _beats = raw == null ? [] : (jsonDecode(raw) as List).map((e) => Beat.fromJson(e as Map<String, dynamic>)).toList();
+    _beats = [];
+    var damaged = false;
+    if (raw != null) {
+      try {
+        for (final e in jsonDecode(raw) as List) {
+          try {
+            _beats.add(Beat.fromJson(e as Map<String, dynamic>));
+          } catch (_) {
+            damaged = true;
+          }
+        }
+      } catch (_) {
+        damaged = true;
+      }
+    }
+    // Giữ lại bản gốc, để lần lưu sau không xoá mất phần chưa đọc được.
+    if (damaged) await p.setString('${_key}_damaged', raw!);
     notifyListeners();
   }
 

@@ -448,6 +448,11 @@ abstract final class BeatEngine {
 
   static Float32List renderSong(Beat b) => renderPlan(b, songPlan(b), loop: false);
 
+  // Các bản một tham số để chạy được ở luồng nền (xem runInBackground).
+  static Float32List renderSection((Beat, int) job) => renderPlan(job.$1, sectionPlan(job.$1, job.$2));
+  static Float32List renderOnce((Beat, List<BarPlay>) job) => renderPlan(job.$1, job.$2, loop: false);
+  static Uint8List exportWavJob((Beat, int, bool) job) => exportWav(job.$1, bars: job.$2, song: job.$3);
+
   static Uint8List exportWav(Beat b, {int bars = 4, bool song = false}) => encodeWav(song ? renderSong(b) : render(b, bars: bars));
 
   // =================================================================

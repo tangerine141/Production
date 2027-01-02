@@ -154,7 +154,7 @@ class LearnPage extends StatelessWidget {
                   trailing: TextButton(onPressed: onSeeTools, child: Text(tr('Xem tất cả'))),
                 ),
                 SizedBox(
-                  height: 150,
+                  height: textBoxHeight(context, 170, 76),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: 5,
@@ -265,12 +265,18 @@ class DailyGoalCard extends StatelessWidget {
                     color: p.goalMetToday ? s.levelColor(0) : s.primary,
                     size: 64,
                     stroke: 6,
-                    center: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('${p.todayXp}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, height: 1)),
-                        Text('/${p.dailyGoal} XP', style: tt.labelSmall?.copyWith(color: s.textMuted, fontSize: 9)),
-                      ],
+                    center: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('${p.todayXp}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, height: 1)),
+                            Text('/${p.dailyGoal} XP', style: tt.labelSmall?.copyWith(color: s.textMuted, fontSize: 9)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -534,18 +540,20 @@ class _LevelCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 16),
               boxShadow: s.glowOf(c),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  tr('CẤP'),
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _onC(c), letterSpacing: 1),
-                ),
-                Text(
-                  '${index + 1}',
-                  style: TextStyle(fontFamily: s.headingFont, fontSize: 28, fontWeight: FontWeight.w700, color: _onC(c), height: 1.1),
-                ),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                children: [
+                  Text(
+                    tr('CẤP'),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _onC(c), letterSpacing: 1),
+                  ),
+                  Text(
+                    '${index + 1}',
+                    style: TextStyle(fontFamily: s.headingFont, fontSize: 28, fontWeight: FontWeight.w700, color: _onC(c), height: 1.1),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -601,8 +609,8 @@ class _ToolTile extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             tool.name,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            maxLines: 1,
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.25),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
@@ -649,7 +657,7 @@ class ToolsPage extends StatelessWidget {
                     for (final t in tools)
                       SizedBox(
                         width: w,
-                        height: 170,
+                        height: textBoxHeight(context, 188, 94),
                         child: _ToolTile(tool: t),
                       ),
                   ],

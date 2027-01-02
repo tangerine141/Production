@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/beat.dart';
+import '../services/background.dart';
 import '../services/beat_engine.dart';
 import '../services/beat_store.dart';
 import '../services/file_share.dart';
@@ -103,9 +104,9 @@ class _ExportSheetState extends State<ExportSheet> {
 
   Future<void> _do(bool midi) async {
     setState(() => busy = true);
-    await Future<void>.delayed(const Duration(milliseconds: 16)); // cho giao diện kịp hiện trạng thái “đang dựng”
     final b = widget.beat;
-    final bytes = midi ? BeatEngine.exportMidi(b, bars: bars, song: song) : BeatEngine.exportWav(b, bars: bars, song: song);
+    final bytes = midi ? BeatEngine.exportMidi(b, bars: bars, song: song) : await runInBackground(BeatEngine.exportWavJob, (b, bars, song));
+    if (!mounted) return; // đã đóng bảng xuất trong lúc dựng
     final name = BeatEngine.fileName(b, midi ? 'mid' : 'wav', song: song);
     final ok = await FileShare.share(bytes, name, midi ? 'audio/midi' : 'audio/wav', text: '${b.name} · ${b.bpm.round()} BPM');
     if (!mounted) return;

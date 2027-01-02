@@ -87,7 +87,11 @@ class ProgressService extends ChangeNotifier {
     _dailyXp.clear();
     final raw = p.getString('xp_daily');
     if (raw != null) {
-      (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) => _dailyXp[k] = v as int);
+      try {
+        (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) => _dailyXp[k] = v as int);
+      } catch (e) {
+        debugPrint('Bad xp history: $e'); // bỏ lịch sử XP hỏng, giữ phần còn lại
+      }
     }
     _awarded
       ..clear()

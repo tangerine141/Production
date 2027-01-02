@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/genres/genres.dart';
 import '../models/genre.dart';
 import '../services/audio_service.dart';
+import '../services/background.dart';
 import '../services/beat_engine.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
@@ -261,9 +262,17 @@ class GenreGuideScreen extends StatefulWidget {
 class _GenreGuideScreenState extends State<GenreGuideScreen> {
   bool playing = false;
   GenreGuide get g => widget.guide;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: () => playing ? _togglePlay() : null);
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     if (playing) AudioService.instance.stopLoop();
     super.dispose();
   }
@@ -275,7 +284,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
       return;
     }
     setState(() => playing = true);
-    final data = BeatEngine.renderLoop(g.toBeat());
+    final data = await runInBackground(BeatEngine.renderLoop, g.toBeat());
     if (!mounted || !playing) return;
     await AudioService.instance.playLoop(data);
   }
@@ -754,7 +763,7 @@ class GenreHomeSection extends StatelessWidget {
           trailing: TextButton(key: const Key('genre-see-all'), onPressed: () => openGenreLibrary(context), child: Text(tr('Xem tất cả'))),
         ),
         SizedBox(
-          height: 118,
+          height: textBoxHeight(context, 118, 36),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: featured.length,

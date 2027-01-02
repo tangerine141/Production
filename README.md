@@ -92,9 +92,29 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 186 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối, bản tiếng Anh
+flutter test           # 255 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối, bản tiếng Anh, bố cục trên máy nhỏ/chữ lớn/xoay ngang, vòng đời app, dữ liệu hỏng
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
+
+## Build bản phát hành
+
+```bash
+flutter build apk --release        # APK cài trực tiếp
+flutter build appbundle --release  # AAB để đưa lên Google Play
+```
+
+Khóa ký đọc từ `android/key.properties` (không đưa vào git):
+
+```properties
+storeFile=/đường/dẫn/tới/release.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Không có file này thì bản release được ký bằng khóa debug của máy build (chỉ để thử). Giữ kỹ file khóa và mật khẩu: mất khóa thì không phát hành được bản cập nhật đè lên bản đã cài.
+
+Âm thanh được tổng hợp ở luồng nền (`lib/services/background.dart`), nhạc tự dừng khi thoát ra ngoài app.
 
 ## Cấu trúc
 

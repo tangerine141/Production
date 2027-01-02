@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/progressions.dart';
 import '../models/beat.dart';
 import '../services/audio_service.dart';
+import '../services/background.dart';
 import '../services/beat_engine.dart';
 import '../services/beat_store.dart';
 import '../services/dsp.dart';
@@ -291,10 +292,16 @@ class _SequencerToolState extends State<SequencerTool> {
   bool loopOne = false; // chỉ nghe lặp đoạn đang chọn
   bool _looping = false; // bản đang phát có lặp một đoạn không
   Float32List? _songData; // bản dựng cả bài, dùng lại khi nhảy đoạn
+  int _revision = 0; // tăng mỗi lần beat thay đổi
+  int _renderId = 0; // chỉ bản dựng mới nhất được phát
+  double _from = 0; // vị trí bắt đầu (giây) khi chưa phát ra tiếng
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // Thoát ra ngoài app thì dừng nhạc, không để beat phát mãi ở nền.
+    _lifecycle = AppLifecycleListener(onHide: () => playing ? _stop() : null);
     BeatStore.instance.load();
     if (widget.initialSections != null || widget.initialBeat != null) mode = _Mode.song;
     BeatStore.instance.loadDraft().then((d) async {
@@ -321,6 +328,7 @@ class _SequencerToolState extends State<SequencerTool> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _ticker?.cancel();
     _debounce?.cancel();
     if (_draftTimer?.isActive ?? false) BeatStore.instance.saveDraft(beat);
@@ -354,6 +362,7 @@ class _SequencerToolState extends State<SequencerTool> {
 
   void _changed({bool saveDraft = true}) {
     _songData = null;
+    _revision++;
     setState(() {});
     if (saveDraft) {
       _draftTimer?.cancel();
@@ -376,29 +385,49 @@ class _SequencerToolState extends State<SequencerTool> {
 
   int _startBar(int section) => beat.song.take(section).fold(0, (a, s) => a + s.bars);
 
-  /// Dựng lại và phát. [from] = vị trí (giây); bỏ trống thì giữ nguyên chỗ đang nghe.
-  Future<void> _restart({double? from}) async {
+  /// Dựng lại và phát: đang nghe thì giữ nguyên chỗ, chưa nghe thì bắt đầu từ [_from].
+  /// Việc dựng âm thanh chạy ở luồng nền; bản cũ vẫn phát trong lúc chờ.
+  Future<void> _restart() async {
     if (playMode == _Mode.song && beat.song.isEmpty) return _stop();
-    // Giữ nguyên vị trí tương đối để chỉnh khi đang phát không bị “nhảy” về đầu.
-    var pos = from ?? 0.0;
-    if (from == null && _start != null && _loopSec > 0) {
-      final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
-      pos = playMode == _Mode.song && !_looping ? el : (el % _loopSec);
+    final id = ++_renderId;
+    final whole = playMode == _Mode.song && !_looping;
+    final Float32List data;
+    if (whole) {
+      final cached = _songData;
+      if (cached != null) {
+        data = cached;
+      } else {
+        final revision = _revision;
+        data = await runInBackground(BeatEngine.renderSong, beat);
+        if (revision == _revision) _songData = data;
+      }
+    } else if (playMode == _Mode.song) {
+      data = await runInBackground(BeatEngine.renderSection, (beat, _sel));
+    } else {
+      data = await runInBackground(BeatEngine.renderLoop, beat);
     }
-    if (playMode == _Mode.song && !_looping) {
-      final data = _songData ??= BeatEngine.renderSong(beat);
+    if (!mounted || !playing || id != _renderId) return;
+
+    // Giữ nguyên vị trí tương đối để chỉnh khi đang phát không bị “nhảy” về đầu.
+    var pos = _from;
+    if (_start != null && _loopSec > 0) {
+      final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
+      pos = whole ? el : (el % _loopSec);
+    }
+    if (whole) {
       _loopSec = beat.songBars * _barSec;
       if (pos >= _loopSec) pos = 0;
       _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
+      setState(() {}); // bỏ vòng xoay chờ trên nút phát
       // Bỏ phần trước vị trí cần nghe.
       final skip = (pos * kSampleRate).round().clamp(0, data.length - 1);
       await AudioService.instance.playTrack(skip == 0 ? data : data.sublist(skip));
     } else {
       final old = _loopSec;
-      final data = playMode == _Mode.song ? BeatEngine.renderPlan(beat, BeatEngine.sectionPlan(beat, _sel)) : BeatEngine.renderLoop(beat);
       _loopSec = data.length / kSampleRate;
       if (old > 0 && old != _loopSec) pos = pos % _loopSec;
       _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
+      setState(() {});
       await AudioService.instance.playLoop(data, startAt: Duration(microseconds: (pos * 1e6).round()));
     }
   }
@@ -416,6 +445,14 @@ class _SequencerToolState extends State<SequencerTool> {
       step = -1;
       playBar = -1;
     });
+  }
+
+  /// Biểu tượng nút phát; xoay tròn khi đang dựng âm thanh lần đầu.
+  Widget _playIcon(Color color) {
+    if (playing && _start == null) {
+      return SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: color));
+    }
+    return Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded);
   }
 
   Future<void> _togglePlay() async {
@@ -441,7 +478,7 @@ class _SequencerToolState extends State<SequencerTool> {
   Future<void> _begin(_Mode kind, {bool loop = false}) async {
     _ticker?.cancel();
     _debounce?.cancel();
-    final from = kind == _Mode.song && !loop ? _startBar(_sel) * _barSec : 0.0;
+    _from = kind == _Mode.song && !loop ? _startBar(_sel) * _barSec : 0.0;
     setState(() {
       playing = true;
       playMode = kind;
@@ -451,8 +488,6 @@ class _SequencerToolState extends State<SequencerTool> {
     });
     _start = null;
     _loopSec = 0;
-    await _restart(from: from);
-    if (!mounted || !playing) return;
     _ticker = Timer.periodic(const Duration(milliseconds: 20), (_) {
       if (_start == null) return;
       var el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
@@ -471,6 +506,7 @@ class _SequencerToolState extends State<SequencerTool> {
         });
       }
     });
+    await _restart();
   }
 
   /// Chọn đoạn; nếu đang phát thì nhảy tới đó ngay.
@@ -587,10 +623,10 @@ class _SequencerToolState extends State<SequencerTool> {
   void _auditionProgression(List<int> degrees, {bool? sevenths}) {
     final tmp = beat.copy()..chord7 = sevenths ?? beat.chord7;
     final p = Pattern(progression: degrees, chordHits: List.generate(Pattern.steps, (i) => i == 0));
-    final data = BeatEngine.renderPlan(tmp, [
+    final plan = [
       for (var i = 0; i < degrees.length; i++) BarPlay(p, i, {Layer.chords}),
-    ], loop: false);
-    AudioService.instance.playOnce(data);
+    ];
+    runInBackground(BeatEngine.renderOnce, (tmp, plan)).then(AudioService.instance.playOnce);
   }
 
   void _addPattern() {
@@ -771,7 +807,7 @@ class _SequencerToolState extends State<SequencerTool> {
             ),
             FilledButton.icon(
               onPressed: _togglePlay,
-              icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+              icon: _playIcon(Theme.of(context).colorScheme.onPrimary),
               label: Text(playing ? tr('Dừng') : (mode == _Mode.song ? tr('Phát bài') : tr('Phát'))),
             ),
           ],
@@ -938,7 +974,7 @@ class _SequencerToolState extends State<SequencerTool> {
                 key: const Key('transport-play'),
                 tooltip: playing ? tr('Dừng nghe') : tr('Nghe từ đoạn này'),
                 onPressed: _togglePlay,
-                icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                icon: _playIcon(Theme.of(context).colorScheme.onPrimary),
               ),
               IconButton(
                 tooltip: tr('Đoạn sau'),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -279,6 +280,10 @@ const Map<AppStyleId, StyleTokens> appStyles = {
   AppStyleId.swiss: _swissMono,
 };
 
+/// Icon giờ/pin màu tối trên nền sáng và ngược lại.
+SystemUiOverlayStyle systemBarsFor(Brightness brightness) =>
+    (brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent);
+
 ThemeData buildTheme(StyleTokens t) {
   final dark = t.brightness == Brightness.dark;
   final base = ColorScheme.fromSeed(seedColor: t.primary, brightness: t.brightness);
@@ -347,6 +352,8 @@ ThemeData buildTheme(StyleTokens t) {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       foregroundColor: t.text,
+      // Nền thanh trong suốt nên phải chỉ rõ màu icon của thanh trạng thái Android/iOS.
+      systemOverlayStyle: systemBarsFor(t.brightness),
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: h(20, FontWeight.w700),
