@@ -4,6 +4,7 @@ import '../models/course.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
 import '../widgets/styled.dart';
+import '../l10n/lang.dart';
 
 class QuizView extends StatefulWidget {
   final String quizId;
@@ -81,15 +82,15 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
             children: [
               IconBadge(Icons.quiz_rounded, cs.primary, size: 84, solid: true),
               const SizedBox(height: 12),
-              Text('${qs.length} câu hỏi', style: tt.headlineSmall),
+              Text(tr('{0} câu hỏi', [qs.length]), style: tt.headlineSmall),
               const SizedBox(height: 4),
-              Text('Đạt ≥ 70% để hoàn thành phần kiểm tra.', style: tt.bodyMedium),
-              if (best != null) Text('Điểm cao nhất: $best%', style: tt.bodyMedium?.copyWith(color: cs.primary)),
+              Text(tr('Đạt ≥ 70% để hoàn thành phần kiểm tra.'), style: tt.bodyMedium),
+              if (best != null) Text(tr('Điểm cao nhất: {0}%', [best]), style: tt.bodyMedium?.copyWith(color: cs.primary)),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: () => setState(() => started = true),
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Bắt đầu'),
+                label: Text(tr('Bắt đầu')),
               ),
             ],
           ),
@@ -111,15 +112,15 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
               Text('$score / ${qs.length}  ($pct%)', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(
-                pass ? 'Tuyệt vời! Bạn đã nắm vững bài này.' : 'Hãy xem lại phần lý thuyết và thử lại nhé.',
+                pass ? tr('Tuyệt vời! Bạn đã nắm vững bài này.') : tr('Hãy xem lại phần lý thuyết và thử lại nhé.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
               if (widget.footer != null) ...[widget.footer!(pass), const SizedBox(height: 10)],
               if (pass && widget.footer != null)
-                TextButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại'))
+                TextButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: Text(tr('Làm lại')))
               else
-                FilledButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: const Text('Làm lại')),
+                FilledButton.icon(onPressed: () => setState(_reset), icon: const Icon(Icons.replay), label: Text(tr('Làm lại'))),
             ],
           ),
         ),
@@ -132,7 +133,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
       children: [
         StyledProgressBar(value: (index + (selected != null ? 1 : 0)) / qs.length, height: 8),
         const SizedBox(height: 12),
-        Text('Câu ${index + 1}/${qs.length}', style: tt.labelLarge?.copyWith(color: cs.primary)),
+        Text(tr('Câu {0}/{1}', [index + 1, qs.length]), style: tt.labelLarge?.copyWith(color: cs.primary)),
         const SizedBox(height: 8),
         Text(q.question, style: tt.titleLarge),
         const SizedBox(height: 16),
@@ -168,7 +169,7 @@ class _QuizViewState extends State<QuizView> with AutomaticKeepAliveClientMixin 
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _next, child: Text(index + 1 >= qs.length ? 'Xem kết quả' : 'Câu tiếp theo')),
+          FilledButton(onPressed: _next, child: Text(index + 1 >= qs.length ? tr('Xem kết quả') : tr('Câu tiếp theo'))),
         ],
       ],
     );

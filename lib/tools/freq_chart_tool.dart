@@ -2,12 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/lang.dart';
+
 class _Range {
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final double lo, hi; // dải cơ bản
   final double hhi; // giới hạn hài âm
   final Color color;
-  const _Range(this.name, this.lo, this.hi, this.hhi, this.color);
+  const _Range(this._name, this.lo, this.hi, this.hhi, this.color);
 }
 
 const _ranges = [
@@ -50,7 +53,7 @@ class FreqChartTool extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Thanh đậm: dải tần cơ bản (nốt). Thanh mờ: hài âm quan trọng tạo âm sắc.', style: tt.bodySmall),
+        Text(tr('Thanh đậm: dải tần cơ bản (nốt). Thanh mờ: hài âm quan trọng tạo âm sắc.'), style: tt.bodySmall),
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, c) {
@@ -123,11 +126,11 @@ class FreqChartTool extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
-        Text('Các dải tần & cảm nhận', style: tt.titleMedium),
+        Text(tr('Các dải tần & cảm nhận'), style: tt.titleMedium),
         const SizedBox(height: 8),
         for (final b in _bands)
           Card(
-            child: ListTile(title: Text('${b.$1}  ·  ${_hz(b.$2)} – ${_hz(b.$3)}'), subtitle: Text(b.$4)),
+            child: ListTile(title: Text('${b.$1}  ·  ${_hz(b.$2)} – ${_hz(b.$3)}'), subtitle: Text(tr(b.$4))),
           ),
       ],
     );

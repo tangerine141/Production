@@ -1,4 +1,4 @@
-import '../models/course.dart';
+import '../../models/course.dart';
 
 /// Dẫn dắt cho từng bài: ví von trước, giải nghĩa từ mới, rồi tóm tắt.
 const lessonGuides = <String, LessonGuide>{

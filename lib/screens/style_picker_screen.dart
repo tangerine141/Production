@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_style.dart';
 import '../widgets/styled.dart';
+import '../l10n/lang.dart';
+import '../widgets/lang_switch.dart';
 
 class StylePickerScreen extends StatelessWidget {
   const StylePickerScreen({super.key});
@@ -11,16 +13,18 @@ class StylePickerScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: StyleController.instance,
       builder: (context, _) => AppScaffold(
-        appBar: AppBar(title: const Text('Giao diện')),
+        appBar: AppBar(title: Text(tr('Giao diện'))),
         body: MaxWidth(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
               Text(
-                'Chọn phong cách bạn thích. Có thể đổi lại bất cứ lúc nào.',
+                tr('Chọn phong cách bạn thích. Có thể đổi lại bất cứ lúc nào.'),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.style.textMuted),
               ),
               const SizedBox(height: 16),
+              const StyledCard(child: LanguageSelector()),
+              const SizedBox(height: 10),
               const StyledCard(child: ThemeModeSelector()),
               const SizedBox(height: 4),
               for (final t in appStyles.values)
@@ -53,7 +57,7 @@ class ThemeModeSelector extends StatelessWidget {
             children: [
               Icon(Icons.dark_mode_outlined, color: s.primary),
               const SizedBox(width: 10),
-              const Text('Chế độ màu', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(tr('Chế độ màu'), style: TextStyle(fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: 10),
@@ -61,10 +65,10 @@ class ThemeModeSelector extends StatelessWidget {
             width: double.infinity,
             child: SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: ThemeMode.light, label: Text('Sáng')),
-                ButtonSegment(value: ThemeMode.dark, label: Text('Tối')),
-                ButtonSegment(value: ThemeMode.system, label: Text('Tự động')),
+              segments: [
+                ButtonSegment(value: ThemeMode.light, label: Text(tr('Sáng'))),
+                ButtonSegment(value: ThemeMode.dark, label: Text(tr('Tối'))),
+                ButtonSegment(value: ThemeMode.system, label: Text(tr('Tự động'))),
               ],
               selected: {c.hasDark ? c.mode : ThemeMode.light},
               onSelectionChanged: c.hasDark ? (v) => c.setMode(v.first) : null,
@@ -72,7 +76,7 @@ class ThemeModeSelector extends StatelessWidget {
           ),
           if (!c.hasDark) ...[
             const SizedBox(height: 8),
-            Text('Chế độ tối hiện có cho Pastel Pop.', style: TextStyle(fontSize: 12, color: s.textMuted)),
+            Text(tr('Chế độ tối hiện có cho Pastel Pop.'), style: TextStyle(fontSize: 12, color: s.textMuted)),
           ],
         ],
       ),
@@ -132,7 +136,7 @@ class _StyleCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Sản xuất âm nhạc',
+                          tr('Sản xuất âm nhạc'),
                           style: TextStyle(fontFamily: t.headingFont, fontWeight: FontWeight.w700, fontSize: 17, color: t.onHero),
                         ),
                       ),

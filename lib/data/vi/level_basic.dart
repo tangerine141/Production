@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/course.dart';
+import '../../models/course.dart';
 import 'lessons_projects.dart';
 import 'lessons_basic_more.dart';
 

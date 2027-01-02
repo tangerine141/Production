@@ -6,6 +6,7 @@ import '../services/audio_service.dart';
 import '../services/dsp.dart';
 import '../services/music_theory.dart';
 import '../widgets/piano_keyboard.dart';
+import '../l10n/lang.dart';
 
 const _pad = SynthPatch(
   wave: Wave.saw,
@@ -110,7 +111,7 @@ class _ChordsToolState extends State<ChordsTool> {
                   for (var i = 0; i < scales.length; i++)
                     DropdownMenuItem(
                       value: i,
-                      child: Text('${scales[i].vi}  ·  ${scales[i].name}', overflow: TextOverflow.ellipsis),
+                      child: Text(isEn ? scales[i].name : '${scales[i].vi}  ·  ${scales[i].name}', overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() => scaleIdx = v!),
@@ -119,10 +120,13 @@ class _ChordsToolState extends State<ChordsTool> {
           ],
         ),
         const SizedBox(height: 8),
-        Text('Nốt: ${scaleNotes.map((n) => noteNames[n]).join('  ')}', style: tt.titleMedium),
-        Text('Công thức (bán cung): ${scale.steps.join(' – ')}', style: tt.bodySmall),
+        Text(tr('Nốt: {0}', [scaleNotes.map((n) => noteNames[n]).join('  ')]), style: tt.titleMedium),
+        Text(tr('Công thức (bán cung): {0}', [scale.steps.join(' – ')]), style: tt.bodySmall),
         if (scale.characteristic != null)
-          Text('Nốt đặc trưng (vàng): ${noteNames[scaleNotes[scale.characteristic!]]}', style: tt.bodySmall?.copyWith(color: Colors.amber)),
+          Text(
+            tr('Nốt đặc trưng (vàng): {0}', [noteNames[scaleNotes[scale.characteristic!]]]),
+            style: tt.bodySmall?.copyWith(color: Colors.amber),
+          ),
         const SizedBox(height: 12),
         PianoKeyboard(
           startMidi: 48,
@@ -138,13 +142,13 @@ class _ChordsToolState extends State<ChordsTool> {
             child: Text(shownName, style: tt.titleLarge?.copyWith(color: cs.primary)),
           ),
         const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: _playScale, icon: const Icon(Icons.trending_up), label: const Text('Phát âm giai')),
+        OutlinedButton.icon(onPressed: _playScale, icon: const Icon(Icons.trending_up), label: Text(tr('Phát âm giai'))),
         const SizedBox(height: 16),
         if (chords.isNotEmpty) ...[
           Row(
             children: [
-              Expanded(child: Text('Hợp âm trong giọng', style: tt.titleMedium)),
-              const Text('Hợp âm 7'),
+              Expanded(child: Text(tr('Hợp âm trong giọng'), style: tt.titleMedium)),
+              Text(tr('Hợp âm 7')),
               Switch(value: sevenths, onChanged: (v) => setState(() => sevenths = v)),
             ],
           ),
@@ -169,7 +173,7 @@ class _ChordsToolState extends State<ChordsTool> {
             ],
           ),
           const SizedBox(height: 16),
-          Text('Vòng hợp âm phổ biến', style: tt.titleMedium),
+          Text(tr('Vòng hợp âm phổ biến'), style: tt.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -186,11 +190,11 @@ class _ChordsToolState extends State<ChordsTool> {
                 ActionChip(label: Text(p.$1), onPressed: () => _playProgression(p.$2)),
             ],
           ),
-          Text('* Dùng với âm giai thứ. Tên số La Mã của vòng tính theo giọng đang chọn.', style: tt.bodySmall),
+          Text(tr('* Dùng với âm giai thứ. Tên số La Mã của vòng tính theo giọng đang chọn.'), style: tt.bodySmall),
         ] else
-          Text('Âm giai ngũ cung/blues không tạo hợp âm 3 nốt theo bậc — hãy dùng để viết giai điệu.', style: tt.bodySmall),
+          Text(tr('Âm giai ngũ cung/blues không tạo hợp âm 3 nốt theo bậc — hãy dùng để viết giai điệu.'), style: tt.bodySmall),
         const Divider(height: 32),
-        Text('Tự chọn hợp âm', style: tt.titleMedium),
+        Text(tr('Tự chọn hợp âm'), style: tt.titleMedium),
         Row(
           children: [
             DropdownButton<int>(

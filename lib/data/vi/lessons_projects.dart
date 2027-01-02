@@ -1,4 +1,4 @@
-import '../models/course.dart';
+import '../../models/course.dart';
 
 /// Các bài "làm thật": viết lời, cấp cứu bản mix và đồ án cuối mỗi cấp.
 const basicProjectLessons = [

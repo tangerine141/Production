@@ -10,6 +10,7 @@ import '../tools/arrange_tool.dart' show sectionPalette, fmtTime;
 import '../tools/sequencer_tool.dart';
 import '../tools/tool_registry.dart';
 import '../widgets/styled.dart';
+import '../l10n/lang.dart';
 
 String _learnedKey(String id) => 'genre:$id';
 
@@ -54,7 +55,7 @@ class _GenreLibraryScreenState extends State<GenreLibraryScreen> {
     final results = searchGenres(query, family: family);
     final grouped = query.isEmpty;
     return AppScaffold(
-      appBar: AppBar(title: const Text('Dòng nhạc'), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(tr('Dòng nhạc')), backgroundColor: Colors.transparent),
       body: ListenableBuilder(
         listenable: ProgressService.instance,
         builder: (context, _) {
@@ -64,23 +65,24 @@ class _GenreLibraryScreenState extends State<GenreLibraryScreen> {
               padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Text(
-                  'Cách làm nhạc theo từng dòng — từ Pop, Indie, Neo-soul tới Shoegaze, Drill, Amapiano. '
-                  'Mỗi hướng dẫn có beat mẫu mở được trong Beat Studio.',
+                  tr(
+                    'Cách làm nhạc theo từng dòng — từ Pop, Indie, Neo-soul tới Shoegaze, Drill, Amapiano. Mỗi hướng dẫn có beat mẫu mở được trong Beat Studio.',
+                  ),
                   style: tt.bodyMedium?.copyWith(color: s.textMuted, height: 1.45),
                 ),
                 const SizedBox(height: 6),
-                Text('Đã học $learned/${allGenres.length} dòng nhạc', style: tt.labelLarge?.copyWith(color: s.primary)),
+                Text(tr('Đã học {0}/{1} dòng nhạc', [learned, allGenres.length]), style: tt.labelLarge?.copyWith(color: s.primary)),
                 const SizedBox(height: 12),
                 TextField(
                   key: const Key('genre-search'),
                   controller: _search,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Tìm: shoegaze, neo soul, lofi, Slowdive…',
+                    hintText: tr('Tìm: shoegaze, neo soul, lofi, Slowdive…'),
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: query.isEmpty
                         ? null
-                        : IconButton(tooltip: 'Xóa', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
+                        : IconButton(tooltip: tr('Xóa'), icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
                     filled: true,
                     fillColor: s.card,
                     border: OutlineInputBorder(
@@ -98,7 +100,7 @@ class _GenreLibraryScreenState extends State<GenreLibraryScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    ChoiceChip(label: const Text('Tất cả'), selected: family == null, onSelected: (_) => setState(() => family = null)),
+                    ChoiceChip(label: Text(tr('Tất cả')), selected: family == null, onSelected: (_) => setState(() => family = null)),
                     for (final f in GenreFamily.values)
                       ChoiceChip(
                         avatar: Icon(f.icon, size: 16, color: f.color),
@@ -113,7 +115,7 @@ class _GenreLibraryScreenState extends State<GenreLibraryScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Text(
-                      'Không tìm thấy dòng nhạc nào cho “$query”.',
+                      tr('Không tìm thấy dòng nhạc nào cho “{0}”.', [query]),
                       textAlign: TextAlign.center,
                       style: tt.bodyMedium?.copyWith(color: s.textMuted),
                     ),
@@ -174,10 +176,12 @@ class GenreCard extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(color: s.textMuted),
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _Tag(text: g.bpmLabel, color: context.style.ink(g.family.color)),
-                    const SizedBox(width: 8),
                     DifficultyDots(level: g.difficulty, color: g.family.color),
                   ],
                 ),
@@ -201,7 +205,7 @@ class DifficultyDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Độ khó: ${labels[level - 1]}',
+      message: tr('Độ khó: {0}', [tr(labels[level - 1])]),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -213,7 +217,7 @@ class DifficultyDots extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, color: i <= level ? color : color.withValues(alpha: 0.2)),
             ),
           const SizedBox(width: 3),
-          Text(labels[level - 1], style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.style.textMuted)),
+          Text(tr(labels[level - 1]), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.style.textMuted)),
         ],
       ),
     );
@@ -234,9 +238,11 @@ class _Tag extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
-        Text(
-          text,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+        Flexible(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+          ),
         ),
       ],
     ),
@@ -295,7 +301,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
     final xp = ProgressService.instance.addXp(Xp.genreGuide, onceKey: _learnedKey(g.id));
     ScaffoldMessenger.of(context)
       ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(xp > 0 ? 'Đã học ${g.name}! +$xp XP' : 'Bạn đã học ${g.name} rồi.')));
+      ..showSnackBar(SnackBar(content: Text(xp > 0 ? tr('Đã học {0}! +{1} XP', [g.name, xp]) : tr('Bạn đã học {0} rồi.', [g.name]))));
   }
 
   @override
@@ -335,8 +341,9 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                         children: [
                           Icon(g.family.icon, color: c, size: 18),
                           const SizedBox(width: 6),
-                          Text(g.family.label, style: tt.labelLarge?.copyWith(color: c)),
-                          const Spacer(),
+                          Expanded(
+                            child: Text(g.family.label, style: tt.labelLarge?.copyWith(color: c)),
+                          ),
                           if (done) Icon(Icons.verified_rounded, color: c, size: 20),
                         ],
                       ),
@@ -353,9 +360,9 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                           _HeroFact(
                             color: c,
                             icon: Icons.signal_cellular_alt_rounded,
-                            text: 'Độ khó: ${DifficultyDots.labels[g.difficulty - 1]}',
+                            text: tr('Độ khó: {0}', [tr(DifficultyDots.labels[g.difficulty - 1])]),
                           ),
-                          _HeroFact(color: c, icon: Icons.schedule_rounded, text: 'Bài mẫu ~${fmtTime(g.songSeconds)}'),
+                          _HeroFact(color: c, icon: Icons.schedule_rounded, text: tr('Bài mẫu ~{0}', [fmtTime(g.songSeconds)])),
                         ],
                       ),
                     ],
@@ -366,9 +373,9 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Fact(icon: Icons.place_rounded, color: c, label: 'Nguồn gốc', text: g.origin),
+                      _Fact(icon: Icons.place_rounded, color: c, label: tr('Nguồn gốc'), text: g.origin),
                       const SizedBox(height: 10),
-                      _Fact(icon: Icons.waves_rounded, color: c, label: 'Cảm giác', text: g.feel),
+                      _Fact(icon: Icons.waves_rounded, color: c, label: tr('Cảm giác'), text: g.feel),
                     ],
                   ),
                 ),
@@ -387,9 +394,9 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Beat mẫu', style: tt.titleMedium),
+                                Text(tr('Beat mẫu'), style: tt.titleMedium),
                                 Text(
-                                  '${r.bpm} BPM · ${_keyName(r.key)} ${r.minor ? 'thứ' : 'trưởng'}'
+                                  '${r.bpm} BPM · ${_keyName(r.key)} ${r.minor ? tr('thứ') : tr('trưởng')}'
                                   '${r.swing > 0 ? ' · swing ${(r.swing * 100).round()}%' : ''}'
                                   ' · 2 pattern A/B',
                                   style: tt.bodySmall?.copyWith(color: s.textMuted),
@@ -409,7 +416,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                             style: FilledButton.styleFrom(backgroundColor: c),
                             onPressed: _togglePlay,
                             icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
-                            label: Text(playing ? 'Dừng' : 'Nghe thử beat mẫu'),
+                            label: Text(playing ? tr('Dừng') : tr('Nghe thử beat mẫu')),
                           ),
                           OutlinedButton.icon(
                             key: const Key('genre-open-studio'),
@@ -419,7 +426,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                             ),
                             onPressed: _openStudio,
                             icon: const Icon(Icons.open_in_new_rounded),
-                            label: const Text('Mở trong Beat Studio'),
+                            label: Text(tr('Mở trong Beat Studio')),
                           ),
                         ],
                       ),
@@ -427,21 +434,21 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                   ),
                 ),
                 _GuideSection(
-                  title: 'Dấu hiệu nhận biết',
+                  title: tr('Dấu hiệu nhận biết'),
                   icon: Icons.fingerprint_rounded,
                   color: c,
                   items: g.signature,
                   initiallyExpanded: true,
                 ),
-                _GuideSection(title: 'Trống & nhịp', icon: Icons.album_rounded, color: c, items: g.drums),
+                _GuideSection(title: tr('Trống & nhịp'), icon: Icons.album_rounded, color: c, items: g.drums),
                 _GuideSection(title: 'Bass', icon: Icons.graphic_eq_rounded, color: c, items: g.bass),
-                _GuideSection(title: 'Hòa âm', icon: Icons.piano_rounded, color: c, items: g.harmony),
-                _GuideSection(title: 'Giai điệu & vocal', icon: Icons.mic_rounded, color: c, items: g.melody),
-                _GuideSection(title: 'Âm sắc & nhạc cụ', icon: Icons.tune_rounded, color: c, items: g.sound),
-                _GuideSection(title: 'Mix & hiệu ứng', icon: Icons.equalizer_rounded, color: c, items: g.mix),
-                const SectionTitle('Bố cục bài'),
+                _GuideSection(title: tr('Hòa âm'), icon: Icons.piano_rounded, color: c, items: g.harmony),
+                _GuideSection(title: tr('Giai điệu & vocal'), icon: Icons.mic_rounded, color: c, items: g.melody),
+                _GuideSection(title: tr('Âm sắc & nhạc cụ'), icon: Icons.tune_rounded, color: c, items: g.sound),
+                _GuideSection(title: tr('Mix & hiệu ứng'), icon: Icons.equalizer_rounded, color: c, items: g.mix),
+                SectionTitle(tr('Bố cục bài')),
                 StyledCard(child: _ArrangementTimeline(guide: g)),
-                const SectionTitle('Làm thử từng bước'),
+                SectionTitle(tr('Làm thử từng bước')),
                 StyledCard(
                   child: Column(
                     children: [
@@ -467,7 +474,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                     ],
                   ),
                 ),
-                const SectionTitle('Lỗi thường gặp'),
+                SectionTitle(tr('Lỗi thường gặp')),
                 StyledCard(
                   color: s.tertiary.withValues(alpha: 0.07),
                   child: Column(
@@ -487,14 +494,14 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                     ],
                   ),
                 ),
-                const SectionTitle('Nghe tham khảo'),
+                SectionTitle(tr('Nghe tham khảo')),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [for (final a in g.artists) _Tag(text: a, color: c, icon: Icons.headphones_rounded)],
                 ),
                 if (g.related.isNotEmpty) ...[
-                  const SectionTitle('Dòng nhạc liên quan'),
+                  SectionTitle(tr('Dòng nhạc liên quan')),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -517,7 +524,7 @@ class _GenreGuideScreenState extends State<GenreGuideScreen> {
                     key: const Key('genre-learned'),
                     onPressed: done ? null : _markLearned,
                     icon: Icon(done ? Icons.check_circle_rounded : Icons.school_rounded),
-                    label: Text(done ? 'Đã học dòng nhạc này' : 'Đánh dấu đã học (+${Xp.genreGuide} XP)'),
+                    label: Text(done ? tr('Đã học dòng nhạc này') : tr('Đánh dấu đã học (+{0} XP)', [Xp.genreGuide])),
                   ),
                 ),
               ],
@@ -547,7 +554,9 @@ class _HeroFact extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: color),
         const SizedBox(width: 5),
-        Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Flexible(
+          child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ),
       ],
     ),
   );
@@ -609,7 +618,7 @@ class _GuideSection extends StatelessWidget {
           collapsedShape: const Border(),
           leading: IconBadge(icon, color, size: 34),
           title: Text(title, style: tt.titleMedium),
-          subtitle: Text('${items.length} ý', style: tt.bodySmall?.copyWith(color: s.textMuted)),
+          subtitle: Text(tr('{0} ý', [items.length]), style: tt.bodySmall?.copyWith(color: s.textMuted)),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           children: [
             for (final it in items)
@@ -665,7 +674,7 @@ class _ArrangementTimeline extends StatelessWidget {
                 Expanded(
                   flex: bars,
                   child: Tooltip(
-                    message: '$name · $bars ô nhịp',
+                    message: tr('{0} · {1} ô nhịp', [name, bars]),
                     child: Container(
                       height: 14 + energy(name) * 10,
                       margin: const EdgeInsets.symmetric(horizontal: 1.5),
@@ -708,7 +717,7 @@ class _ArrangementTimeline extends StatelessWidget {
                     Expanded(
                       child: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
-                    Text('$bars ô nhịp', style: tt.bodySmall?.copyWith(color: s.textMuted)),
+                    Text(tr('{0} ô nhịp', [bars]), style: tt.bodySmall?.copyWith(color: s.textMuted)),
                   ],
                 ),
               );
@@ -716,7 +725,11 @@ class _ArrangementTimeline extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         Text(
-          'Tổng ${g.songBars} ô nhịp ≈ ${fmtTime(g.songSeconds)} ở ${g.recipe.bpm} BPM. Mở trong Beat Studio để nghe cả bài theo bố cục này.',
+          tr('Tổng {0} ô nhịp ≈ {1} ở {2} BPM. Mở trong Beat Studio để nghe cả bài theo bố cục này.', [
+            g.songBars,
+            fmtTime(g.songSeconds),
+            g.recipe.bpm,
+          ]),
           style: tt.bodySmall?.copyWith(color: s.textMuted, height: 1.4),
         ),
       ],
@@ -737,12 +750,8 @@ class GenreHomeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(
-          'Hướng dẫn theo dòng nhạc',
-          trailing: TextButton(
-            key: const Key('genre-see-all'),
-            onPressed: () => openGenreLibrary(context),
-            child: const Text('Xem tất cả'),
-          ),
+          tr('Hướng dẫn theo dòng nhạc'),
+          trailing: TextButton(key: const Key('genre-see-all'), onPressed: () => openGenreLibrary(context), child: Text(tr('Xem tất cả'))),
         ),
         SizedBox(
           height: 118,

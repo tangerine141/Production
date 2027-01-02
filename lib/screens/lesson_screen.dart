@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/course_data.dart';
-import '../data/lesson_guides.dart';
 import '../models/course.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
@@ -9,6 +8,7 @@ import '../tools/tool_registry.dart';
 import '../widgets/block_view.dart';
 import '../widgets/styled.dart';
 import 'quiz_view.dart';
+import '../l10n/lang.dart';
 
 class LessonScreen extends StatelessWidget {
   final Level level;
@@ -48,10 +48,10 @@ class LessonScreen extends StatelessWidget {
                     boxShadow: s.glowOf(s.primary, blur: 12),
                   ),
                   labelStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontWeight: FontWeight.w700, fontSize: 13),
-                  tabs: const [
-                    Tab(text: 'Lý thuyết'),
-                    Tab(text: 'Thực hành'),
-                    Tab(text: 'Kiểm tra'),
+                  tabs: [
+                    Tab(text: tr('Lý thuyết')),
+                    Tab(text: tr('Thực hành')),
+                    Tab(text: tr('Kiểm tra')),
                   ],
                 ),
               ),
@@ -110,9 +110,9 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
               spacing: 8,
               runSpacing: 6,
               children: [
-                _Tag(widget.level.icon, '${s.label('Cấp')} ${levelIndex(widget.level) + 1} · ${widget.level.title}', c),
-                _Tag(Icons.schedule_rounded, '${l.minutes} phút', s.textMuted),
-                _Tag(Icons.quiz_rounded, '${l.quiz.length} câu hỏi', s.textMuted),
+                _Tag(widget.level.icon, '${s.label(tr('Cấp'))} ${levelIndex(widget.level) + 1} · ${widget.level.title}', c),
+                _Tag(Icons.schedule_rounded, tr('{0} phút', [l.minutes]), s.textMuted),
+                _Tag(Icons.quiz_rounded, tr('{0} câu hỏi', [l.quiz.length]), s.textMuted),
               ],
             ),
             const SizedBox(height: 12),
@@ -132,7 +132,7 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
                       Icon(Icons.flag_rounded, color: c, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        s.label('Mục tiêu bài học'),
+                        s.label(tr('Mục tiêu bài học')),
                         style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: s.ink(c)),
                       ),
                     ],
@@ -155,9 +155,9 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
             ),
             if (lessonGuides[l.id] case final g?) ...[
               const SizedBox(height: 12),
-              _GuideCard(Icons.emoji_objects_rounded, 'Hiểu nôm na', c, [Text(g.plain, style: tt.bodyLarge?.copyWith(height: 1.5))]),
+              _GuideCard(Icons.emoji_objects_rounded, tr('Hiểu nôm na'), c, [Text(g.plain, style: tt.bodyLarge?.copyWith(height: 1.5))]),
               const SizedBox(height: 12),
-              _GuideCard(Icons.translate_rounded, 'Từ mới trong bài', c, [
+              _GuideCard(Icons.translate_rounded, tr('Từ mới trong bài'), c, [
                 for (final (term, meaning) in g.terms)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -179,7 +179,7 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
             for (final b in l.theory) BlockView(b),
             if (lessonGuides[l.id] case final g?) ...[
               const SizedBox(height: 16),
-              _GuideCard(Icons.push_pin_rounded, 'Ghi nhớ', c, [
+              _GuideCard(Icons.push_pin_rounded, tr('Ghi nhớ'), c, [
                 for (final (i, r) in g.recap.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -199,7 +199,7 @@ class _TheoryTabState extends State<_TheoryTab> with AutomaticKeepAliveClientMix
                 if (!done) DefaultTabController.of(context).animateTo(1);
               },
               icon: Icon(done ? Icons.check_circle_rounded : Icons.done_all_rounded),
-              label: Text(done ? 'Đã học xong lý thuyết' : 'Hoàn thành lý thuyết → Thực hành'),
+              label: Text(done ? tr('Đã học xong lý thuyết') : tr('Hoàn thành lý thuyết → Thực hành')),
             ),
             const SizedBox(height: 10),
             NextLessonButton(l, primary: done),
@@ -221,10 +221,10 @@ class NextLessonButton extends StatelessWidget {
     final next = nextLesson(lesson);
     final String label;
     if (next == null) {
-      label = 'Bạn đã tới bài cuối. Quay về lộ trình';
+      label = tr('Bạn đã tới bài cuối. Quay về lộ trình');
     } else {
       final sameLevel = next.$1.lessons.any((e) => e.id == lesson.id);
-      label = sameLevel ? 'Bài tiếp theo: ${next.$2.title}' : 'Sang cấp ${next.$1.title}: ${next.$2.title}';
+      label = sameLevel ? tr('Bài tiếp theo: {0}', [next.$2.title]) : tr('Sang cấp {0}: {1}', [next.$1.title, next.$2.title]);
     }
     void go() => next == null
         ? Navigator.of(context).maybePop()
@@ -311,9 +311,11 @@ class _Tag extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(fontSize: 12, color: color == s.textMuted ? s.text : s.ink(color), fontWeight: FontWeight.w600),
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 12, color: color == s.textMuted ? s.text : s.ink(color), fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -343,7 +345,7 @@ class _PracticeTab extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: () => DefaultTabController.of(context).animateTo(2),
                   icon: const Icon(Icons.quiz_rounded),
-                  label: const Text('Làm bài kiểm tra'),
+                  label: Text(tr('Làm bài kiểm tra')),
                 ),
                 const SizedBox(height: 10),
                 NextLessonButton(lesson),
@@ -358,7 +360,7 @@ class _PracticeTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Làm ngay trong app (nút “Mở công cụ”) hoặc trên DAW của bạn, rồi đánh dấu hoàn thành.',
+                    tr('Làm ngay trong app (nút “Mở công cụ”) hoặc trên DAW của bạn, rồi đánh dấu hoàn thành.'),
                     style: tt.bodyMedium?.copyWith(color: s.textMuted, height: 1.45),
                   ),
                   const SizedBox(height: 10),
@@ -451,7 +453,7 @@ class _PracticeTab extends StatelessWidget {
                       children: [
                         Icon(Icons.emoji_flags_rounded, size: 18, color: s.tertiary),
                         const SizedBox(width: 8),
-                        Expanded(child: Text('Kết quả cần đạt: ${t.checkpoint}', style: const TextStyle(height: 1.4))),
+                        Expanded(child: Text(tr('Kết quả cần đạt: {0}', [t.checkpoint]), style: const TextStyle(height: 1.4))),
                       ],
                     ),
                   ),
@@ -467,12 +469,12 @@ class _PracticeTab extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: () => openTool(context, tool.id),
                         icon: Icon(tool.icon, size: 18),
-                        label: Text('Mở ${tool.name}'),
+                        label: Text(tr('Mở {0}', [tool.name])),
                       ),
                     OutlinedButton.icon(
                       onPressed: () => ProgressService.instance.setPracticeDone(lesson.id, idx, !done),
                       icon: Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: done ? green : null),
-                      label: Text(done ? 'Đã xong' : 'Đánh dấu xong'),
+                      label: Text(done ? tr('Đã xong') : tr('Đánh dấu xong')),
                     ),
                   ],
                 ),

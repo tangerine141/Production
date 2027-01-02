@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:music_production_academy/data/course_data.dart';
-import 'package:music_production_academy/data/lesson_guides.dart';
 import 'package:music_production_academy/models/course.dart';
 import 'package:music_production_academy/services/audio_service.dart';
 import 'package:music_production_academy/theme/app_style.dart';

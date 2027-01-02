@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/audio_service.dart';
 import '../services/dsp.dart';
 import '../services/progress_service.dart';
+import '../l10n/lang.dart';
 
 String fmtHz(double f) =>
     f >= 1000 ? '${(f / 1000).toStringAsFixed(f % 1000 == 0 ? 0 : 1)}k' : f.toStringAsFixed(f < 100 && f % 1 != 0 ? 1 : 0);
@@ -15,14 +16,14 @@ class EqTrainerTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
+    return DefaultTabController(
       length: 2,
       child: Column(
         children: [
           TabBar(
             tabs: [
-              Tab(text: 'Luyện tai'),
-              Tab(text: 'Đường cong EQ'),
+              Tab(text: tr('Luyện tai')),
+              Tab(text: tr('Đường cong EQ')),
             ],
           ),
           Expanded(child: TabBarView(children: [_EarTraining(), _CurveLab()])),
@@ -84,10 +85,11 @@ Float32List _sourceAudio(_Source s) {
 }
 
 class _Difficulty {
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final List<double> bands;
   final double gain;
-  const _Difficulty(this.name, this.bands, this.gain);
+  const _Difficulty(this._name, this.bands, this.gain);
 }
 
 const _levels = [
@@ -165,7 +167,7 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Một dải tần đã bị ${cut ? 'GIẢM' : 'TĂNG'} ${diff.gain.round()} dB. Nghe so sánh Gốc ↔ EQ rồi chọn dải đúng.',
+          tr('Một dải tần đã bị {0} {1} dB. Nghe so sánh Gốc ↔ EQ rồi chọn dải đúng.', [cut ? tr('GIẢM') : tr('TĂNG'), diff.gain.round()]),
           style: tt.bodyMedium,
         ),
         const SizedBox(height: 12),
@@ -191,20 +193,20 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           children: [
-            const Text('Nguồn: '),
+            Text(tr('Nguồn: ')),
             DropdownButton<_Source>(
               value: source,
-              items: const [
+              items: [
                 DropdownMenuItem(value: _Source.pink, child: Text('Pink noise')),
-                DropdownMenuItem(value: _Source.drums, child: Text('Vòng trống')),
-                DropdownMenuItem(value: _Source.music, child: Text('Hợp âm synth')),
+                DropdownMenuItem(value: _Source.drums, child: Text(tr('Vòng trống'))),
+                DropdownMenuItem(value: _Source.music, child: Text(tr('Hợp âm synth'))),
               ],
               onChanged: (v) => setState(() {
                 source = v!;
                 _dry = null;
               }),
             ),
-            const Text('Chế độ cắt'),
+            Text(tr('Chế độ cắt')),
             Switch(value: cut, onChanged: (v) => setState(() => cut = v)),
           ],
         ),
@@ -212,14 +214,14 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(onPressed: _playDry, icon: const Icon(Icons.graphic_eq), label: const Text('Gốc (Flat)')),
+              child: OutlinedButton.icon(onPressed: _playDry, icon: const Icon(Icons.graphic_eq), label: Text(tr('Gốc (Flat)'))),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: FilledButton.tonalIcon(
                 onPressed: target == null ? null : _playEq,
                 icon: const Icon(Icons.equalizer),
-                label: const Text('Có EQ'),
+                label: Text(tr('Có EQ')),
               ),
             ),
           ],
@@ -228,7 +230,7 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
         FilledButton.icon(
           onPressed: _newQuestion,
           icon: const Icon(Icons.casino),
-          label: Text(target == null ? 'Bắt đầu' : 'Câu tiếp theo'),
+          label: Text(target == null ? tr('Bắt đầu') : tr('Câu tiếp theo')),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -265,17 +267,23 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
               padding: const EdgeInsets.all(12),
               child: Text(
                 answered == target
-                    ? 'Chính xác! ${fmtHz(diff.bands[target!])}Hz — ${_describe(diff.bands[target!])}'
-                    : 'Chưa đúng. Đáp án: ${fmtHz(diff.bands[target!])}Hz — ${_describe(diff.bands[target!])}. Nghe lại “Có EQ” để ghi nhớ.',
+                    ? tr('Chính xác! {0}Hz — {1}', [fmtHz(diff.bands[target!]), _describe(diff.bands[target!])])
+                    : tr('Chưa đúng. Đáp án: {0}Hz — {1}. Nghe lại “Có EQ” để ghi nhớ.', [
+                        fmtHz(diff.bands[target!]),
+                        _describe(diff.bands[target!]),
+                      ]),
               ),
             ),
           ),
         const SizedBox(height: 8),
-        Text('Điểm phiên này: $correct / $total${total > 0 ? '  (${(correct * 100 / total).round()}%)' : ''}', style: tt.titleMedium),
-        Text('Kỷ lục (sau ≥ 10 câu): $best%', style: tt.bodySmall),
+        Text(
+          tr('Điểm phiên này: {0} / {1}{2}', [correct, total, total > 0 ? '  (${(correct * 100 / total).round()}%)' : '']),
+          style: tt.titleMedium,
+        ),
+        Text(tr('Kỷ lục (sau ≥ 10 câu): {0}%', [best]), style: tt.bodySmall),
         const SizedBox(height: 16),
         Text(
-          'Mẹo: tần số thấp nghe “ù, ầm”; 250–500 Hz “đục, hộp”; 1 kHz “mũi, điện thoại”; 2–4 kHz “chói, gần”; 8 kHz+ “xì, sáng”.',
+          tr('Mẹo: tần số thấp nghe “ù, ầm”; 250–500 Hz “đục, hộp”; 1 kHz “mũi, điện thoại”; 2–4 kHz “chói, gần”; 8 kHz+ “xì, sáng”.'),
           style: tt.bodySmall,
         ),
       ],
@@ -284,12 +292,12 @@ class _EarTrainingState extends State<_EarTraining> with AutomaticKeepAliveClien
 
   String _describe(double f) {
     if (f < 60) return 'sub, rung';
-    if (f < 200) return 'bass, ấm, ù';
-    if (f < 600) return 'đục, “hộp”';
-    if (f < 1500) return 'mũi, “điện thoại”';
-    if (f < 5000) return 'chói, rõ, gần';
-    if (f < 10000) return 'sáng, xì';
-    return 'air, lấp lánh';
+    if (f < 200) return tr('bass, ấm, ù');
+    if (f < 600) return tr('đục, “hộp”');
+    if (f < 1500) return tr('mũi, “điện thoại”');
+    if (f < 5000) return tr('chói, rõ, gần');
+    if (f < 10000) return tr('sáng, xì');
+    return tr('air, lấp lánh');
   }
 }
 
@@ -354,7 +362,7 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
           ),
         ),
         const SizedBox(height: 12),
-        Text('Tần số: ${fmtHz(freq)} Hz'),
+        Text(tr('Tần số: {0} Hz', [fmtHz(freq)])),
         Slider(min: math.log(20) / math.ln10, max: math.log(20000) / math.ln10, value: logF, onChanged: (v) => setState(() => logF = v)),
         if (type == _FType.bell) ...[
           Text('Gain: ${gain.toStringAsFixed(1)} dB'),
@@ -367,7 +375,7 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(onPressed: () => AudioService.instance.playOnce(noise), child: const Text('Nghe gốc')),
+              child: OutlinedButton(onPressed: () => AudioService.instance.playOnce(noise), child: Text(tr('Nghe gốc'))),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -377,15 +385,16 @@ class _CurveLabState extends State<_CurveLab> with AutomaticKeepAliveClientMixin
                   _filter().processBuffer(f);
                   AudioService.instance.playOnce(f);
                 },
-                child: const Text('Nghe qua EQ'),
+                child: Text(tr('Nghe qua EQ')),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         Text(
-          'Q cao = dải hẹp (cắt phẫu thuật). Q thấp = dải rộng (tô màu tự nhiên). '
-          'Với HPF/LPF, Q > 0.707 tạo đỉnh cộng hưởng gần điểm cắt.',
+          tr(
+            'Q cao = dải hẹp (cắt phẫu thuật). Q thấp = dải rộng (tô màu tự nhiên). Với HPF/LPF, Q > 0.707 tạo đỉnh cộng hưởng gần điểm cắt.',
+          ),
           style: tt.bodySmall,
         ),
       ],

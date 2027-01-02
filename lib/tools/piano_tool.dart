@@ -6,6 +6,7 @@ import '../services/audio_service.dart';
 import '../services/dsp.dart';
 import '../services/music_theory.dart';
 import '../widgets/piano_keyboard.dart';
+import '../l10n/lang.dart';
 
 class PianoTool extends StatefulWidget {
   const PianoTool({super.key});
@@ -55,7 +56,7 @@ class _PianoToolState extends State<PianoTool> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: last == null
-                ? const Text('Chạm vào phím đàn để nghe nốt và xem tần số.')
+                ? Text(tr('Chạm vào phím đàn để nghe nốt và xem tần số.'))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -67,20 +68,24 @@ class _PianoToolState extends State<PianoTool> {
                             style: tt.displaySmall?.copyWith(fontWeight: FontWeight.bold, color: cs.primary),
                           ),
                           const SizedBox(width: 12),
-                          Text('(${solfege[last! % 12]})', style: tt.titleMedium),
+                          Text('(${tr(solfege[last! % 12])})', style: tt.titleMedium),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('Tần số: ${midiToFreq(last!).toStringAsFixed(2)} Hz', style: tt.titleMedium),
-                      Text('MIDI: $last  ·  Bước sóng ≈ ${(343 / midiToFreq(last!)).toStringAsFixed(2)} m'),
+                      Text(tr('Tần số: {0} Hz', [midiToFreq(last!).toStringAsFixed(2)]), style: tt.titleMedium),
+                      Text(tr('MIDI: {0}  ·  Bước sóng ≈ {1} m', [last, (343 / midiToFreq(last!)).toStringAsFixed(2)])),
                       if (prev != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Từ ${midiName(prev!)} → ${midiName(last!)}: ${(last! - prev!).abs()} bán cung'
-                          '${(last! - prev!).abs() <= 12 ? ' · ${intervalNames[(last! - prev!).abs()]}' : ''}',
+                          tr('Từ {0} → {1}: {2} bán cung{3}', [
+                            midiName(prev!),
+                            midiName(last!),
+                            (last! - prev!).abs(),
+                            (last! - prev!).abs() <= 12 ? ' · ${tr(intervalNames[(last! - prev!).abs()]!)}' : '',
+                          ]),
                           style: tt.bodyMedium?.copyWith(color: cs.tertiary),
                         ),
-                        Text('Tỉ lệ tần số: ${(midiToFreq(last!) / midiToFreq(prev!)).toStringAsFixed(3)}', style: tt.bodySmall),
+                        Text(tr('Tỉ lệ tần số: {0}', [(midiToFreq(last!) / midiToFreq(prev!)).toStringAsFixed(3)]), style: tt.bodySmall),
                       ],
                     ],
                   ),
@@ -92,7 +97,7 @@ class _PianoToolState extends State<PianoTool> {
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text('Quãng tám: '),
+            Text(tr('Quãng tám: ')),
             IconButton(onPressed: octave > 0 ? () => setState(() => octave--) : null, icon: const Icon(Icons.chevron_left)),
             Text('C$octave – C${octave + 2}', style: tt.titleMedium),
             IconButton(onPressed: octave < 6 ? () => setState(() => octave++) : null, icon: const Icon(Icons.chevron_right)),
@@ -106,13 +111,12 @@ class _PianoToolState extends State<PianoTool> {
           onSelectionChanged: (s) => setState(() => wave = s.first),
         ),
         const SizedBox(height: 16),
-        Text('Ghi nhớ', style: tt.titleMedium),
+        Text(tr('Ghi nhớ'), style: tt.titleMedium),
         const SizedBox(height: 4),
-        const Text(
-          '• A4 = 440 Hz là chuẩn lên dây.\n'
-          '• Mỗi bán cung nhân tần số với 2^(1/12) ≈ 1.0595.\n'
-          '• Lên một quãng tám = nhân đôi tần số.\n'
-          '• Loa điện thoại thường không phát được dưới ~100–150 Hz: thử nghe C1–C2 trên điện thoại và tai nghe để so sánh.',
+        Text(
+          tr(
+            '• A4 = 440 Hz là chuẩn lên dây.\n• Mỗi bán cung nhân tần số với 2^(1/12) ≈ 1.0595.\n• Lên một quãng tám = nhân đôi tần số.\n• Loa điện thoại thường không phát được dưới ~100–150 Hz: thử nghe C1–C2 trên điện thoại và tai nghe để so sánh.',
+          ),
         ),
       ],
     );

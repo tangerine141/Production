@@ -1,4 +1,4 @@
-import '../models/course.dart';
+import '../../models/course.dart';
 
 /// Lộ trình học: thứ tự ở đây quyết định thứ tự bài trong app.
 /// Mỗi chương dựa trên kiến thức của các chương trước nó.

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
+import '../l10n/lang.dart';
 
 /// Hiện thông báo nhỏ “+20 XP” mỗi khi người học nhận XP,
 /// và chúc mừng khi đạt mục tiêu ngày.
@@ -34,7 +35,9 @@ class _XpToastState extends State<XpToast> {
     final p = ProgressService.instance;
     final s = context.style;
     final justMetGoal = p.goalMetToday && p.todayXp - amount < p.dailyGoal;
-    final text = justMetGoal ? '🎉 Đạt mục tiêu ngày! Chuỗi ${p.streak} ngày 🔥' : '+$amount XP  ·  Hôm nay ${p.todayXp}/${p.dailyGoal}';
+    final text = justMetGoal
+        ? tr('🎉 Đạt mục tiêu ngày! Chuỗi {0} ngày 🔥', [p.streak])
+        : tr('+{0} XP  ·  Hôm nay {1}/{2}', [amount, p.todayXp, p.dailyGoal]);
     m
       ..removeCurrentSnackBar()
       ..showSnackBar(

@@ -8,6 +8,7 @@ import '../widgets/styled.dart';
 import 'lesson_screen.dart';
 import 'level_screen.dart';
 import 'style_picker_screen.dart';
+import '../l10n/lang.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -31,22 +32,22 @@ class ProgressScreen extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
               children: [
-                Text('Tiến độ của bạn', style: tt.headlineSmall),
+                Text(tr('Tiến độ của bạn'), style: tt.headlineSmall),
                 const SizedBox(height: 16),
                 _XpPanel(p: p),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _stat(context, Icons.menu_book_rounded, s.primary, '$theory/${lessons.length}', 'Lý thuyết'),
+                    _stat(context, Icons.menu_book_rounded, s.primary, '$theory/${lessons.length}', tr('Lý thuyết')),
                     const SizedBox(width: 10),
-                    _stat(context, Icons.build_rounded, s.secondary, '$practice/$practiceTotal', 'Bài tập'),
+                    _stat(context, Icons.build_rounded, s.secondary, '$practice/$practiceTotal', tr('Bài tập')),
                     const SizedBox(width: 10),
-                    _stat(context, Icons.emoji_events_rounded, s.tertiary, '$quizPassed/${lessons.length}', 'Quiz đạt'),
+                    _stat(context, Icons.emoji_events_rounded, s.tertiary, '$quizPassed/${lessons.length}', tr('Quiz đạt')),
                   ],
                 ),
                 for (var li = 0; li < allLevels.length; li++) ...[
                   SectionTitle(
-                    'Cấp ${li + 1} · ${allLevels[li].title}',
+                    tr('Cấp {0} · {1}', [li + 1, allLevels[li].title]),
                     trailing: Text(
                       '${(levelProgress(allLevels[li]) * 100).round()}%',
                       style: TextStyle(color: s.levelColor(li), fontWeight: FontWeight.w800),
@@ -79,18 +80,18 @@ class ProgressScreen extends StatelessWidget {
                           ListTile(
                             dense: true,
                             leading: Icon(Icons.workspace_premium_rounded, color: s.levelColor(li)),
-                            title: Text('Thi tổng kết: ${p.quizBest('exam_${allLevels[li].id}')}%'),
+                            title: Text(tr('Thi tổng kết: {0}%', [p.quizBest('exam_${allLevels[li].id}')])),
                           ),
                       ],
                     ),
                   ),
                 ],
-                const SectionTitle('Kỷ lục Luyện tai EQ'),
+                SectionTitle(tr('Kỷ lục Luyện tai EQ')),
                 StyledCard(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      for (final (i, n) in [(0, 'Dễ'), (1, 'Thường'), (2, 'Khó')])
+                      for (final (i, n) in [(0, tr('Dễ')), (1, tr('Thường')), (2, tr('Khó'))])
                         Column(
                           children: [
                             Text('${p.toolBest('eq_trainer_$i')}%', style: tt.titleLarge),
@@ -100,7 +101,7 @@ class ProgressScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SectionTitle('Cài đặt'),
+                SectionTitle(tr('Cài đặt')),
                 StyledCard(
                   padding: EdgeInsets.zero,
                   child: Column(
@@ -113,7 +114,7 @@ class ProgressScreen extends StatelessWidget {
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.palette_outlined),
-                        title: const Text('Giao diện'),
+                        title: Text(tr('Giao diện')),
                         subtitle: Text(s.name),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StylePickerScreen())),
@@ -121,16 +122,16 @@ class ProgressScreen extends StatelessWidget {
                       const Divider(height: 1),
                       ListTile(
                         leading: Icon(Icons.restart_alt_rounded, color: Theme.of(context).colorScheme.error),
-                        title: Text('Đặt lại tiến độ', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        title: Text(tr('Đặt lại tiến độ'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         onTap: () async {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
-                              title: const Text('Xóa toàn bộ tiến độ?'),
-                              content: const Text('Thao tác này không thể hoàn tác.'),
+                              title: Text(tr('Xóa toàn bộ tiến độ?')),
+                              content: Text(tr('Thao tác này không thể hoàn tác.')),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-                                FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa')),
+                                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Hủy'))),
+                                FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Xóa'))),
                               ],
                             ),
                           );
@@ -203,7 +204,9 @@ class _XpPanel extends StatelessWidget {
                   children: [
                     Text(p.rank.title, style: tt.titleLarge),
                     Text(
-                      p.nextRank == null ? 'Danh hiệu cao nhất!' : 'Còn ${p.nextRank!.minXp - p.totalXp} XP để lên ${p.nextRank!.title}',
+                      p.nextRank == null
+                          ? tr('Danh hiệu cao nhất!')
+                          : tr('Còn {0} XP để lên {1}', [p.nextRank!.minXp - p.totalXp, p.nextRank!.title]),
                       style: tt.bodySmall?.copyWith(color: s.textMuted),
                     ),
                   ],
@@ -216,13 +219,13 @@ class _XpPanel extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              fig('${p.totalXp}', 'Tổng XP', Icons.bolt_rounded, s.primary),
-              fig('${p.streak}', 'Chuỗi hiện tại', Icons.local_fire_department_rounded, s.tertiary),
-              fig('${p.bestStreak}', 'Kỷ lục chuỗi', Icons.military_tech_rounded, s.secondary),
+              fig('${p.totalXp}', tr('Tổng XP'), Icons.bolt_rounded, s.primary),
+              fig('${p.streak}', tr('Chuỗi hiện tại'), Icons.local_fire_department_rounded, s.tertiary),
+              fig('${p.bestStreak}', tr('Kỷ lục chuỗi'), Icons.military_tech_rounded, s.secondary),
             ],
           ),
           const SizedBox(height: 16),
-          Text('XP 14 ngày qua', style: tt.labelLarge),
+          Text(tr('XP 14 ngày qua'), style: tt.labelLarge),
           const SizedBox(height: 8),
           SizedBox(
             height: 92,
@@ -283,11 +286,11 @@ class _GoalSetting extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.flag_outlined),
               SizedBox(width: 16),
-              Text('Mục tiêu mỗi ngày', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(tr('Mục tiêu mỗi ngày'), style: TextStyle(fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 10),
@@ -299,7 +302,7 @@ class _GoalSetting extends StatelessWidget {
                 for (final (xp, name) in goals)
                   ButtonSegment(
                     value: xp,
-                    label: Text('$name\n$xp XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
+                    label: Text('${tr(name)}\n$xp XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
                   ),
               ],
               selected: {p.dailyGoal},
@@ -323,37 +326,37 @@ class _ReminderSetting extends StatelessWidget {
       builder: (context, _) {
         final time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
         if (!ReminderService.supported) {
-          return const ListTile(
+          return ListTile(
             leading: Icon(Icons.notifications_off_outlined),
-            title: Text('Nhắc học hằng ngày'),
-            subtitle: Text('Có trên ứng dụng Android/iOS'),
+            title: Text(tr('Nhắc học hằng ngày')),
+            subtitle: Text(tr('Có trên ứng dụng Android/iOS')),
           );
         }
         return Column(
           children: [
             SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined),
-              title: const Text('Nhắc học hằng ngày'),
-              subtitle: Text(r.enabled ? 'Lúc $time · bỏ qua nếu hôm nay đã học' : 'Tắt'),
+              title: Text(tr('Nhắc học hằng ngày')),
+              subtitle: Text(r.enabled ? tr('Lúc {0} · bỏ qua nếu hôm nay đã học', [time]) : tr('Tắt')),
               value: r.enabled,
               onChanged: (v) async {
                 final ok = await r.setEnabled(v);
                 if (!ok && context.mounted) {
                   ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('Chưa được cấp quyền thông báo. Hãy bật trong Cài đặt của máy.')));
+                      .showSnackBar(SnackBar(content: Text(tr('Chưa được cấp quyền thông báo. Hãy bật trong Cài đặt của máy.'))));
                 }
               },
             ),
             if (r.enabled)
               ListTile(
                 leading: const SizedBox(width: 24),
-                title: const Text('Giờ nhắc'),
+                title: Text(tr('Giờ nhắc')),
                 trailing: Text(time, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 onTap: () async {
                   final t = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay(hour: r.hour, minute: r.minute),
-                    helpText: 'Chọn giờ nhắc học',
+                    helpText: tr('Chọn giờ nhắc học'),
                   );
                   if (t != null) await r.setTime(t.hour, t.minute);
                 },

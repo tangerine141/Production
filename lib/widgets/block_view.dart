@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/course.dart';
 import '../theme/app_style.dart';
 import 'figures.dart';
+import '../l10n/lang.dart';
 
 class BlockView extends StatelessWidget {
   final Block block;
@@ -74,9 +75,9 @@ class BlockView extends StatelessWidget {
           ),
         );
       case Tip(:final text):
-        return _callout(context, Icons.lightbulb_rounded, 'Mẹo', text, Colors.amber);
+        return _callout(context, Icons.lightbulb_rounded, tr('Mẹo'), text, Colors.amber);
       case Warn(:final text):
-        return _callout(context, Icons.warning_amber_rounded, 'Lưu ý', text, Colors.redAccent);
+        return _callout(context, Icons.warning_amber_rounded, tr('Lưu ý'), text, Colors.redAccent);
       case Example(:final title, :final text):
         return _callout(context, Icons.headphones_rounded, title, text, Colors.lightBlueAccent);
       case Formula(:final text, :final caption):

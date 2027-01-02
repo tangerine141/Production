@@ -1,6 +1,6 @@
 # Production Academy 🎛️
 
-Ứng dụng Flutter dạy **Music Production** bài bản — từ con số 0 đến trình độ chuyên nghiệp, có **lý thuyết**, **thực hành** (công cụ tương tác có âm thanh thật) và **kiểm tra**.
+Ứng dụng Flutter dạy **Music Production** bài bản — từ con số 0 đến trình độ chuyên nghiệp, có **lý thuyết**, **thực hành** (công cụ tương tác có âm thanh thật) và **kiểm tra**. Có hai ngôn ngữ **Tiếng Việt** và **English**, đổi bằng nút `VI`/`EN` ở trang chủ hoặc trong màn Giao diện; tiến độ học dùng chung cho cả hai.
 
 ## Lộ trình (43 bài · 3 cấp độ)
 
@@ -43,7 +43,7 @@ Mỗi bài gồm:
   - **Kênh hợp âm**: chọn giọng (12 nốt, trưởng/thứ, hợp âm 7), vòng 1–4 hợp âm (mỗi hợp âm 1 ô nhịp), 5 kiểu nhịp đánh, 4 tiếng (Keys, Pad, Pluck, Stab). **Gợi ý vòng hợp âm theo giọng** (Pop 4 hợp âm, Royal road, ii–V–I, Epic, Trap tối, Lofi…) – nghe thử trước rồi bấm để dùng.
   - **Kênh giai điệu**: lưới 10 nốt trong âm giai (Bell, Saw lead, Flute, Pluck), nút **gợi ý giai điệu** (phách mạnh rơi vào nốt hợp âm).
   - **Nhiều pattern (A–D)**: nhân bản để tạo biến thể; 8 preset thể loại có sẵn hợp âm + giai điệu.
-  - **Chế độ Bài hát**: ghép đoạn Intro/Verse/Chorus/Drop… – mỗi đoạn chọn pattern, số ô nhịp và **lớp nhạc cụ** (trống/bass/hợp âm/giai điệu); dựng nhanh từ mẫu của **Bố cục bài hát** (hoặc bấm “Dựng bài này trong Beat Studio” ngay trong công cụ đó); timeline + thời lượng.
+  - **Chế độ Bài hát**: ghép đoạn Intro/Verse/Chorus/Drop… – mỗi đoạn chọn pattern, số ô nhịp và **lớp nhạc cụ** (trống/bass/hợp âm/giai điệu); dựng nhanh từ mẫu của **Bố cục bài hát** (hoặc bấm “Dựng bài này trong Beat Studio” ngay trong công cụ đó); timeline + thời lượng. Chạm một đoạn để **chọn / nhảy tới**, thanh phát cố định dưới cùng có **đoạn trước/sau** và **lặp riêng đoạn**; **Sửa pattern** mở đúng lưới của đoạn đó (tách riêng nếu không muốn ảnh hưởng đoạn khác); giữ ⠿ để kéo đổi thứ tự.
   - **Hiệu ứng (FX)**: **sidechain** (bass + hợp âm “nhún” theo kick, có đồ thị đường âm lượng), **reverb** cho giai điệu/hợp âm, **delay** theo nhịp (1/8, 1/8 chấm, 1/4 – hiện ra ms theo BPM); gói nhanh Khô / Vừa / Club-EDM / Không gian; mỗi preset thể loại có FX riêng.
   - **Automation theo đoạn**: Lọc mở dần (low-pass 250 Hz → 18 kHz), Lọc đóng dần, Cắt trầm dần (high-pass lên 1 kHz) + **Riser** noise ở 4 ô nhịp cuối; mẫu bố cục tự gán (Intro/Build-up mở lọc, Build-up có riser, Outro đóng lọc). Khi xuất MIDI, automation thành **CC74**, reverb thành **CC91**.
   - **Mixer** 4 kênh nhạc cụ + trống; **lưu beat**, **xuất WAV** (pattern hoặc cả bài) và **xuất MIDI** 4 track (trống GM kênh 10, bass, hợp âm, giai điệu) để mở trong DAW.
@@ -92,7 +92,7 @@ Font (đều hỗ trợ đầy đủ tiếng Việt, giấy phép SIL Open Font 
 flutter pub get
 flutter run            # Android / iOS
 flutter run -d chrome  # Web
-flutter test           # 175 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối
+flutter test           # 186 kiểm thử: dữ liệu, hình minh hoạ, hướng dẫn dòng nhạc, âm thanh (DSP), XP/streak, nhắc học, hợp âm/giai điệu/bài hát, FX & automation, xuất WAV/MIDI, giao diện sáng/tối, bản tiếng Anh
 AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV mẫu để nghe thử
 ```
 
@@ -100,8 +100,9 @@ AUDIO_SAMPLE_DIR=/tmp/wav flutter test test/audio_test.dart   # xuất file WAV 
 
 ```
 lib/
-  data/         Nội dung khóa học (level_basic/advanced/expert.dart) + từ điển + progressions (vòng hợp âm gợi ý)
-                + genres/ (40 hướng dẫn dòng nhạc kèm beat mẫu)
+  data/         vi/ và en/: nội dung khóa học (level_basic/advanced/expert.dart), từ điển, progressions (vòng hợp âm gợi ý),
+                genres/ (40 hướng dẫn dòng nhạc kèm beat mẫu). course_data.dart, progressions.dart, genres/genres.dart chọn theo ngôn ngữ
+  l10n/         lang.dart (ngôn ngữ, hàm tr()) + en_ui.dart (câu giao diện tiếng Anh)
   models/       Level, Lesson, Block (lý thuyết), PracticeTask, QuizQuestion, Beat (Pattern, SongSection), GenreGuide (BeatRecipe)
   services/     dsp.dart (synth, trống, biquad EQ, reverb, delay, WAV), beat_engine (bass/hợp âm/giai điệu, dựng bài, WAV/MIDI), beat_store,
                 progress_service (XP, streak), reminder_service, file_share, audio_service, music_theory
@@ -110,4 +111,6 @@ lib/
   widgets/      Bàn phím piano, hiển thị khối lý thuyết, figures.dart (hình minh hoạ vẽ bằng CustomPainter)
 ```
 
-Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/` (bài 7–12 nằm ở `lessons_*_more.dart`). Thêm hình: chèn `Fig(EqFig([...]), 'chú thích')` vào `theory` (xem các loại trong `lib/models/figure.dart`). Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `arrange`, `checklist`, `piano`, `tempo`, `loudness`, `freq_chart`).
+Thêm bài học mới: thêm một `Lesson(...)` vào file cấp độ tương ứng trong `lib/data/vi/` (bài 7–12 nằm ở `lessons_*_more.dart`) **và bản tiếng Anh cùng id trong `lib/data/en/`**. Thêm hình: chèn `Fig(EqFig([...]), 'chú thích')` vào `theory` (xem các loại trong `lib/models/figure.dart`). Một bài tập có thể mở công cụ trong app qua `toolId` (`sequencer`, `synth`, `eq_trainer`, `compressor`, `chords`, `arrange`, `checklist`, `piano`, `tempo`, `loudness`, `freq_chart`).
+
+Chữ trên giao diện viết dạng `tr('câu tiếng Việt')`, chỗ chèn số/tên dùng `{0}`, `{1}`; thêm câu mới thì thêm bản dịch vào `lib/l10n/en_ui.dart` (kiểm thử `test/i18n_test.dart` sẽ báo nếu thiếu).

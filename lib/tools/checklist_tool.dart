@@ -3,19 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/app_style.dart';
 import '../widgets/styled.dart';
+import '../l10n/lang.dart';
 
 class CheckItem {
   final String id;
-  final String title;
-  final String detail;
-  const CheckItem(this.id, this.title, this.detail);
+  final String _title;
+  final String _detail;
+  String get title => tr(_title);
+  String get detail => tr(_detail);
+  const CheckItem(this.id, this._title, this._detail);
 }
 
 class CheckGroup {
-  final String title;
+  final String _title;
+  String get title => tr(_title);
   final IconData icon;
   final List<CheckItem> items;
-  const CheckGroup(this.title, this.icon, this.items);
+  const CheckGroup(this._title, this.icon, this.items);
 }
 
 const mixChecklist = [
@@ -161,13 +165,13 @@ class _ChecklistToolState extends State<ChecklistTool> {
               Expanded(
                 child: Text(
                   n == all.length
-                      ? 'Tuyệt! ${master ? 'Bản master' : 'Bản mix'} đã qua mọi bước kiểm tra 🎉'
-                      : 'Tick từng bước khi làm. Chạm vào mục để xem giải thích.',
+                      ? tr('Tuyệt! {0} đã qua mọi bước kiểm tra 🎉', [master ? tr('Bản master') : tr('Bản mix')])
+                      : tr('Tick từng bước khi làm. Chạm vào mục để xem giải thích.'),
                   style: tt.bodyMedium,
                 ),
               ),
               IconButton(
-                tooltip: 'Bắt đầu bài mới',
+                tooltip: tr('Bắt đầu bài mới'),
                 onPressed: () {
                   setState(() => done.removeAll(all.map((e) => e.id)));
                   _persist();
@@ -203,7 +207,7 @@ class _ChecklistToolState extends State<ChecklistTool> {
                           ),
                         ),
                         secondary: IconButton(
-                          tooltip: 'Giải thích',
+                          tooltip: tr('Giải thích'),
                           icon: Icon(expanded.contains(it.id) ? Icons.expand_less_rounded : Icons.info_outline_rounded, color: s.textMuted),
                           onPressed: () => setState(() => expanded.contains(it.id) ? expanded.remove(it.id) : expanded.add(it.id)),
                         ),

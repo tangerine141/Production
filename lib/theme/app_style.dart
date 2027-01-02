@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/lang.dart';
+
 enum AppStyleId { light, paper, mint, pastel, swiss }
 
 /// Các “design token” ngoài ColorScheme: nền, thẻ, hero, font tiêu đề…
@@ -9,7 +11,8 @@ enum AppStyleId { light, paper, mint, pastel, swiss }
 class StyleTokens extends ThemeExtension<StyleTokens> {
   final AppStyleId id;
   final String name;
-  final String tagline;
+  final String _tagline;
+  String get tagline => tr(_tagline);
   final Brightness brightness;
   final Color primary;
   final Color secondary;
@@ -33,7 +36,7 @@ class StyleTokens extends ThemeExtension<StyleTokens> {
   const StyleTokens({
     required this.id,
     required this.name,
-    required this.tagline,
+    required this._tagline,
     required this.brightness,
     required this.primary,
     required this.secondary,

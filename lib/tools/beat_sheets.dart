@@ -6,6 +6,7 @@ import '../services/beat_store.dart';
 import '../services/file_share.dart';
 import '../services/music_theory.dart';
 import '../theme/app_style.dart';
+import '../l10n/lang.dart';
 
 /// Danh sách “Beat của tôi”.
 class BeatLibrary extends StatelessWidget {
@@ -28,13 +29,13 @@ class BeatLibrary extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Beat của tôi', style: tt.titleLarge),
+                child: Text(tr('Beat của tôi'), style: tt.titleLarge),
               ),
               if (beats.isEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                   child: Text(
-                    'Chưa có beat nào. Bấm “Lưu” để cất beat bạn đang làm vào đây.',
+                    tr('Chưa có beat nào. Bấm “Lưu” để cất beat bạn đang làm vào đây.'),
                     style: tt.bodyMedium?.copyWith(color: s.textMuted),
                   ),
                 )
@@ -52,21 +53,21 @@ class BeatLibrary extends StatelessWidget {
                           ),
                           title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
-                            '${b.bpm.round()} BPM · ${noteNames[b.keyRoot]} ${b.minor ? 'thứ' : 'trưởng'} · '
-                            '${b.patterns.length} pattern${b.song.isEmpty ? '' : ' · ${b.songBars} ô nhịp'}',
+                            '${b.bpm.round()} BPM · ${noteNames[b.keyRoot]} ${b.minor ? tr('thứ') : tr('trưởng')} · '
+                            '${b.patterns.length} pattern${isEn && b.patterns.length != 1 ? 's' : ''}${b.song.isEmpty ? '' : tr(' · {0} ô nhịp', [b.songBars])}',
                           ),
                           onTap: () => onOpen(b),
                           trailing: IconButton(
-                            tooltip: 'Xóa ${b.name}',
+                            tooltip: tr('Xóa {0}', [b.name]),
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () async {
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (c) => AlertDialog(
-                                  title: Text('Xóa “${b.name}”?'),
+                                  title: Text(tr('Xóa “{0}”?', [b.name])),
                                   actions: [
-                                    TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-                                    FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa')),
+                                    TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Hủy'))),
+                                    FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Xóa'))),
                                   ],
                                 ),
                               );
@@ -113,7 +114,7 @@ class _ExportSheetState extends State<ExportSheet> {
     Navigator.pop(context);
     messenger
       ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(ok ? 'Đã xuất $name' : 'Không xuất được file trên thiết bị này')));
+      ..showSnackBar(SnackBar(content: Text(ok ? tr('Đã xuất {0}', [name]) : tr('Không xuất được file trên thiết bị này'))));
   }
 
   @override
@@ -131,7 +132,7 @@ class _ExportSheetState extends State<ExportSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Xuất beat', style: tt.titleLarge),
+            Text(tr('Xuất beat'), style: tt.titleLarge),
             const SizedBox(height: 12),
             if (hasSong) ...[
               SizedBox(
@@ -140,7 +141,7 @@ class _ExportSheetState extends State<ExportSheet> {
                   showSelectedIcon: false,
                   segments: [
                     ButtonSegment(value: false, label: Text('Pattern ${b.pattern.name}')),
-                    const ButtonSegment(value: true, label: Text('Cả bài')),
+                    ButtonSegment(value: true, label: Text(tr('Cả bài'))),
                   ],
                   selected: {song},
                   onSelectionChanged: (v) => setState(() => song = v.first),
@@ -153,10 +154,10 @@ class _ExportSheetState extends State<ExportSheet> {
                 width: double.infinity,
                 child: SegmentedButton<int>(
                   showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 1, label: Text('1 ô nhịp')),
-                    ButtonSegment(value: 4, label: Text('4 ô nhịp')),
-                    ButtonSegment(value: 8, label: Text('8 ô nhịp')),
+                  segments: [
+                    ButtonSegment(value: 1, label: Text(tr('1 ô nhịp'))),
+                    ButtonSegment(value: 4, label: Text(tr('4 ô nhịp'))),
+                    ButtonSegment(value: 8, label: Text(tr('8 ô nhịp'))),
                   ],
                   selected: {bars},
                   onSelectionChanged: (v) => setState(() => bars = v.first),
@@ -165,22 +166,22 @@ class _ExportSheetState extends State<ExportSheet> {
             const SizedBox(height: 6),
             Text(
               song
-                  ? 'Cả bài: ${b.song.length} đoạn, ${b.songBars} ô nhịp ≈ ${_fmt(sec)}.'
-                  : 'Độ dài: $bars ô nhịp ≈ ${sec.toStringAsFixed(1)} giây — lặp liền mạch.',
+                  ? tr('Cả bài: {0} đoạn, {1} ô nhịp ≈ {2}.', [b.song.length, b.songBars, _fmt(sec)])
+                  : tr('Độ dài: {0} ô nhịp ≈ {1} giây — lặp liền mạch.', [bars, sec.toStringAsFixed(1)]),
               style: tt.bodySmall?.copyWith(color: s.textMuted),
             ),
             const SizedBox(height: 14),
             _option(
               icon: Icons.graphic_eq_rounded,
-              title: 'WAV – file âm thanh',
-              subtitle: '44.1 kHz/16-bit. Nghe ngay, gửi bạn bè, kéo vào DAW.',
+              title: tr('WAV – file âm thanh'),
+              subtitle: tr('44.1 kHz/16-bit. Nghe ngay, gửi bạn bè, kéo vào DAW.'),
               onTap: busy ? null : () => _do(false),
             ),
             const SizedBox(height: 10),
             _option(
               icon: Icons.piano_rounded,
-              title: 'MIDI – nốt nhạc cho DAW',
-              subtitle: '4 track: trống (kênh 10), bass, hợp âm, giai điệu. Mở trong FL Studio, Ableton, Logic… để thay tiếng.',
+              title: tr('MIDI – nốt nhạc cho DAW'),
+              subtitle: tr('4 track: trống (kênh 10), bass, hợp âm, giai điệu. Mở trong FL Studio, Ableton, Logic… để thay tiếng.'),
               onTap: busy ? null : () => _do(true),
             ),
             if (busy) ...[const SizedBox(height: 12), const LinearProgressIndicator()],

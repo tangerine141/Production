@@ -1,0 +1,998 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../models/course.dart';
+import 'lessons_projects.dart';
+import 'lessons_advanced_more.dart';
+
+const advancedLevel = Level(
+  id: 'advanced',
+  title: 'Advanced',
+  subtitle: 'The audio engineer’s tools',
+  description:
+      'Create and record sound, learn the mixing tools (EQ, compressor, reverb…), then apply them to drums, vocals and whole songs.',
+  icon: Icons.tune_rounded,
+  color: Color(0xFFFFA726),
+  lessons: [
+    // ================================================================
+    Lesson(
+      id: 'a1',
+      title: 'EQ – frequency balancing',
+      summary: 'Filter types, Q, cut first – boost later, carving and common mistakes.',
+      minutes: 35,
+      objectives: [
+        'Tell HPF, LPF, Bell, Shelf and Notch apart',
+        'Understand Frequency, Gain and Q',
+        'Apply subtractive and additive EQ',
+        'Make room for each instrument (carving)',
+      ],
+      theory: [
+        H('What is EQ for?'),
+        P(
+          'An equalizer (EQ) raises or lowers a specific frequency range. In mixing it (1) removes excess, (2) highlights an instrument’s character, (3) stops instruments stepping on each other.',
+        ),
+        H('Filter types'),
+        TableBlock([
+          ['Type', 'What it does', 'Use when'],
+          ['High-pass (HPF / Low-cut)', 'Cuts below the chosen frequency', 'Removes rumble from vocals, guitar, hi-hat…'],
+          ['Low-pass (LPF / High-cut)', 'Cuts above the chosen frequency', 'Softens, pushes sounds back, bass'],
+          ['Bell / Peak', 'Boosts/cuts around one point', 'Fixing resonances, highlighting character'],
+          ['Low shelf / High shelf', 'Boosts/cuts everything below/above', 'Adding “air”, adding warmth'],
+          ['Notch', 'Very narrow, very deep cut', 'Killing 50/60 Hz hum and feedback'],
+        ]),
+        Fig(
+          EqFig([
+            EqBand(EqType.highPass, 100, q: 0.7, label: 'High-pass 100 Hz'),
+            EqBand(EqType.lowPass, 8000, q: 0.7, label: 'Low-pass 8 kHz'),
+          ]),
+          'High-pass cuts the lows under 100 Hz, low-pass cuts the highs above 8 kHz. Together they make a frequency “window”.',
+        ),
+        Fig(
+          EqFig([
+            EqBand(EqType.lowShelf, 120, gain: 5, q: 0.7, label: 'Low shelf +5'),
+            EqBand(EqType.bell, 1000, gain: -5, q: 1.2, label: 'Bell −5'),
+            EqBand(EqType.notch, 4000, q: 8, label: 'Notch'),
+          ]),
+          'A shelf raises/lowers a whole region; a bell works around one frequency; a notch carves a very narrow slot.',
+        ),
+        H('The three main parameters'),
+        Bullets([
+          'Frequency: the centre/cutoff frequency.',
+          'Gain: how many dB of boost (+) or cut (−).',
+          'Q (bandwidth): width. High Q = narrow (surgical), low Q = wide (musical colour).',
+          'Slope (HPF/LPF): 6, 12, 18, 24, 48 dB/octave — higher is steeper.',
+        ]),
+        Formula('Cut narrow – boost wide', caption: 'Golden rule: cut with high Q, boost with low Q'),
+        Fig(
+          EqFig([
+            EqBand(EqType.bell, 150, gain: 8, q: 0.6, label: 'Q 0.6 (wide)'),
+            EqBand(EqType.bell, 3000, gain: 8, q: 6, label: 'Q 6 (narrow)'),
+          ]),
+          'Same +8 dB gain: low Q affects a wide area, high Q only a narrow slot.',
+        ),
+        H('Subtractive first, additive later'),
+        P(
+          'Instead of boosting instrument A to make it stand out, try cutting what masks it. Cuts usually sound more natural than boosts and don’t add clipping risk.',
+        ),
+        H('“Sweeping” to find bad frequencies'),
+        Bullets([
+          'Make a bell with narrow Q (~5–8) and +10 dB gain.',
+          'Sweep slowly from low to high.',
+          'Wherever it sounds especially nasty, boomy or harsh → that’s a resonance.',
+          'Cut −3 to −6 dB there.',
+        ], numbered: true),
+        Warn('Don’t over-sweep — at +10 dB “everything sounds bad”. Only cut what truly sticks out at normal gain.'),
+        Fig(
+          EqFig([EqBand(EqType.bell, 400, gain: 14, q: 7, label: 'Boost narrow, then sweep')]),
+          'Step 1: boost a very narrow bell and move it around to hear where it rings/booms. Step 2: once found, turn it into a cut.',
+        ),
+        H('EQ reference by instrument'),
+        TableBlock([
+          ['Instrument', 'Cut', 'Boost'],
+          ['Kick', '300–500 Hz (cardboard)', '50–80 Hz (weight), 2–5 kHz (click)'],
+          ['Snare', '400–800 Hz (boxy)', '150–250 Hz (body), 5–8 kHz (crisp)'],
+          ['Bass', 'HPF ~30 Hz, 200–300 Hz (muddy)', '60–100 Hz, 700 Hz–1.5 kHz (definition)'],
+          ['Vocal', 'HPF 80–120 Hz, 200–400 Hz (muddy)', '2–5 kHz (clarity), 10–12 kHz (air)'],
+          ['Acoustic guitar', 'HPF 80–100 Hz, 200 Hz (boom)', '5 kHz (string sound), 10 kHz'],
+          ['Hi-hat / Cymbal', 'HPF 300–500 Hz', '8–12 kHz'],
+          ['Pad / Synth', 'HPF 150–300 Hz, cut low-mids', 'Depends on the role'],
+        ]),
+        Fig(
+          SpectrumFig([
+            ('Kick', 40, 5000),
+            ('Bass', 35, 1500),
+            ('Snare', 150, 8000),
+            ('Vocal', 120, 12000),
+            ('Guitar', 90, 6000),
+            ('Hi-hat', 3000, 18000),
+          ]),
+          'Main frequency ranges of instruments. Overlaps (especially 100–500 Hz) are where mud builds up.',
+        ),
+        H('Carving – dividing frequency territory'),
+        P('Two instruments in the same range mask each other. Solution: give one priority there and gently cut that range on the other.'),
+        Example(
+          'Kick and bass',
+          'The kick keeps 60 Hz, the bass is cut a bit at 60 Hz and boosted at 100 Hz. Or the reverse, depending on the song. Add sidechain so they don’t pile up.',
+        ),
+        Example(
+          'Vocal and synth lead',
+          'Cut 2–4 kHz on the synth a little (−2 to −3 dB) so the words are clear without turning the vocal up.',
+        ),
+        Fig(
+          EqFig([
+            EqBand(EqType.highPass, 35, q: 0.7, label: 'HPF'),
+            EqBand(EqType.bell, 60, gain: -4, q: 1.5, label: 'Make room for the kick'),
+            EqBand(EqType.bell, 110, gain: 3, q: 1, label: 'Keep the bass body'),
+          ]),
+          'Bass EQ: scoop a little where the kick “punches” (60 Hz) and keep the bass body (100 Hz) → each gets its own territory.',
+        ),
+        H('Common mistakes'),
+        Bullets([
+          'EQ’ing in solo: it sounds great alone but doesn’t fit the mix. EQ in the context of the whole song.',
+          'High-passing everything too hard: the mix turns thin and cold.',
+          'Boosting too much: if you need +10 dB, you probably picked the wrong sample/sound.',
+          'Not comparing with bypass at equal loudness (ears always prefer the louder one).',
+        ]),
+        Tip('Always use Bypass and gain-match when comparing before/after.'),
+      ],
+      practice: [
+        PracticeTask(
+          title: 'EQ ear training',
+          goal: 'Identifying the boosted frequency — a mix engineer’s most important skill.',
+          toolId: 'eq_trainer',
+          steps: [
+            'Open EQ ear training, Easy mode (4 bands).',
+            'Listen to the Flat version then the EQ’d one, switching a few times.',
+            'Guess the boosted band. At 8/10, move to Normal mode (8 bands).',
+            'Practise 5–10 minutes a day.',
+          ],
+          checkpoint: 'Reach ≥ 70% in 8-band mode.',
+        ),
+        PracticeTask(
+          title: 'Watch the filter curve',
+          goal: 'See what Q and Gain do.',
+          toolId: 'eq_trainer',
+          steps: [
+            'In EQ ear training, open the “Curve” tab.',
+            'Drag Q from 0.5 to 8 and watch the width.',
+            'Try HPF and LPF at different frequencies.',
+          ],
+        ),
+        PracticeTask(
+          title: 'EQ a drum + bass mix',
+          goal: 'Apply carving in your DAW.',
+          steps: [
+            'HPF everything except kick and bass (start at 100 Hz, adjust by ear).',
+            'Kick: cut 350 Hz −3 dB, boost 60 Hz +2 dB.',
+            'Bass: cut 60 Hz −2 dB (make room for the kick), boost 100 Hz.',
+            'Compare with bypass. Are kick and bass clearer?',
+          ],
+        ),
+      ],
+      quiz: [
+        QuizQuestion(
+          'To remove low rumble from a vocal, use?',
+          ['Low-pass', 'High-pass', 'A high-shelf boost', 'Notch 10 kHz'],
+          1,
+          'An HPF cuts everything below the chosen frequency.',
+        ),
+        QuizQuestion(
+          'High Q means?',
+          ['A wide band is affected', 'A narrow band is affected', 'Large gain', 'High frequency'],
+          1,
+          'Q is inversely proportional to bandwidth.',
+        ),
+        QuizQuestion(
+          'Which area usually makes vocals clear?',
+          ['50–80 Hz', '200–400 Hz', '2–5 kHz', '15–20 kHz'],
+          2,
+          'Intelligibility lives at 2–5 kHz.',
+        ),
+        QuizQuestion(
+          'What is masking?',
+          ['A stereo effect', 'One sound hiding another in the same range', 'A type of compressor', 'Removing noise'],
+          1,
+          'Masking happens when frequencies overlap.',
+        ),
+        QuizQuestion(
+          'A common rule for EQ?',
+          ['Boost narrow, cut wide', 'Cut narrow, boost wide', 'Always boost 10 dB', 'Only EQ in solo'],
+          1,
+          'Surgical cuts with narrow Q, colour with wide Q.',
+        ),
+        QuizQuestion(
+          'Why gain-match when comparing EQ?',
+          ['To save CPU', 'Because ears always prefer louder', 'To avoid phase errors', 'It isn’t needed'],
+          1,
+          'Louder always “sounds better” — it fools the ear.',
+        ),
+      ],
+    ),
+    // ================================================================
+    Lesson(
+      id: 'a2',
+      title: 'Compression – controlling dynamics',
+      summary: 'Threshold, ratio, attack, release, knee, makeup; parallel and sidechain.',
+      minutes: 40,
+      objectives: [
+        'Understand dynamic range and the role of a compressor',
+        'Master the 6 main parameters',
+        'Know starting settings for vocals, drums, bass and buses',
+        'Use parallel compression and sidechain',
+      ],
+      theory: [
+        H('What is dynamic range?'),
+        P(
+          'Dynamic range = the distance between the quietest and loudest parts. A vocal with whispers and shouts has a large one. A compressor automatically turns down what goes over the threshold, making the sound even and steady.',
+        ),
+        Fig(
+          DynFig(),
+          'The compressor lowers peaks over the threshold, then makeup gain lifts the whole signal → quiet parts are clearer and it is more even overall.',
+        ),
+        H('Parameters'),
+        TableBlock([
+          ['Parameter', 'Meaning'],
+          ['Threshold', 'Threshold: only signal above this level is compressed'],
+          ['Ratio', 'Compression ratio. 4:1 = 4 dB over comes out as only 1 dB over'],
+          ['Attack', 'Time for the compressor to act after the threshold is crossed'],
+          ['Release', 'Time for the compressor to let go after the signal drops below the threshold'],
+          ['Knee', 'Transition around the threshold: hard (sudden) or soft (smooth)'],
+          ['Makeup gain', 'Restores level lost to compression'],
+          ['Gain Reduction (GR)', 'Meter showing how many dB are being reduced'],
+        ]),
+        Formula('Output = Threshold + (Input − Threshold) / Ratio', caption: 'Applies when input > threshold (hard knee)'),
+        Example(
+          'Quick maths',
+          'Threshold −20 dB, ratio 4:1, input −8 dB → 12 dB over → comes out 3 dB over → output −17 dB. Gain reduction = 9 dB.',
+        ),
+        Fig(
+          CompFig(threshold: -20, ratio: 4, knee: 6),
+          'Below threshold: out = in. Above it at 4:1: input +4 dB gives output only +1 dB. A soft knee rounds the corner for more natural compression.',
+        ),
+        H('What attack & release do'),
+        Bullets([
+          'Fast attack (0.1–5 ms): catches the transient (the start of the sound) → softer, further back, peaks controlled.',
+          'Slow attack (10–50 ms): lets the transient through → drums hit harder, more punch.',
+          'Fast release: the compressor “breathes” quickly, louder and more aggressive but prone to distortion and pumping.',
+          'Slow release: smooth and natural; too slow and it never recovers → choked.',
+          'Tip: set release so the GR needle “dances” with the song.',
+        ]),
+        H('Ratio & amount of compression'),
+        TableBlock([
+          ['Ratio', 'Character'],
+          ['1.5:1 – 2:1', 'Gentle, “glue” for bus/master'],
+          ['3:1 – 4:1', 'Vocals, bass, instruments — all-purpose'],
+          ['6:1 – 10:1', 'Strong control, drums, effects'],
+          ['≥ 20:1', 'Limiter — absolute peak stop'],
+        ]),
+        Fig(CompFig(threshold: -12, ratio: 30), 'A very high ratio (≥ 20:1) = limiter: the signal can barely pass the threshold.'),
+        H('Starting settings'),
+        TableBlock([
+          ['Source', 'Ratio', 'Attack', 'Release', 'GR'],
+          ['Vocal', '3–4:1', '5–15 ms', '50–100 ms', '3–6 dB'],
+          ['Kick/Snare (punch)', '4–6:1', '20–30 ms', '50–100 ms', '3–6 dB'],
+          ['Bass', '4:1', '10–30 ms', '100 ms', '3–6 dB'],
+          ['Drum bus (glue)', '2–4:1', '10–30 ms', 'Auto', '2–4 dB'],
+          ['Mix bus', '1.5–2:1', '30 ms', 'Auto', '1–2 dB'],
+        ]),
+        Tip('Start with a very low threshold to hear attack/release clearly, then raise the threshold to a sensible level.'),
+        H('Types of compressor'),
+        Bullets([
+          'VCA (e.g. SSL bus comp, dbx 160): fast, precise, “punch” — drums, buses.',
+          'FET (e.g. 1176): very fast, coloured, aggressive — rock vocals, drums.',
+          'Opto (e.g. LA-2A): slow, smooth, musical — vocals, bass.',
+          'Vari-Mu (e.g. Fairchild): warm, soft — buses, master.',
+          'Digital/transparent: clean, full-featured (lookahead, sidechain EQ).',
+        ]),
+        H('Parallel compression (New York compression)'),
+        P(
+          'Send drums to a bus, crush it (10:1, 10–15 dB GR), then blend it quietly with the original. Result: natural transients from the original + thickness and sustain from the crushed copy.',
+        ),
+        Fig(
+          BusFig(['Kick', 'Snare', 'Hi-hat'], bus: 'Drums (original)', send: 'Drums crushed'),
+          'Send the drums to a heavily compressed channel and blend it in quietly: the punch stays and it gets thicker.',
+        ),
+        H('Sidechain compression'),
+        P(
+          'Track A’s compressor is “triggered” by track B. The classic use: bass/pad ducks every time the kick hits → clear kick and the EDM “pumping” effect.',
+        ),
+        Bullets([
+          'Insert a compressor on the Bass track and set sidechain source = Kick.',
+          'Ratio 4:1 or more, fast attack (0–1 ms), release in time (100–200 ms).',
+          'Or use a “volume shaper” plugin (LFO Tool, Kickstart) to draw the curve precisely.',
+        ]),
+        Warn(
+          'Over-compression kills life, tires the ear and sounds “flat”. If you can’t hear a difference on bypass at equal loudness, you may not need a compressor.',
+        ),
+        Fig(DuckFig(), 'Each kick hit “orders” the bass compressor to duck and release → the kick is clear and the bass bounces in time.'),
+      ],
+      practice: [
+        PracticeTask(
+          title: 'Visualise a compressor',
+          goal: 'Understand threshold, ratio and knee from the graph.',
+          toolId: 'compressor',
+          steps: [
+            'Open Compressor Lab. Set threshold −20 dB, ratio 4:1.',
+            'Raise input to −8 dB: read output and gain reduction. Does it match the lesson’s example?',
+            'Change knee 0 → 12 dB and watch the curve smooth out.',
+            'Try ratio 20:1 (limiter).',
+          ],
+          checkpoint: 'You can work out the output from threshold, ratio and input.',
+        ),
+        PracticeTask(
+          title: 'Attack & release on the graph',
+          goal: 'See how attack/release affect transients.',
+          toolId: 'compressor',
+          steps: [
+            'In the “Timing” tab set attack 1 ms — the drum peak gets clipped off.',
+            'Raise attack to 30 ms — the peak gets through (punch).',
+            'Change release long/short and watch the gain reduction line.',
+          ],
+        ),
+        PracticeTask(
+          title: 'Kick–bass sidechain in a DAW',
+          goal: 'Create the pumping effect.',
+          steps: [
+            'Make a four-on-the-floor kick + long-note bass.',
+            'Insert a compressor on the bass, sidechained from the kick.',
+            'Ratio 8:1, attack 0.5 ms, release 150 ms, threshold until GR is 6–10 dB.',
+            'Do the same for the pad. Hear it “breathe”.',
+          ],
+        ),
+      ],
+      quiz: [
+        QuizQuestion(
+          'Threshold −20 dB, ratio 4:1, input −8 dB. Output?',
+          ['−8 dB', '−17 dB', '−20 dB', '−14 dB'],
+          1,
+          '12 dB over / 4 = 3 dB → −20 + 3 = −17 dB.',
+        ),
+        QuizQuestion(
+          'For punchy drums, attack should be?',
+          ['Very fast, 0.1 ms', 'Medium-slow, 20–30 ms', 'No attack', 'Equal to release'],
+          1,
+          'A slow attack lets the transient through.',
+        ),
+        QuizQuestion(
+          'A ratio ≥ 20:1 is usually called?',
+          ['Expander', 'Gate', 'Limiter', 'Exciter'],
+          2,
+          'A very high ratio works as a limiter.',
+        ),
+        QuizQuestion(
+          'What is parallel compression?',
+          [
+            'Compressing twice in series',
+            'Blending a heavily compressed copy with the original',
+            'Compressing L/R separately',
+            'Compressing by frequency band',
+          ],
+          1,
+          'Mix a heavily compressed copy alongside the dry one.',
+        ),
+        QuizQuestion(
+          'Why sidechain kick → bass?',
+          [
+            'Bass gets louder when the kick hits',
+            'Bass ducks when the kick hits, so the kick is clearer',
+            'The kick changes key',
+            'Adds reverb',
+          ],
+          1,
+          'Makes room for the kick and creates pumping.',
+        ),
+        QuizQuestion(
+          'Opto compressors (LA-2A) are famous for?',
+          ['Very fast, aggressive', 'Slow, smooth, musical', 'Master use only', 'No colour'],
+          1,
+          'Opto responds slowly and smoothly.',
+        ),
+      ],
+    ),
+    // ================================================================
+    Lesson(
+      id: 'a3',
+      title: 'Space: reverb, delay & modulation',
+      summary: 'Give your mix 3D depth with reverb, delay and modulation effects.',
+      minutes: 30,
+      objectives: [
+        'Understand reverb types and key parameters',
+        'Sync delay to the tempo',
+        'Use send/return instead of inserts',
+        'Use chorus, flanger, phaser',
+      ],
+      theory: [
+        H('A mix has 3 dimensions'),
+        Bullets([
+          'Left – right: panning, stereo width.',
+          'Top – bottom: frequency (EQ).',
+          'Near – far: level, brightness (highs), amount of reverb/delay.',
+        ]),
+        P(
+          'A distant sound is quieter, darker (fewer highs), more reverberant and softer on transients. Use this to place instruments on a virtual “stage”.',
+        ),
+        Fig(
+          PanFig([
+            ('Vocal', 0, 0.05),
+            ('Snare', 0.1, 0.3),
+            ('Guitar L', -0.85, 0.35),
+            ('Guitar R', 0.85, 0.35),
+            ('Synth', 0.45, 0.6),
+            ('Pad', -0.3, 0.92),
+          ]),
+          'Left–right (pan), near–far (level + reverb), high–low (EQ). Each instrument gets its own “spot” on stage.',
+        ),
+        H('Reverb'),
+        TableBlock([
+          ['Type', 'Character', 'Use for'],
+          ['Room', 'Small room, short, natural', 'Drums, guitar, realism'],
+          ['Hall', 'Large space, long, smooth', 'Strings, ballads, pads'],
+          ['Plate', 'Metal plate, bright, dense', 'Vocals, snare — classic'],
+          ['Spring', 'Spring, vintage “boing”', 'Guitar, dub, lo-fi'],
+          ['Chamber', 'Dedicated echo room, warm', 'Vocals, instruments'],
+          ['Convolution', 'Simulates real spaces using IRs', 'Film music, post-production'],
+        ]),
+        Fig(
+          EchoFig(reverb: true),
+          'A reverb has: pre-delay (a gap before the echo), early reflections (room size) and a decaying tail (decay).',
+        ),
+        H('Reverb parameters'),
+        Bullets([
+          'Decay / RT60: time for the reverb to drop 60 dB.',
+          'Pre-delay: gap before the reverb starts. 20–40 ms keeps the vocal clear in front.',
+          'Size: room size.',
+          'Damping / high cut: highs fade faster → natural, warm.',
+          'Early reflections: the first bounces, giving a sense of size.',
+          'Mix (dry/wet): 100% wet on a send.',
+        ]),
+        Tip('EQ your reverb! Cut below 200–300 Hz and above 8–10 kHz on the reverb return so the mix isn’t muddy or hissy.'),
+        H('Send/Return vs Insert'),
+        P(
+          'Insert: an effect directly on the track (EQ, compressor). Send/return (aux): several tracks send part of their signal to one shared reverb. Benefits: saves CPU, everything shares “one room” → a glued mix.',
+        ),
+        Example(
+          'A basic send setup',
+          'Send A: short plate (1.2 s) for vocal/snare. Send B: long hall (2.5 s) for pads/effects. Send C: 1/4 synced delay. Send D: dotted 1/8 delay.',
+        ),
+        Fig(
+          BusFig(['Vocal', 'Snare', 'Guitar'], bus: 'Source channel (dry)', send: 'Return: Reverb'),
+          'Send/return: many channels share one reverb (100% wet) → saves CPU and puts everything in the same “room”.',
+        ),
+        H('Delay – echoes'),
+        Formula('Delay (ms) = 60.000 / BPM', caption: 'For a quarter note (1/4). 120 BPM → 500 ms'),
+        Bullets([
+          '1/8 = 1/4 ÷ 2; 1/16 = 1/4 ÷ 4.',
+          'Dotted = × 1.5. Triplet = × 2/3.',
+          'Feedback: number of repeats.',
+          'Ping-pong: the echo bounces left and right.',
+          'Slapback: 80–120 ms, one repeat — rockabilly and rap vocals.',
+          'Throw delay: only send to delay on the last word of a line (automation).',
+        ]),
+        Fig(EchoFig(feedback: 0.6), 'Delay repeats the sound after a set time; feedback sets the number of repeats (each quieter).'),
+        H('Modulation effects'),
+        TableBlock([
+          ['Effects', 'Principle', 'Sound'],
+          ['Chorus', 'Copy + short modulated delay', 'Thick, wide, like several players'],
+          ['Flanger', 'Very short delay + feedback, modulated', 'A sweeping “jet” sound'],
+          ['Phaser', 'Phase-shifting all-pass filters', 'Soft, “swirling” sweep'],
+          ['Tremolo', 'Volume modulation', 'Volume wobble'],
+          ['Vibrato', 'Pitch modulation', 'Pitch wobble'],
+        ]),
+        Warn('Chorus and many stereo effects can cancel in mono. Always check mono.'),
+      ],
+      practice: [
+        PracticeTask(
+          title: 'Tempo-synced delay and pre-delay',
+          goal: 'Make effects fit the song’s rhythm.',
+          toolId: 'tempo',
+          steps: [
+            'Open the Tempo calculator and enter your BPM (or use Tap tempo).',
+            'Note the 1/4, dotted 1/8 and 1/16 values.',
+            'Choose pre-delay = 1/64 or 1/128; reverb decay ≈ half a bar or one bar.',
+          ],
+        ),
+        PracticeTask(
+          title: 'Build a virtual stage',
+          goal: 'Place instruments near and far.',
+          steps: [
+            'Make 2 sends: Plate (1.2 s, 30 ms pre-delay) and Hall (2.5 s).',
+            'EQ the return channels: HPF 250 Hz, LPF 8 kHz.',
+            'Vocal: a little plate (close). Pad: lots of hall + LPF (far).',
+            'Add a dotted 1/8 delay to the lead, 25% feedback.',
+          ],
+          checkpoint: 'A mix with depth: vocal in front, pad behind.',
+        ),
+      ],
+      quiz: [
+        QuizQuestion('A quarter-note delay at 120 BPM is?', ['250 ms', '500 ms', '1000 ms', '120 ms'], 1, '60000 / 120 = 500 ms.'),
+        QuizQuestion(
+          'Pre-delay helps a vocal by?',
+          ['Pushing it further away', 'Staying clear in front despite the reverb', 'Making it lower', 'Making it bigger'],
+          1,
+          'The gap keeps the start of the sound dry and clear.',
+        ),
+        QuizQuestion(
+          'The main benefit of reverb on a send?',
+          ['Uses more CPU', 'Several tracks share it and the mix glues together', 'It can’t be adjusted', 'Automatic EQ'],
+          1,
+          'A shared space that saves resources.',
+        ),
+        QuizQuestion(
+          'Distant sounds are usually?',
+          ['Louder and brighter', 'Quieter, darker, more reverberant', 'Full of transients', 'Always in the middle'],
+          1,
+          'It mimics the physics of distance.',
+        ),
+        QuizQuestion(
+          'The classic reverb for vocals and snare?',
+          ['Spring', 'Plate', 'Church convolution', 'No reverb'],
+          1,
+          'Plate is bright and dense, great on vocals/snare.',
+        ),
+        QuizQuestion('A dotted 1/8 delay equals?', ['1/8 × 1.5', '1/8 × 2', '1/8 × 2/3', '1/4 × 2'], 0, 'Dotted = ×1.5.'),
+      ],
+    ),
+    // ================================================================
+    Lesson(
+      id: 'a4',
+      title: 'Sound design with subtractive synthesis',
+      summary: 'Oscillator, filter, envelope, LFO and recipes for bass, lead, pluck, pad.',
+      minutes: 40,
+      objectives: [
+        'Understand a subtractive synth’s signal flow',
+        'Know the 4 basic waveforms',
+        'Use ADSR for volume and filter',
+        'Create 4 classic presets yourself',
+      ],
+      theory: [
+        H('Synth subtractive'),
+        P(
+          '“Subtractive” = start with a harmonically rich wave and “carve” it with a filter. Most synths work this way (Serum, Vital, Sylenth, Minimoog…).',
+        ),
+        Formula('Oscillator → Filter → Amp (VCA)', caption: 'Envelopes and LFOs modulate these blocks'),
+        Fig(
+          FlowFig(
+            ['Oscillator', 'Filter', 'Amp', 'Loa'],
+            notes: ['creates a harmonically rich wave', 'trims frequencies', 'volume follows ADSR', ''],
+          ),
+          'Subtractive = “carving away”: start with a rich wave, then trim it with a filter.',
+        ),
+        H('Oscillator – waveforms'),
+        TableBlock([
+          ['Wave', 'Harmonics', 'Sound', 'Use for'],
+          ['Sine', 'None', 'Round, clean', 'Sub bass, 808'],
+          ['Triangle', 'Odd harmonics, fading fast', 'Soft, flute-like', 'Soft leads, bass'],
+          ['Square', 'Odd harmonics', 'Hollow, “8-bit game”', 'Bass, lead, clarinet-like'],
+          ['Saw', 'All harmonics', 'Bright, buzzy, full', 'Lead, supersaw, pad, brass'],
+        ]),
+        Bullets([
+          'Unison: stacks several “voices” on one note.',
+          'Detune: slightly offsets the voices’ pitch → thick, wide (supersaw).',
+          'Octave/semitone: layer oscillators an octave or fifth apart.',
+          'Noise: adds breath or “grit” to the transient.',
+        ]),
+        Fig(WaveFig(), 'Tap each box to hear the same A with four waveforms.'),
+        Fig(
+          HarmonicsFig([1, 0, 0.33, 0, 0.2, 0, 0.14, 0], title: 'Harmonics of a square wave (odd multiples only)'),
+          'A square has only odd harmonics (3f, 5f, 7f…), so it sounds “hollow” like a clarinet; a saw has both, so it is bright and thick.',
+        ),
+        H('Filter'),
+        Bullets([
+          'Cutoff: the filter frequency. Low low-pass cutoff → dark and soft.',
+          'Resonance (Q): boost around the cutoff → “wow”, acid sounds.',
+          'Slope: 12 dB/oct (gentle) or 24 dB/oct (strong).',
+          'Key tracking: cutoff follows the note’s pitch.',
+        ]),
+        Fig(
+          EqFig([EqBand(EqType.lowPass, 1200, q: 4, label: 'Cutoff 1.2 kHz + Resonance')]),
+          'A low-pass with high resonance makes a sharp “peak” at cutoff — a “wet” synth sound, typical of acid bass.',
+        ),
+        H('Envelope ADSR'),
+        TableBlock([
+          ['Stage', 'Meaning'],
+          ['Attack', 'Time from zero to peak when a key is pressed'],
+          ['Decay', 'Time from the peak down to the sustain level'],
+          ['Sustain', 'A LEVEL (not a time) held while the key is held'],
+          ['Release', 'Time to fade after the key is released'],
+        ]),
+        P(
+          'The amp envelope shapes the volume. The filter envelope opens/closes the filter over time — the secret of plucks and basses with “bite”.',
+        ),
+        Fig(
+          AdsrFig(attack: 0.005, decay: 0.25, sustain: 0, release: 0.2),
+          'Pluck: attack near 0, short decay, sustain 0 → a pluck that dies quickly. Press Play.',
+        ),
+        Fig(
+          AdsrFig(attack: 0.8, decay: 0.5, sustain: 0.8, release: 1.2),
+          'Pad: slow attack, high sustain, long release → a soft bed that “swells”.',
+        ),
+        H('LFO – low-frequency oscillation'),
+        P(
+          'An LFO is a slow oscillator (under 20 Hz) that modulates other parameters: LFO → pitch = vibrato; LFO → volume = tremolo; LFO → cutoff = dubstep “wobble”; tempo-synced LFO (1/4, 1/8) for rhythmic effects.',
+        ),
+        Fig(
+          AutoFig([
+            (0, 0.2),
+            (0.125, 0.85),
+            (0.25, 0.2),
+            (0.375, 0.85),
+            (0.5, 0.2),
+            (0.625, 0.85),
+            (0.75, 0.2),
+            (0.875, 0.85),
+            (1, 0.2),
+          ], param: 'LFO → Filter cutoff'),
+          'An LFO is a very slow wave that “turns a knob” for you — here it opens and closes cutoff in time, making a wobble.',
+        ),
+        H('Classic preset recipes'),
+        Example('Sub bass', 'Sine, unison 1, no filter. Amp: A 5 ms, D 0, S 100%, R 50 ms. Mono, slight glide. Play at C1–C2.'),
+        Example(
+          'Pluck',
+          'Saw (or square), LPF cutoff low ~400 Hz, large filter env amount, decay 150–300 ms, sustain 0. Amp: A 0, D 400 ms, S 0. Add reverb + delay.',
+        ),
+        Example('Supersaw lead', 'Saw, unison 7, detune 20–30 cents, LPF open ~8 kHz. Amp: A 5 ms, S 100%, R 200 ms. Add chorus + reverb.'),
+        Example('Pad', 'Saw or triangle, unison 3–5, LPF ~1.5 kHz, attack 500 ms–1.5 s, release 1–2 s. Slow LFO on cutoff. Long reverb.'),
+        Example(
+          'Reese bass (DnB)',
+          'Two slightly detuned saws, LPF ~800 Hz, slow LFO on cutoff or phase → a “growling” movement. Add a separate sine sub.',
+        ),
+        Tip('Learn by “breaking” presets: open one, turn off each module to see what it does. Then rebuild it from an “Init” patch.'),
+      ],
+      practice: [
+        PracticeTask(
+          title: 'Explore waveforms',
+          goal: 'Hear how harmonics differ.',
+          toolId: 'synth',
+          steps: [
+            'Open Synth Lab and turn the filter off (cutoff at maximum).',
+            'Play the same note with sine, triangle, square, saw.',
+            'Watch the wave shape and feel the brightness.',
+          ],
+        ),
+        PracticeTask(
+          title: 'Make a pluck',
+          goal: 'Understand the filter envelope.',
+          toolId: 'synth',
+          steps: [
+            'Choose saw, cutoff 400 Hz, resonance 2.',
+            'Filter env amount 4 octave.',
+            'Amp: Attack 0, Decay 400 ms, Sustain 0, Release 200 ms.',
+            'Compare with filter env amount = 0: the “bite” is gone.',
+          ],
+          checkpoint: 'It sounds like an electronic pluck/harp.',
+        ),
+        PracticeTask(
+          title: 'Supersaw & Pad',
+          goal: 'Use unison/detune and a slow attack.',
+          toolId: 'synth',
+          steps: [
+            'Preset Supersaw: Saw, unison 7, detune 25 cents.',
+            'Compare unison 1 with unison 7.',
+            'Make a pad: attack 0.8 s, release 1.5 s, cutoff 1500 Hz. Play a chord.',
+          ],
+        ),
+      ],
+      quiz: [
+        QuizQuestion('Which waveform has no harmonics?', ['Saw', 'Square', 'Sine', 'Noise'], 2, 'A sine is a pure frequency.'),
+        QuizQuestion(
+          'What is sustain in ADSR?',
+          ['A time', 'The level held while the key is pressed', 'LFO speed', 'Cutoff frequency'],
+          1,
+          'Sustain is a level, not a time.',
+        ),
+        QuizQuestion(
+          'A pluck mainly relies on?',
+          ['A long attack', 'Filter envelope with short decay and sustain 0', 'A fast LFO on pitch', 'Long reverb'],
+          1,
+          'The filter opening then closing quickly gives the “bite”.',
+        ),
+        QuizQuestion(
+          'How is a supersaw made?',
+          ['Several unison saws + detune', 'One sine', 'Noise + gate', 'Sample piano'],
+          0,
+          'Several saw voices slightly detuned.',
+        ),
+        QuizQuestion('An LFO on cutoff creates?', ['Vibrato', 'Wobble', 'Tremolo', 'Slapback'], 1, 'The classic dubstep wobble bass.'),
+      ],
+    ),
+    // ================================================================
+    Lesson(
+      id: 'a5',
+      title: 'Sampling & vocal recording',
+      summary: 'Chopping samples, time-stretch, copyright; mics, gain staging, comping, tuning and the vocal chain.',
+      minutes: 40,
+      objectives: [
+        'Chop and transform samples creatively',
+        'Understand the copyright risks of sampling',
+        'Record clean vocals with correct gain staging',
+        'Edit vocals: comping, timing, tuning',
+      ],
+      theory: [
+        H('Sampling'),
+        P(
+          'Sampling means using existing audio (a sample) as material: a one-shot (single drum hit), a loop, or an excerpt from a song or film.',
+        ),
+        Bullets([
+          'Chop: cut a sample into pieces and map them to pads/keys to replay in a new order.',
+          'Time-stretch / warp: change tempo without changing pitch.',
+          'Pitch-shift: change pitch (may also change formants).',
+          'Reverse, resample, filter, bitcrush to transform it completely.',
+          'Cut at zero-crossings and add short fades to avoid clicks.',
+        ]),
+        Warn(
+          'Samples from copyrighted songs must be “cleared” (permission from the master and publishing owners) before commercial release. Use royalty-free packs or make your own samples to be safe.',
+        ),
+        Fig(
+          FlowFig(['Find a sample', 'Chop', 'Map to pads', 'Replay your way', 'Process']),
+          'The sampling process: pick a good section, chop it up, then rearrange it into a new melody or rhythm.',
+        ),
+        H('Vocal recording gear'),
+        TableBlock([
+          ['Mic type', 'Character', 'Suits'],
+          ['Dynamic (vd. SM7B, SM58)', 'Picks up little room sound, handles loud sources', 'Untreated rooms, rap, rock, podcasts'],
+          ['Large-diaphragm condenser', 'Detailed, sensitive, needs +48V phantom', 'Studio vocals, treated rooms'],
+          ['Ribbon', 'Smooth, warm, fragile', 'Vintage vocals, instruments'],
+        ]),
+        Bullets([
+          'Stay 15–25 cm away and use a pop filter to soften “p” and “b” pops.',
+          'Record facing curtains, wardrobes or thick blankets behind the singer to reduce reflections.',
+          'Closed-back headphones for the singer so the beat doesn’t bleed into the mic.',
+        ]),
+        H('Gain staging while recording'),
+        Formula('Peaks around −10 dBFS, average around −18 dBFS', caption: 'At 24-bit there is no need to record “hot” near 0'),
+        Tip('Have the singer perform the loudest part while you set gain. Slightly low beats clipping.'),
+        Fig(
+          MeterFig([('Too low', -40), ('Just right', -10), ('A bit hot', -3), ('Clip!', 1)], target: -10),
+          'At 24-bit, peaks around −10 dBFS are enough. Too low adds noise; hitting 0 dBFS distorts beyond repair.',
+        ),
+        H('Vocal editing'),
+        Bullets([
+          'Comping: record many takes and assemble the best lines/words into one perfect take.',
+          'Timing: align breaths and initial consonants to the beat (not too rigidly).',
+          'Breaths: lower them 6–12 dB instead of deleting (stays natural).',
+          'Tuning: Melodyne / Auto-Tune. Natural: slow retune; T-Pain effect: 0 ms retune.',
+          'Doubles & harmonies: record extra takes and pan left/right for a thick chorus.',
+        ]),
+        H('A typical vocal chain'),
+        Bullets([
+          'Cleanup: HPF 80–100 Hz, remove noises.',
+          'Tuning (if needed).',
+          'Subtractive EQ: cut mud at 200–400 Hz and resonances.',
+          'Compressor 1 (fast FET): catch peaks, 3–5 dB GR.',
+          'Compressor 2 (slow opto): even out, 2–3 dB GR.',
+          'De-esser: tame “s, sh, ch” at 5–9 kHz.',
+          'Additive EQ: presence 3–5 kHz, air shelf 10 kHz+.',
+          'Light saturation: adds harmonics and warmth.',
+          'Send: reverb plate + delay.',
+        ], numbered: true),
+        Fig(
+          FlowFig(['Tuning', 'EQ cut', 'Compressor', 'De-esser', 'EQ colour', 'Saturation', 'Reverb/Delay (send)']),
+          'Suggested order: fix problems first (pitch, bad frequencies), control dynamics, then colour and place in space.',
+        ),
+      ],
+      practice: [
+        PracticeTask(
+          title: 'Chop a sample',
+          goal: 'Turn a loop into a new instrument.',
+          steps: [
+            'Take a 2–4 bar royalty-free piano/soul sample.',
+            'Cut it into 8 pieces at the transients.',
+            'Load them into a sampler (Simpler, Slicex, Sampler…).',
+            'Replay a new melody in the piano roll and add drums.',
+          ],
+        ),
+        PracticeTask(
+          title: 'A practice vocal session',
+          goal: 'Record cleanly at the right level.',
+          steps: [
+            'Set the buffer to 64–128 samples.',
+            'Set gain so peaks are around −10 dBFS.',
+            'Record 3 takes of the same 8 bars.',
+            'Comp the best take and fade the edit points.',
+          ],
+          checkpoint: 'The vocal doesn’t clip and the edits are inaudible.',
+        ),
+        PracticeTask(
+          title: 'Build a vocal chain',
+          goal: 'Apply the 9-step chain.',
+          steps: [
+            'Apply each step of the chain above.',
+            'Toggle each plugin to understand its role.',
+            'Compare with the vocal of a reference song.',
+          ],
+        ),
+      ],
+      quiz: [
+        QuizQuestion(
+          'Best mic for an untreated room?',
+          ['Large-diaphragm condenser', 'Dynamic', 'Measurement mic', 'Laptop mic'],
+          1,
+          'Dynamics pick up little room reflection.',
+        ),
+        QuizQuestion(
+          'What is comping?',
+          ['Compressing vocals', 'Assembling the best parts from several takes', 'Adds reverb', 'Changing key'],
+          1,
+          'Composite take.',
+        ),
+        QuizQuestion(
+          'Which range does a de-esser treat?',
+          ['50–100 Hz', '300–500 Hz', '5–9 kHz', '15–20 kHz'],
+          2,
+          'Sibilant “s” sits around 5–9 kHz.',
+        ),
+        QuizQuestion(
+          'Peak level for 24-bit vocal recording should be about?',
+          ['0 dBFS', '−10 dBFS', '−40 dBFS', '+3 dBFS'],
+          1,
+          'Leave headroom and avoid clipping.',
+        ),
+        QuizQuestion(
+          'To release a song that samples a hit, you need?',
+          ['Nothing', 'To clear the rights (master + publishing)', 'Just change the key', 'Just credit the artist'],
+          1,
+          'You need permission for both rights.',
+        ),
+      ],
+    ),
+    // ================================================================
+    Lesson(
+      id: 'a6',
+      title: 'The professional mixing process',
+      summary: 'Session prep, gain staging, balance, buses, referencing and checking on several systems.',
+      minutes: 40,
+      objectives: [
+        'Prepare a tidy mix session',
+        'Gain-stage to −18 dBFS',
+        'Mix in a sensible order',
+        'Use reference tracks and check on several systems',
+      ],
+      theory: [
+        H('Preparation'),
+        Bullets([
+          'Bounce all MIDI to audio to “lock in” decisions and save CPU.',
+          'Name, colour and group tracks.',
+          'Create buses: Drums, Bass, Music, Vocals, FX.',
+          'Remove silence and noise, check phase between drum mics.',
+        ]),
+        H('Gain staging'),
+        P(
+          'Bring every track to about −18 dBFS average (peaks −10 to −6) before mixing. Analog-modelled plugins sound “sweetest” there and the master keeps lots of headroom.',
+        ),
+        Tip('Use a Gain/Trim plugin at the start of the chain instead of the fader. Keep faders for balance.'),
+        Fig(
+          MeterFig([('Kick', -8), ('Bass', -10), ('Vocal', -9), ('Synth', -12), ('Mix bus', -6)], target: -6),
+          'Keep channel peaks around −10 to −6 dBFS and the mix bus peak near −6 dBFS to leave mastering headroom.',
+        ),
+        H('Suggested mix order'),
+        Bullets([
+          'Static mix: only faders and pan, to reach 80% balance. This is the most important step!',
+          'Drums & bass (low end) first, as they are the foundation.',
+          'Lead vocal / the most important element.',
+          'The remaining instruments, leaving room for the vocal.',
+          'Space: reverb and delay on sends.',
+          'Bus processing: gentle drum-bus compression, mix-bus glue.',
+          'Automation: volume and effects change section by section.',
+          'Check and fix: mono, several systems, rest your ears.',
+        ], numbered: true),
+        Fig(
+          FlowFig(['Balance faders & pan', 'Corrective EQ', 'Compression', 'Space', 'Automation', 'Check']),
+          'Most of a mix’s quality comes from step 1: getting level and pan right.',
+        ),
+        H('Panning guide'),
+        TableBlock([
+          ['Position', 'Elements'],
+          ['Centre', 'Kick, snare, bass, lead vocal, lead instrument'],
+          ['Slightly off (10–30%)', 'Toms, hi-hat, supporting instruments'],
+          ['Wide (50–100%)', 'Double-tracked guitars L/R, vocal doubles, stereo pads, overheads'],
+        ]),
+        Tip('“LCR” technique: pan only hard left – centre – hard right. A wide, clear, decisive mix.'),
+        Fig(
+          PanFig([
+            ('Kick', 0, 0.2),
+            ('Bass', 0, 0.3),
+            ('Vocal', 0, 0.05),
+            ('Hat', 0.35, 0.5),
+            ('Guitar', -0.7, 0.45),
+            ('Keys', 0.7, 0.45),
+            ('Pad', 0, 0.95),
+          ]),
+          'Low end and lead in the middle; supporting parts split to the sides for left–right balance.',
+        ),
+        H('Reference track'),
+        P(
+          'Pick 2–3 pro songs in your genre and drag them into the session (not through your master processing). Turn them down to match your mix (gain-match) and compare: bass amount, brightness, vocal position, width.',
+        ),
+        H('Protect your ears'),
+        Bullets([
+          'Mix at a moderate level (~75–85 dB SPL) and check very quietly now and then — if it still balances when quiet, the mix is good.',
+          'Rest 10 minutes an hour. Tired ears “get used to it” and judge wrongly.',
+          'Make important decisions in the morning with fresh ears.',
+        ]),
+        H('Check on several systems'),
+        Bullets([
+          'Mono: check phase and balance (many Bluetooth speakers and phones are mono).',
+          'Consumer headphones, laptop speakers, phone, car.',
+          'Use speaker emulation on headphones (crossfeed / room emulation) if available.',
+          'Write notes and fix later; don’t tweak while listening in the car!',
+        ]),
+        H('Headroom for mastering'),
+        P(
+          'When sending to mastering: master peak around −6 to −3 dBFS, no limiter on the master bus (or send two versions: with and without).',
+        ),
+        Warn(
+          'The biggest beginner mistake: using plugins to fix what should be fixed at the source (bad sample choice, overcrowded arrangement). A good mix starts with good production.',
+        ),
+        Fig(
+          MeterFig([('Mix sent to mastering', -6), ('After mastering', -1)], target: -6),
+          'Send the mix with peaks around −6 dBFS and no limiter on the mix bus — the mastering engineer needs that room.',
+        ),
+      ],
+      practice: [
+        PracticeTask(
+          title: '15-minute static mix',
+          goal: 'Train balancing with faders and pan only.',
+          steps: [
+            'Pull all faders to −∞.',
+            'Bring the kick up to about −10 dBFS on the master.',
+            'Add snare, bass, vocal and others one by one — faders/pan only.',
+            'Set a 15-minute timer. No plugins!',
+          ],
+          checkpoint: 'The mix is ~80% balanced without any plugin.',
+        ),
+        PracticeTask(
+          title: 'Measure headroom and gain staging',
+          goal: 'Understand dB through the signal chain.',
+          toolId: 'loudness',
+          steps: [
+            'Use the dB calculator: 10 uncorrelated tracks at −18 dBFS RMS each → sum ≈ −8 dBFS RMS.',
+            'Understand why each track needs headroom.',
+          ],
+        ),
+        PracticeTask(
+          title: 'Compare with a reference',
+          goal: 'Judge your mix objectively.',
+          steps: [
+            'Drag a reference track into the session and route it past the master processing.',
+            'Gain-match by ear or with a LUFS meter.',
+            'Switch every 5 seconds and note the 3 biggest differences.',
+            'Fix each difference and check again.',
+          ],
+        ),
+      ],
+      quiz: [
+        QuizQuestion(
+          'What is the most important step in mixing?',
+          ['Choosing a reverb', 'Static mix: balancing faders & pan', 'Master limiter', 'Adding saturation'],
+          1,
+          'Level balance decides 80% of mix quality.',
+        ),
+        QuizQuestion(
+          'Suggested average level for gain staging?',
+          ['0 dBFS', '−18 dBFS', '−60 dBFS', '+6 dBFS'],
+          1,
+          '−18 dBFS ≈ 0 VU in many analog-style plugins.',
+        ),
+        QuizQuestion(
+          'Which elements are usually centred?',
+          ['Double-tracked guitars', 'Kick, snare, bass, lead vocal', 'Pad stereo', 'Overhead'],
+          1,
+          'The foundation belongs in the middle.',
+        ),
+        QuizQuestion(
+          'Why check in mono?',
+          ['To make the mix louder', 'To find phase problems and make sure it works on mono speakers', 'To add stereo', 'No need'],
+          1,
+          'Many devices play in mono.',
+        ),
+        QuizQuestion(
+          'When sending a mix to mastering, you should?',
+          ['Limit hard to 0 dBFS', 'Leave headroom, peaks −6 to −3 dBFS', 'Export a 128 kbps MP3', 'Clip the master'],
+          1,
+          'The mastering engineer needs headroom to work.',
+        ),
+      ],
+    ),
+    ...advancedMoreLessons,
+    ...advancedProjectLessons,
+  ],
+);

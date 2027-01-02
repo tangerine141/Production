@@ -1,3 +1,5 @@
+import '../l10n/lang.dart';
+
 /// Tiện ích lý thuyết âm nhạc: tên nốt, âm giai, hợp âm.
 const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteNamesFlat = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -9,11 +11,12 @@ bool isBlack(int midi) => const {1, 3, 6, 8, 10}.contains(midi % 12);
 
 class ScaleType {
   final String name;
-  final String vi;
+  final String _vi;
+  String get vi => tr(_vi);
   final List<int> steps; // bán cung tính từ chủ âm
   /// Chỉ số (trong steps) của nốt đặc trưng cần tô sáng, nếu có.
   final int? characteristic;
-  const ScaleType(this.name, this.vi, this.steps, {this.characteristic});
+  const ScaleType(this.name, this._vi, this.steps, {this.characteristic});
 }
 
 const scales = [
@@ -32,9 +35,10 @@ const scales = [
 
 class ChordType {
   final String symbol;
-  final String vi;
+  final String _vi;
+  String get vi => tr(_vi);
   final List<int> intervals;
-  const ChordType(this.symbol, this.vi, this.intervals);
+  const ChordType(this.symbol, this._vi, this.intervals);
 }
 
 const chordTypes = [

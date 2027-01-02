@@ -1,13 +1,37 @@
+import '../../l10n/lang.dart';
 import '../../models/genre.dart';
-import 'electronic.dart';
-import 'hiphop.dart';
-import 'indie.dart';
-import 'pop.dart';
-import 'rnb.dart';
-import 'world.dart';
+import '../en/genres/electronic.dart' as en_electronic;
+import '../en/genres/hiphop.dart' as en_hiphop;
+import '../en/genres/indie.dart' as en_indie;
+import '../en/genres/pop.dart' as en_pop;
+import '../en/genres/rnb.dart' as en_rnb;
+import '../en/genres/world.dart' as en_world;
+import '../vi/genres/electronic.dart' as vi_electronic;
+import '../vi/genres/hiphop.dart' as vi_hiphop;
+import '../vi/genres/indie.dart' as vi_indie;
+import '../vi/genres/pop.dart' as vi_pop;
+import '../vi/genres/rnb.dart' as vi_rnb;
+import '../vi/genres/world.dart' as vi_world;
 
-/// Tất cả hướng dẫn theo dòng nhạc, theo thứ tự các nhóm.
-const allGenres = [...popGenres, ...indieGenres, ...rnbGenres, ...hiphopGenres, ...electronicGenres, ...worldGenres];
+const _viGenres = [
+  ...vi_pop.popGenres,
+  ...vi_indie.indieGenres,
+  ...vi_rnb.rnbGenres,
+  ...vi_hiphop.hiphopGenres,
+  ...vi_electronic.electronicGenres,
+  ...vi_world.worldGenres,
+];
+const _enGenres = [
+  ...en_pop.popGenres,
+  ...en_indie.indieGenres,
+  ...en_rnb.rnbGenres,
+  ...en_hiphop.hiphopGenres,
+  ...en_electronic.electronicGenres,
+  ...en_world.worldGenres,
+];
+
+/// Tất cả hướng dẫn theo dòng nhạc, theo thứ tự các nhóm, theo ngôn ngữ đang chọn.
+List<GenreGuide> get allGenres => isEn ? _enGenres : _viGenres;
 
 GenreGuide? genreById(String id) => allGenres.where((g) => g.id == id).firstOrNull;
 

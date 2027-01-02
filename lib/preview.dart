@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/course_data.dart';
 import 'data/genres/genres.dart';
+import 'l10n/lang.dart';
 import 'screens/genre_screens.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_screen.dart';
@@ -12,6 +13,13 @@ import 'tools/tool_registry.dart';
 import 'widgets/figure_samples.dart';
 import 'widgets/figures.dart';
 import 'widgets/styled.dart';
+
+/// Chỉ dùng trên web để chụp ảnh xem trước: `?lang=en`.
+Future<void> applyPreviewLang() async {
+  if (!kIsWeb) return;
+  final lang = AppLang.values.asNameMap()[Uri.base.queryParameters['lang']];
+  if (lang != null) await LangController.instance.set(lang);
+}
 
 /// Chỉ dùng trên web để chụp ảnh xem trước: `?screen=level|lesson|tool:ID|tools|picker`
 Widget? previewHome() {

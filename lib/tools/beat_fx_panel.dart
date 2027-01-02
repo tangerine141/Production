@@ -4,6 +4,7 @@ import '../models/beat.dart';
 import '../services/beat_engine.dart';
 import '../services/dsp.dart';
 import '../theme/app_style.dart';
+import '../l10n/lang.dart';
 
 /// Gói hiệu ứng nhanh: (tên, sidechain, reverb giai điệu, reverb hợp âm, delay).
 const fxPresets = [
@@ -42,7 +43,7 @@ class FxPanel extends StatelessWidget {
         ),
         SizedBox(
           width: 40,
-          child: Text(value == 0 ? 'Tắt' : '${(value * 100).round()}%', textAlign: TextAlign.right, style: tt.bodySmall),
+          child: Text(value == 0 ? tr('Tắt') : '${(value * 100).round()}%', textAlign: TextAlign.right, style: tt.bodySmall),
         ),
       ],
     );
@@ -84,7 +85,7 @@ class FxPanel extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Hiệu ứng (FX)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                      Text(tr('Hiệu ứng (FX)'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                       Text('Sidechain · Reverb · Delay', style: tt.bodySmall?.copyWith(color: s.textMuted)),
                     ],
                   ),
@@ -99,7 +100,7 @@ class FxPanel extends StatelessWidget {
                 for (final (name, sc, lr, cr, dl) in fxPresets)
                   ChoiceChip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(name),
+                    label: Text(tr(name)),
                     selected: beat.sidechain == sc && beat.leadReverb == lr && beat.chordReverb == cr && beat.leadDelay == dl,
                     onSelected: (_) {
                       beat
@@ -115,10 +116,11 @@ class FxPanel extends StatelessWidget {
             heading(
               Icons.compress_rounded,
               'Sidechain',
-              'Bass và hợp âm tự nhỏ lại mỗi khi kick đánh rồi hồi lên trong khoảng nửa phách. '
-                  'Kick nghe rõ hơn, không “đánh nhau” với bass, và cả beat “thở” theo nhịp — đặc trưng của House/EDM.',
+              tr(
+                'Bass và hợp âm tự nhỏ lại mỗi khi kick đánh rồi hồi lên trong khoảng nửa phách. Kick nghe rõ hơn, không “đánh nhau” với bass, và cả beat “thở” theo nhịp — đặc trưng của House/EDM.',
+              ),
             ),
-            slider('Mức nhún', beat.sidechain, (v) => beat.sidechain = v, key: 'fx-sidechain'),
+            slider(tr('Mức nhún'), beat.sidechain, (v) => beat.sidechain = v, key: 'fx-sidechain'),
             SizedBox(
               height: 56,
               width: double.infinity,
@@ -136,31 +138,33 @@ class FxPanel extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 kicks.isEmpty
-                    ? 'Pattern này chưa có kick nên sidechain chưa có tác dụng.'
-                    : 'Đường tím: âm lượng bass & hợp âm trong 1 ô nhịp · vạch hồng: kick.',
+                    ? tr('Pattern này chưa có kick nên sidechain chưa có tác dụng.')
+                    : tr('Đường tím: âm lượng bass & hợp âm trong 1 ô nhịp · vạch hồng: kick.'),
                 style: tt.bodySmall?.copyWith(color: s.textMuted),
               ),
             ),
             heading(
               Icons.blur_on_rounded,
               'Reverb',
-              'Tiếng vang của căn phòng: đẩy nhạc cụ ra xa và tạo không gian. '
-                  'Giai điệu thường nhiều reverb hơn; bass và kick giữ khô để low-end gọn.',
+              tr(
+                'Tiếng vang của căn phòng: đẩy nhạc cụ ra xa và tạo không gian. Giai điệu thường nhiều reverb hơn; bass và kick giữ khô để low-end gọn.',
+              ),
             ),
-            slider('Giai điệu', beat.leadReverb, (v) => beat.leadReverb = v, key: 'fx-lead-reverb'),
-            slider('Hợp âm', beat.chordReverb, (v) => beat.chordReverb = v, key: 'fx-chord-reverb'),
+            slider(tr('Giai điệu'), beat.leadReverb, (v) => beat.leadReverb = v, key: 'fx-lead-reverb'),
+            slider(tr('Hợp âm'), beat.chordReverb, (v) => beat.chordReverb = v, key: 'fx-chord-reverb'),
             heading(
               Icons.graphic_eq_rounded,
               'Delay',
-              'Tiếng vọng lặp lại theo đúng nhịp bài. 1/8 chấm (dotted) tạo cảm giác “đuổi bắt” rất phổ biến; '
-                  'mỗi lần vọng tối và nhỏ dần.',
+              tr(
+                'Tiếng vọng lặp lại theo đúng nhịp bài. 1/8 chấm (dotted) tạo cảm giác “đuổi bắt” rất phổ biến; mỗi lần vọng tối và nhỏ dần.',
+              ),
             ),
-            slider('Giai điệu', beat.leadDelay, (v) => beat.leadDelay = v, key: 'fx-lead-delay'),
+            slider(tr('Giai điệu'), beat.leadDelay, (v) => beat.leadDelay = v, key: 'fx-lead-delay'),
             Row(
               children: [
                 SizedBox(
                   width: 92,
-                  child: Text('Nhịp vọng', style: tt.bodySmall?.copyWith(color: s.textMuted)),
+                  child: Text(tr('Nhịp vọng'), style: tt.bodySmall?.copyWith(color: s.textMuted)),
                 ),
                 Expanded(
                   child: Wrap(
@@ -185,7 +189,7 @@ class FxPanel extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('= $delayMs ms ở ${beat.bpm.round()} BPM', style: tt.bodySmall?.copyWith(color: s.textMuted)),
+              child: Text(tr('= {0} ms ở {1} BPM', [delayMs, beat.bpm.round()]), style: tt.bodySmall?.copyWith(color: s.textMuted)),
             ),
           ],
         ),

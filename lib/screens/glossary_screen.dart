@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/course_data.dart';
 import '../theme/app_style.dart';
 import '../widgets/styled.dart';
+import '../l10n/lang.dart';
 
 class GlossaryScreen extends StatefulWidget {
   const GlossaryScreen({super.key});
@@ -31,11 +32,14 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Từ điển thuật ngữ', style: tt.headlineSmall),
-                  Text('${fullGlossary.length} thuật ngữ thường gặp', style: tt.bodyMedium?.copyWith(color: context.style.textMuted)),
+                  Text(tr('Từ điển thuật ngữ'), style: tt.headlineSmall),
+                  Text(
+                    tr('{0} thuật ngữ thường gặp', [fullGlossary.length]),
+                    style: tt.bodyMedium?.copyWith(color: context.style.textMuted),
+                  ),
                   const SizedBox(height: 12),
                   SearchBar(
-                    hintText: 'Tìm thuật ngữ (vd: sidechain, LUFS…)',
+                    hintText: tr('Tìm thuật ngữ (vd: sidechain, LUFS…)'),
                     leading: const Icon(Icons.search),
                     onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
                   ),
@@ -44,7 +48,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
             ),
             Expanded(
               child: items.isEmpty
-                  ? const Center(child: Text('Không tìm thấy thuật ngữ.'))
+                  ? Center(child: Text(tr('Không tìm thấy thuật ngữ.')))
                   : ListView.builder(
                       padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.paddingOf(context).bottom),
                       itemCount: items.length,

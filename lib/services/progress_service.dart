@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/lang.dart';
+
 /// Danh hiệu theo tổng XP.
 class Rank {
   final int minXp;
-  final String title;
+  final String _title;
+  String get title => tr(_title);
   final String emoji;
-  const Rank(this.minXp, this.title, this.emoji);
+  const Rank(this.minXp, this._title, this.emoji);
 }
 
 const ranks = [

@@ -14,6 +14,7 @@ import 'piano_tool.dart';
 import 'sequencer_tool.dart';
 import 'synth_tool.dart';
 import 'tempo_tool.dart';
+import '../l10n/lang.dart';
 
 class ToolInfo {
   final String id;
@@ -25,11 +26,11 @@ class ToolInfo {
   const ToolInfo(this.id, this.name, this.description, this.icon, this.color, this.builder);
 }
 
-final List<ToolInfo> tools = [
+List<ToolInfo> get tools => [
   ToolInfo(
     'sequencer',
     'Beat Studio',
-    'Trống 16 bước + bassline + mixer. Lưu beat, xuất WAV/MIDI.',
+    tr('Trống 16 bước + bassline + mixer. Lưu beat, xuất WAV/MIDI.'),
     Icons.grid_on_rounded,
     const Color(0xFFEF5350),
     (_) => const SequencerTool(),
@@ -37,15 +38,15 @@ final List<ToolInfo> tools = [
   ToolInfo(
     'synth',
     'Synth Lab',
-    'Synth subtractive: oscillator, filter, ADSR, unison — tự thiết kế âm thanh.',
+    tr('Synth subtractive: oscillator, filter, ADSR, unison — tự thiết kế âm thanh.'),
     Icons.waves_rounded,
     const Color(0xFFAB47BC),
     (_) => const SynthTool(),
   ),
   ToolInfo(
     'eq_trainer',
-    'Luyện tai EQ',
-    'Đoán dải tần bị tăng/giảm và xem đường cong filter.',
+    tr('Luyện tai EQ'),
+    tr('Đoán dải tần bị tăng/giảm và xem đường cong filter.'),
     Icons.hearing_rounded,
     const Color(0xFF42A5F5),
     (_) => const EqTrainerTool(),
@@ -53,23 +54,23 @@ final List<ToolInfo> tools = [
   ToolInfo(
     'compressor',
     'Compressor Lab',
-    'Trực quan threshold, ratio, knee, attack, release — nghe trước/sau.',
+    tr('Trực quan threshold, ratio, knee, attack, release — nghe trước/sau.'),
     Icons.compress_rounded,
     const Color(0xFFFFA726),
     (_) => const CompressorTool(),
   ),
   ToolInfo(
     'chords',
-    'Hợp âm & Âm giai',
-    'Âm giai, modes, hợp âm trong giọng, vòng hợp âm phổ biến.',
+    tr('Hợp âm & Âm giai'),
+    tr('Âm giai, modes, hợp âm trong giọng, vòng hợp âm phổ biến.'),
     Icons.piano_rounded,
     const Color(0xFF66BB6A),
     (_) => const ChordsTool(),
   ),
   ToolInfo(
     'arrange',
-    'Bố cục bài hát',
-    'Mẫu cấu trúc Pop, EDM, Trap, Lofi… tính thời lượng theo BPM, đường năng lượng.',
+    tr('Bố cục bài hát'),
+    tr('Mẫu cấu trúc Pop, EDM, Trap, Lofi… tính thời lượng theo BPM, đường năng lượng.'),
     Icons.view_timeline_rounded,
     const Color(0xFF5C6BC0),
     (_) => const ArrangeTool(),
@@ -77,23 +78,23 @@ final List<ToolInfo> tools = [
   ToolInfo(
     'checklist',
     'Checklist Mix & Master',
-    'Từng bước mix và master chuẩn, tick khi làm xong, có giải thích.',
+    tr('Từng bước mix và master chuẩn, tick khi làm xong, có giải thích.'),
     Icons.checklist_rounded,
     const Color(0xFF26A69A),
     (_) => const ChecklistTool(),
   ),
   ToolInfo(
     'piano',
-    'Piano & Tần số',
-    'Nghe nốt, xem tần số Hz, quãng và tỉ lệ.',
+    tr('Piano & Tần số'),
+    tr('Nghe nốt, xem tần số Hz, quãng và tỉ lệ.'),
     Icons.music_note_rounded,
     const Color(0xFF26C6DA),
     (_) => const PianoTool(),
   ),
   ToolInfo(
     'tempo',
-    'Máy tính Tempo',
-    'Tap tempo, thời gian delay/reverb, LFO sync, độ dài bài.',
+    tr('Máy tính Tempo'),
+    tr('Tap tempo, thời gian delay/reverb, LFO sync, độ dài bài.'),
     Icons.timer_rounded,
     const Color(0xFF8D6E63),
     (_) => const TempoTool(),
@@ -101,15 +102,15 @@ final List<ToolInfo> tools = [
   ToolInfo(
     'loudness',
     'dB & Loudness',
-    'Chuyển đổi dB, cộng nguồn, LUFS và chuẩn hóa streaming.',
+    tr('Chuyển đổi dB, cộng nguồn, LUFS và chuẩn hóa streaming.'),
     Icons.speed_rounded,
     const Color(0xFFEC407A),
     (_) => const LoudnessTool(),
   ),
   ToolInfo(
     'freq_chart',
-    'Bản đồ tần số',
-    'Dải tần các nhạc cụ và ý nghĩa từng vùng tần số.',
+    tr('Bản đồ tần số'),
+    tr('Dải tần các nhạc cụ và ý nghĩa từng vùng tần số.'),
     Icons.bar_chart_rounded,
     const Color(0xFF78909C),
     (_) => const FreqChartTool(),

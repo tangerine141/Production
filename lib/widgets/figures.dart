@@ -11,6 +11,7 @@ import '../services/dsp.dart';
 import '../services/music_theory.dart';
 import '../theme/app_style.dart';
 import 'piano_keyboard.dart';
+import '../l10n/lang.dart';
 
 /// Khung hình minh hoạ: hình + chú thích + nút “Nghe” (nếu có âm thanh).
 class FigureView extends StatelessWidget {
@@ -57,7 +58,7 @@ class FigureView extends StatelessWidget {
                   style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 12)),
                   onPressed: () => AudioService.instance.playOnce(sound()),
                   icon: const Icon(Icons.volume_up_rounded, size: 18),
-                  label: const Text('Nghe'),
+                  label: Text(tr('Nghe')),
                 ),
               ],
             ],
@@ -376,7 +377,7 @@ class FigureBody extends StatelessWidget {
         }
         if (f.sum) {
           final n = math.max(1, f.lines.length);
-          lane(f.lines.length, 'Tổng', p.text, (x) => f.lines.fold(0.0, (a, l) => a + y(l, x)) / n * 1.0, bold: true);
+          lane(f.lines.length, tr('Tổng'), p.text, (x) => f.lines.fold(0.0, (a, l) => a + y(l, x)) / n * 1.0, bold: true);
         }
       } else {
         final mid = laneH / 2 + 10;
@@ -423,8 +424,8 @@ class FigureBody extends StatelessWidget {
       c.drawCircle(Offset(x, yy), 3.2, _fill(p.secondary));
     }
     c.drawPath(stair, _stroke(p.primary, 2.2));
-    _text(c, 'Sóng gốc (analog)', Offset(4, s.height - 4), color: p.muted, align: Alignment.bottomLeft);
-    _text(c, 'Mẫu số (sample rate × bit depth)', Offset(s.width - 4, s.height - 4), color: p.primary, align: Alignment.bottomRight);
+    _text(c, tr('Sóng gốc (analog)'), Offset(4, s.height - 4), color: p.muted, align: Alignment.bottomLeft);
+    _text(c, tr('Mẫu số (sample rate × bit depth)'), Offset(s.width - 4, s.height - 4), color: p.primary, align: Alignment.bottomRight);
   });
 
   // --- Clipping.
@@ -449,7 +450,7 @@ class FigureBody extends StatelessWidget {
     }
     c.drawPath(orig, _stroke(p.muted.withValues(alpha: 0.5), 1.6));
     c.drawPath(clipped, _stroke(p.primary, 2.6));
-    _text(c, 'Phần bị “cắt cụt” → méo', Offset(s.width * 0.125, mid - ceil - 18), color: _Pal.red, align: Alignment.center);
+    _text(c, tr('Phần bị “cắt cụt” → méo'), Offset(s.width * 0.125, mid - ceil - 18), color: _Pal.red, align: Alignment.center);
   });
 
   // --- Phổ tần.
@@ -596,8 +597,8 @@ class FigureBody extends StatelessWidget {
     }
     _text(c, '−60', pt(lo, lo) + const Offset(0, 8), color: p.muted, size: 9);
     _text(c, '0 dB', pt(0, lo) + const Offset(-6, 8), color: p.muted, size: 9);
-    _text(c, 'Vào →', pt(-30, lo) + const Offset(0, 9), color: p.muted, size: 9.5);
-    _text(c, 'Ra', pt(lo, -30) + const Offset(-16, 0), color: p.muted, size: 9.5);
+    _text(c, tr('Vào →'), pt(-30, lo) + const Offset(0, 9), color: p.muted, size: 9.5);
+    _text(c, tr('Ra'), pt(lo, -30) + const Offset(-16, 0), color: p.muted, size: 9.5);
     _dash(c, pt(lo, lo), pt(0, 0), _stroke(p.muted.withValues(alpha: 0.6), 1.4));
     double out(double i) {
       final t = f.threshold, k = f.knee;
@@ -622,18 +623,25 @@ class FigureBody extends StatelessWidget {
     c.drawPath(curve, _stroke(p.primary, 2.8));
     _dash(c, pt(f.threshold, lo), pt(f.threshold, 0), _stroke(p.secondary, 1.4));
     final tx = ox + side + 12;
-    _text(c, 'Ngưỡng ${f.threshold.round()} dB', Offset(tx, oy + 6), color: p.secondary, align: Alignment.topLeft);
+    _text(c, tr('Ngưỡng {0} dB', [f.threshold.round()]), Offset(tx, oy + 6), color: p.secondary, align: Alignment.topLeft);
     _text(
       c,
-      f.ratio >= 20 ? 'Tỉ lệ ∞:1 (limiter)' : 'Tỉ lệ ${f.ratio % 1 == 0 ? f.ratio.round() : f.ratio}:1',
+      f.ratio >= 20 ? tr('Tỉ lệ ∞:1 (limiter)') : tr('Tỉ lệ {0}:1', [f.ratio % 1 == 0 ? f.ratio.round() : f.ratio]),
       Offset(tx, oy + 26),
       color: p.primary,
       align: Alignment.topLeft,
     );
-    _text(c, 'Vùng bị nén\n(gain reduction)', Offset(tx, oy + 48), color: p.tertiary, align: Alignment.topLeft, maxWidth: s.width - tx - 2);
     _text(
       c,
-      'Nét đứt: 1:1 (không nén)',
+      tr('Vùng bị nén\n(gain reduction)'),
+      Offset(tx, oy + 48),
+      color: p.tertiary,
+      align: Alignment.topLeft,
+      maxWidth: s.width - tx - 2,
+    );
+    _text(
+      c,
+      tr('Nét đứt: 1:1 (không nén)'),
       Offset(tx, oy + 86),
       color: p.muted,
       align: Alignment.topLeft,
@@ -668,12 +676,12 @@ class FigureBody extends StatelessWidget {
         }
         if (thr) {
           _dash(c, Offset(0, mid - f.threshold * half), Offset(s.width, mid - f.threshold * half), _stroke(_Pal.red, 1.2));
-          _text(c, 'Ngưỡng', Offset(s.width, mid - f.threshold * half - 3), color: _Pal.red, size: 9.5, align: Alignment.bottomRight);
+          _text(c, tr('Ngưỡng'), Offset(s.width, mid - f.threshold * half - 3), color: _Pal.red, size: 9.5, align: Alignment.bottomRight);
         }
       }
 
-      lane(0, 'Trước khi nén: to nhỏ chênh nhiều', env, p.muted, thr: true);
-      lane(laneH + 18, 'Sau khi nén + makeup gain: đều và “dày” hơn', (x) => comp(env(x)) * makeup, p.primary);
+      lane(0, tr('Trước khi nén: to nhỏ chênh nhiều'), env, p.muted, thr: true);
+      lane(laneH + 18, tr('Sau khi nén + makeup gain: đều và “dày” hơn'), (x) => comp(env(x)) * makeup, p.primary);
     });
   }
 
@@ -706,8 +714,8 @@ class FigureBody extends StatelessWidget {
       final label = i == 2 ? 'Sustain ${(f.sustain * 100).round()}%' : '${names[i]} ${(dur[i] * 1000).round()} ms';
       _text(c, label, Offset((a + b) / 2, bottom + (i.isOdd ? 24 : 10)), color: p.at(i), size: 9.5, maxWidth: math.max(60, b - a + 40));
     }
-    _text(c, 'Nhấn phím', Offset(pts[0].dx, top - 10), color: p.muted, size: 9, align: Alignment.centerLeft);
-    _text(c, 'Thả phím', Offset(pts[3].dx, top - 10), color: p.muted, size: 9);
+    _text(c, tr('Nhấn phím'), Offset(pts[0].dx, top - 10), color: p.muted, size: 9, align: Alignment.centerLeft);
+    _text(c, tr('Thả phím'), Offset(pts[3].dx, top - 10), color: p.muted, size: 9);
   });
 
   // --- Phím đàn.
@@ -784,7 +792,7 @@ class FigureBody extends StatelessWidget {
           _text(c, '${b + 1}', Offset(left + (b * 4 + 0.5) * w / 16, 8), color: p.muted, size: 10);
         }
       } else {
-        _text(c, '$first bước', Offset(left, 8), color: p.muted, size: 10, align: Alignment.centerLeft);
+        _text(c, tr('{0} bước', [first]), Offset(left, 8), color: p.muted, size: 10, align: Alignment.centerLeft);
       }
     });
   }
@@ -907,7 +915,7 @@ class FigureBody extends StatelessWidget {
         final sr = box(colX[1], sendY);
         c.drawLine(Offset(sr.right, sr.center.dy), Offset(master.left, master.center.dy), _stroke(p.tertiary, 2));
         drawBox(sr, f.send!, p.tertiary);
-        _text(c, 'send (nét đứt)', Offset(sr.center.dx, sr.bottom + 8), color: p.tertiary, size: 9);
+        _text(c, tr('send (nét đứt)'), Offset(sr.center.dx, sr.bottom + 8), color: p.tertiary, size: 9);
       }
       drawBox(master, 'Master', p.secondary);
     });
@@ -958,7 +966,7 @@ class FigureBody extends StatelessWidget {
       _dash(c, Offset(left, y(f.target!)), Offset(s.width, y(f.target!)), _stroke(p.primary, 1.4));
       _text(
         c,
-        'Mục tiêu\n${f.target!.round()} dB',
+        tr('Mục tiêu\n{0} dB', [f.target!.round()]),
         Offset(s.width, y(f.target!) + 3),
         color: p.primary,
         size: 9,
@@ -984,7 +992,7 @@ class FigureBody extends StatelessWidget {
     _dash(c, Offset(cx, top), Offset(cx, bottom), _stroke(p.grid, 1));
     _text(c, 'L', Offset(cx - half - 10, bottom), color: p.muted, size: 12, weight: FontWeight.w800);
     _text(c, 'R', Offset(cx + half + 10, bottom), color: p.muted, size: 12, weight: FontWeight.w800);
-    _text(c, 'xa (nhỏ, nhiều reverb)', Offset(cx, top - 6), color: p.muted, size: 9);
+    _text(c, tr('xa (nhỏ, nhiều reverb)'), Offset(cx, top - 6), color: p.muted, size: 9);
     // người nghe
     final head = Offset(cx, s.height - 14);
     c.drawCircle(head, 10, _fill(p.text.withValues(alpha: 0.7)));
@@ -1007,7 +1015,7 @@ class FigureBody extends StatelessWidget {
     final bottom = s.height - 22;
     const top = 18.0;
     c.drawLine(Offset(0, bottom), Offset(s.width, bottom), _stroke(p.grid, 1.2));
-    _text(c, 'thời gian →', Offset(s.width, bottom + 10), color: p.muted, size: 9, align: Alignment.centerRight);
+    _text(c, tr('thời gian →'), Offset(s.width, bottom + 10), color: p.muted, size: 9, align: Alignment.centerRight);
     void spike(double x, double v, Color col, [double w = 4]) =>
         c.drawLine(Offset(x, bottom), Offset(x, bottom - v * (bottom - top)), _stroke(col, w));
     if (!f.reverb) {
@@ -1016,11 +1024,11 @@ class FigureBody extends StatelessWidget {
         final x = 10 + i * gap;
         final v = math.pow(f.feedback, i).toDouble();
         spike(x, v, i == 0 ? p.primary : p.secondary, 6);
-        if (i == 0) _text(c, 'Âm gốc', Offset(x + 4, top - 8), color: p.primary, size: 9.5, align: Alignment.centerLeft);
+        if (i == 0) _text(c, tr('Âm gốc'), Offset(x + 4, top - 8), color: p.primary, size: 9.5, align: Alignment.centerLeft);
       }
       _text(
         c,
-        'mỗi lần lặp = feedback × lần trước',
+        tr('mỗi lần lặp = feedback × lần trước'),
         Offset(10 + gap * 1.2, top + 18),
         color: p.secondary,
         size: 9.5,
@@ -1028,24 +1036,24 @@ class FigureBody extends StatelessWidget {
       );
       final a = 10 + gap, b = 10 + 2 * gap;
       c.drawLine(Offset(a, bottom + 6), Offset(b, bottom + 6), _stroke(p.muted, 1));
-      _text(c, 'thời gian delay', Offset((a + b) / 2, bottom + 14), color: p.muted, size: 9);
+      _text(c, tr('thời gian delay'), Offset((a + b) / 2, bottom + 14), color: p.muted, size: 9);
     } else {
       final rnd = math.Random(3);
       spike(10, 1, p.primary, 6);
-      _text(c, 'Âm gốc', Offset(14, top - 8), color: p.primary, size: 9.5, align: Alignment.centerLeft);
+      _text(c, tr('Âm gốc'), Offset(14, top - 8), color: p.primary, size: 9.5, align: Alignment.centerLeft);
       final pre = s.width * 0.14;
       c.drawLine(Offset(12, bottom + 6), Offset(10 + pre, bottom + 6), _stroke(p.muted, 1));
       _text(c, 'Pre-delay', Offset(10 + pre / 2, bottom + 14), color: p.muted, size: 9);
       for (var i = 0; i < 6; i++) {
         spike(10 + pre + i * s.width * 0.035, 0.55 - i * 0.05 + rnd.nextDouble() * 0.1, p.tertiary, 3);
       }
-      _text(c, 'Phản xạ sớm', Offset(10 + pre, top + 18), color: p.tertiary, size: 9.5, align: Alignment.centerLeft);
+      _text(c, tr('Phản xạ sớm'), Offset(10 + pre, top + 18), color: p.tertiary, size: 9.5, align: Alignment.centerLeft);
       final start = 10 + pre + s.width * 0.22;
       for (var x = start; x < s.width - 6; x += 2.2) {
         final t = (x - start) / (s.width - start);
         spike(x, 0.42 * math.exp(-t * 3.2) * (0.5 + rnd.nextDouble() * 0.5), p.secondary.withValues(alpha: 0.8), 1.4);
       }
-      _text(c, 'Đuôi reverb (decay)', Offset(start + 30, top + 40), color: p.secondary, size: 9.5, align: Alignment.centerLeft);
+      _text(c, tr('Đuôi reverb (decay)'), Offset(start + 30, top + 40), color: p.secondary, size: 9.5, align: Alignment.centerLeft);
     }
   });
 
@@ -1068,7 +1076,7 @@ class FigureBody extends StatelessWidget {
       _text(c, '$bars', Offset(x + w / 2, bottom + 23), color: p.muted, size: 8.5);
       x += w;
     }
-    _text(c, 'năng lượng ↑', Offset(2, 2), color: p.muted, size: 9, align: Alignment.topLeft);
+    _text(c, tr('năng lượng ↑'), Offset(2, 2), color: p.muted, size: 9, align: Alignment.topLeft);
   });
 
   // --- Sidechain.
@@ -1081,7 +1089,7 @@ class FigureBody extends StatelessWidget {
       c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, laneTop - 6, 10, 26), const Radius.circular(3)), _fill(p.primary));
     }
     final top = 66.0, bottom = s.height - 6;
-    _text(c, 'Âm lượng bass', Offset(0, top - 10), color: p.secondary, align: Alignment.centerLeft);
+    _text(c, tr('Âm lượng bass'), Offset(0, top - 10), color: p.secondary, align: Alignment.centerLeft);
     _dash(c, Offset(0, top + 4), Offset(s.width, top + 4), _stroke(p.muted.withValues(alpha: 0.5), 1));
     final path = Path(), area = Path()..moveTo(0, bottom);
     for (var x = 0; x <= s.width; x++) {
@@ -1096,7 +1104,7 @@ class FigureBody extends StatelessWidget {
       ..close();
     c.drawPath(area, _fill(p.secondary.withValues(alpha: 0.18)));
     c.drawPath(path, _stroke(p.secondary, 2.4));
-    _text(c, 'không sidechain', Offset(s.width, top - 2), color: p.muted, size: 9, align: Alignment.bottomRight);
+    _text(c, tr('không sidechain'), Offset(s.width, top - 2), color: p.muted, size: 9, align: Alignment.bottomRight);
   });
 
   // --- Hài âm.
@@ -1173,7 +1181,7 @@ class FigureBody extends StatelessWidget {
 
     c.drawPath(curve(soft, pt, 80), _stroke(p.secondary, 2.4));
     c.drawPath(curve(hard, pt, 80), _stroke(p.tertiary, 2.4));
-    _text(c, 'vào → ra', Offset(ox + side / 2, oy + side + 9), color: p.muted, size: 9);
+    _text(c, tr('vào → ra'), Offset(ox + side / 2, oy + side + 9), color: p.muted, size: 9);
     // sóng ra
     final x0 = ox + side + 18, w = s.width - x0;
     final mid = oy + side / 2;
@@ -1187,8 +1195,8 @@ class FigureBody extends StatelessWidget {
       }
       c.drawPath(path, _stroke(col, 2));
     }
-    _text(c, 'Mềm (tape/tube)', Offset(x0, oy + side + 9), color: p.secondary, size: 9.5, align: Alignment.centerLeft);
-    _text(c, 'Cứng (clip)', Offset(s.width, oy + side + 9), color: p.tertiary, size: 9.5, align: Alignment.centerRight);
+    _text(c, tr('Mềm (tape/tube)'), Offset(x0, oy + side + 9), color: p.secondary, size: 9.5, align: Alignment.centerLeft);
+    _text(c, tr('Cứng (clip)'), Offset(s.width, oy + side + 9), color: p.tertiary, size: 9.5, align: Alignment.centerRight);
   });
 
   static double _tanh(double x) {
@@ -1201,7 +1209,7 @@ class FigureBody extends StatelessWidget {
     final cx = s.width / 2;
     final room = Rect.fromLTWH(cx - math.min(170, s.width / 2 - 4), 4, math.min(340, s.width - 8), s.height - 8);
     c.drawRRect(RRect.fromRectAndRadius(room, const Radius.circular(8)), _stroke(p.muted.withValues(alpha: 0.5), 1.4));
-    _text(c, 'Tường trước', Offset(cx, room.top + 9), color: p.muted, size: 9);
+    _text(c, tr('Tường trước'), Offset(cx, room.top + 9), color: p.muted, size: 9);
     final side = math.min(150.0, s.height - 70);
     final l = Offset(cx - side / 2, room.top + 40), r = Offset(cx + side / 2, room.top + 40);
     final ear = Offset(cx, l.dy + side * math.sqrt(3) / 2);
@@ -1223,11 +1231,11 @@ class FigureBody extends StatelessWidget {
       c.restore();
     }
     c.drawCircle(ear, 11, _fill(p.text.withValues(alpha: 0.75)));
-    _text(c, 'Bạn', Offset(ear.dx, ear.dy + 20), color: p.text, size: 10);
+    _text(c, tr('Bạn'), Offset(ear.dx, ear.dy + 20), color: p.text, size: 10);
     _text(c, '60°', Offset(ear.dx, ear.dy - 30), color: p.primary, size: 10.5);
-    _text(c, 'cách tường\n≥ 30–50 cm', Offset(l.dx - 16, l.dy - 2), color: p.muted, size: 9, align: Alignment.centerRight);
-    _text(c, 'cạnh bằng nhau', Offset(cx, l.dy - 12), color: p.primary, size: 9);
-    _text(c, 'Tweeter ngang tai', Offset(r.dx + 18, r.dy + 26), color: p.secondary, size: 9, align: Alignment.centerLeft);
+    _text(c, tr('cách tường\n≥ 30–50 cm'), Offset(l.dx - 16, l.dy - 2), color: p.muted, size: 9, align: Alignment.centerRight);
+    _text(c, tr('cạnh bằng nhau'), Offset(cx, l.dy - 12), color: p.primary, size: 9);
+    _text(c, tr('Tweeter ngang tai'), Offset(r.dx + 18, r.dy + 26), color: p.secondary, size: 9, align: Alignment.centerLeft);
   });
 
   // --- Đường đồng mức âm lượng.
@@ -1267,7 +1275,7 @@ class FigureBody extends StatelessWidget {
       c.drawPath(path, _stroke(ph == 0 ? p.muted : p.at(i), ph == 0 ? 1.6 : 2));
       _text(
         c,
-        ph == 0 ? 'ngưỡng nghe' : '${ph.round()} phon',
+        ph == 0 ? tr('ngưỡng nghe') : '${ph.round()} phon',
         Offset(left + _logX(1000, w), y(ph + (ph == 0 ? tq(1000) : 0)) - 7),
         color: ph == 0 ? p.muted : p.at(i),
         size: 9,

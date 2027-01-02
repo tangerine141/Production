@@ -1,5 +1,6 @@
 import '../services/dsp.dart';
 import '../services/music_theory.dart';
+import '../l10n/lang.dart';
 
 /// Âm sắc cho kênh bass.
 enum BassSound {
@@ -41,8 +42,9 @@ enum Layer {
   chords('Hợp âm'),
   melody('Giai điệu');
 
-  final String label;
-  const Layer(this.label);
+  final String _label;
+  String get label => tr(_label);
+  const Layer(this._label);
 }
 
 /// Automation cho cả đoạn: bộ lọc quét dần từ đầu tới cuối đoạn.
@@ -52,9 +54,11 @@ enum SectionAuto {
   filterClose('Lọc đóng dần', 'Low-pass đóng dần về ~250 Hz: nhạc tối và xa dần — hợp với Outro, Breakdown.'),
   highPassRise('Cắt trầm dần', 'High-pass leo từ 20 Hz lên ~1 kHz: bass và kick mỏng dần, tạo cảm giác “hút” trước Drop.');
 
-  final String label;
-  final String tip;
-  const SectionAuto(this.label, this.tip);
+  final String _label;
+  String get label => tr(_label);
+  final String _tip;
+  String get tip => tr(_tip);
+  const SectionAuto(this._label, this._tip);
 }
 
 /// Thời gian delay theo nốt nhạc (tính bằng phách).
@@ -63,9 +67,10 @@ enum DelayTime {
   dotted('1/8 chấm', 0.75),
   quarter('1/4', 1.0);
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final double beats;
-  const DelayTime(this.label, this.beats);
+  const DelayTime(this._label, this.beats);
 }
 
 /// Tên kênh dùng cho mixer (6 kênh trống + bass + hợp âm + giai điệu).
@@ -199,7 +204,7 @@ class SongSection {
   };
 
   factory SongSection.fromJson(Map<String, dynamic> j) => SongSection(
-    label: j['label'] as String? ?? 'Đoạn',
+    label: j['label'] as String? ?? tr('Đoạn'),
     pattern: (j['pattern'] as num?)?.toInt() ?? 0,
     bars: ((j['bars'] as num?)?.toInt() ?? 8).clamp(1, 64),
     layers: {for (final n in (j['layers'] as List?) ?? Layer.values.map((e) => e.name)) ...Layer.values.where((e) => e.name == n)},
@@ -263,7 +268,7 @@ class Beat {
   DateTime savedAt;
 
   Beat({
-    this.name = 'Beat mới',
+    String? name,
     this.bpm = 120,
     this.swing = 0,
     List<Pattern>? patterns,
@@ -283,7 +288,8 @@ class Beat {
     Map<String, double>? volume,
     Set<String>? muted,
     DateTime? savedAt,
-  }) : patterns = patterns ?? [Pattern()],
+  }) : name = name ?? tr('Beat mới'),
+       patterns = patterns ?? [Pattern()],
        song = song ?? [],
        volume = volume ?? {},
        muted = muted ?? {},

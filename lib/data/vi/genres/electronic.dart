@@ -1,6 +1,6 @@
-import '../../models/beat.dart';
-import '../../models/genre.dart';
-import 'common.dart';
+import '../../../models/beat.dart';
+import '../../../models/genre.dart';
+import '../../genres/common.dart';
 
 const electronicGenres = [
   GenreGuide(

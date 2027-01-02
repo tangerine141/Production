@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'progress_service.dart';
+import '../l10n/lang.dart';
 
 /// Nhắc học mỗi ngày bằng thông báo cục bộ (Android/iOS).
 ///
@@ -135,7 +136,10 @@ class ReminderService extends ChangeNotifier {
   /// Nội dung lời nhắc, thay đổi theo chuỗi ngày học.
   static (String, String) message(int dayOffset, int streak) {
     if (streak > 0 && dayOffset == 0) {
-      return ('🔥 Giữ chuỗi $streak ngày!', 'Chỉ 5 phút hôm nay là đủ để chuỗi lên ${streak + 1} ngày. Mở một bài học hoặc chơi beat nào!');
+      return (
+        tr('🔥 Giữ chuỗi {0} ngày!', [streak]),
+        tr('Chỉ 5 phút hôm nay là đủ để chuỗi lên {0} ngày. Mở một bài học hoặc chơi beat nào!', [streak + 1]),
+      );
     }
     const tips = [
       ('🎧 Đến giờ luyện tai rồi', 'Một vòng Luyện tai EQ 2 phút giúp bạn nghe mix rõ hơn mỗi ngày.'),
@@ -143,7 +147,8 @@ class ReminderService extends ChangeNotifier {
       ('🎹 Một bài học ngắn thôi', 'Mỗi bài chỉ 15–25 phút. Học đều mỗi ngày quan trọng hơn học dồn.'),
       ('🎚️ Producer giỏi luyện mỗi ngày', 'Hôm nay thử Compressor Lab hoặc làm một bài quiz để giữ nhịp học.'),
     ];
-    return tips[(streak + dayOffset) % tips.length];
+    final (title, body) = tips[(streak + dayOffset) % tips.length];
+    return (tr(title), tr(body));
   }
 
   Future<void> reschedule() async {
@@ -165,11 +170,11 @@ class ReminderService extends ChangeNotifier {
           id: _baseId + i,
           // Đổi giờ địa phương sang UTC theo đúng ngày đó (xử lý cả giờ mùa hè).
           scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-          notificationDetails: const NotificationDetails(
+          notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               'daily_reminder',
-              'Nhắc học hằng ngày',
-              channelDescription: 'Lời nhắc giữ chuỗi ngày học',
+              tr('Nhắc học hằng ngày'),
+              channelDescription: tr('Lời nhắc giữ chuỗi ngày học'),
               importance: Importance.defaultImportance,
               priority: Priority.defaultPriority,
             ),

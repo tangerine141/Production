@@ -1,4 +1,4 @@
-import '../models/course.dart';
+import '../../models/course.dart';
 
 /// Bài 7–12 của cấp Cơ bản.
 const basicMoreLessons = <Lesson>[

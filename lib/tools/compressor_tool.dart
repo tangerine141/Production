@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/audio_service.dart';
 import '../services/dsp.dart';
+import '../l10n/lang.dart';
 
 /// Thông số compressor dùng chung cho cả 2 tab.
 class CompParams {
@@ -102,10 +103,10 @@ class _CompressorToolState extends State<CompressorTool> {
       length: 2,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             tabs: [
-              Tab(text: 'Đường cong (tĩnh)'),
-              Tab(text: 'Thời gian & Nghe'),
+              Tab(text: tr('Đường cong (tĩnh)')),
+              Tab(text: tr('Thời gian & Nghe')),
             ],
           ),
           Expanded(
@@ -141,7 +142,13 @@ class _CompressorToolState extends State<CompressorTool> {
                             Text('Gain reduction: ${gr.toStringAsFixed(1)} dB · Makeup: +${p.makeup.toStringAsFixed(1)} dB'),
                             if (input > p.threshold && p.knee == 0)
                               Text(
-                                'Tính: ${p.threshold.toStringAsFixed(0)} + (${input.toStringAsFixed(1)} − (${p.threshold.toStringAsFixed(0)})) / ${p.ratio.toStringAsFixed(1)} = ${p.staticOut(input).toStringAsFixed(1)} dB',
+                                tr('Tính: {0} + ({1} − ({2})) / {3} = {4} dB', [
+                                  p.threshold.toStringAsFixed(0),
+                                  input.toStringAsFixed(1),
+                                  p.threshold.toStringAsFixed(0),
+                                  p.ratio.toStringAsFixed(1),
+                                  p.staticOut(input).toStringAsFixed(1),
+                                ]),
                                 style: tt.bodySmall,
                               ),
                           ],
@@ -158,7 +165,7 @@ class _CompressorToolState extends State<CompressorTool> {
                 ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text('Mô phỏng 4 tiếng trống. Xám: input · Màu: output · Đỏ phía trên: gain reduction.', style: tt.bodySmall),
+                    Text(tr('Mô phỏng 4 tiếng trống. Xám: input · Màu: output · Đỏ phía trên: gain reduction.'), style: tt.bodySmall),
                     const SizedBox(height: 8),
                     AspectRatio(
                       aspectRatio: 1.8,
@@ -180,7 +187,7 @@ class _CompressorToolState extends State<CompressorTool> {
                           child: OutlinedButton.icon(
                             onPressed: () => AudioService.instance.playOnce(loop),
                             icon: const Icon(Icons.play_arrow),
-                            label: const Text('Trống gốc'),
+                            label: Text(tr('Trống gốc')),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -188,7 +195,7 @@ class _CompressorToolState extends State<CompressorTool> {
                           child: FilledButton.icon(
                             onPressed: () => AudioService.instance.playOnce(p.processAudio(loop)),
                             icon: const Icon(Icons.compress),
-                            label: const Text('Qua compressor'),
+                            label: Text(tr('Qua compressor')),
                           ),
                         ),
                       ],
@@ -199,7 +206,7 @@ class _CompressorToolState extends State<CompressorTool> {
                       runSpacing: 8,
                       children: [
                         ActionChip(
-                          label: const Text('Punch (attack chậm)'),
+                          label: Text(tr('Punch (attack chậm)')),
                           onPressed: () => setState(() {
                             p.threshold = -24;
                             p.ratio = 4;
@@ -209,7 +216,7 @@ class _CompressorToolState extends State<CompressorTool> {
                           }),
                         ),
                         ActionChip(
-                          label: const Text('Bóp đỉnh (attack nhanh)'),
+                          label: Text(tr('Bóp đỉnh (attack nhanh)')),
                           onPressed: () => setState(() {
                             p.threshold = -24;
                             p.ratio = 8;
@@ -219,7 +226,7 @@ class _CompressorToolState extends State<CompressorTool> {
                           }),
                         ),
                         ActionChip(
-                          label: const Text('Pumping (release dài)'),
+                          label: Text(tr('Pumping (release dài)')),
                           onPressed: () => setState(() {
                             p.threshold = -30;
                             p.ratio = 10;
@@ -229,7 +236,7 @@ class _CompressorToolState extends State<CompressorTool> {
                           }),
                         ),
                         ActionChip(
-                          label: const Text('Glue nhẹ'),
+                          label: Text(tr('Glue nhẹ')),
                           onPressed: () => setState(() {
                             p.threshold = -12;
                             p.ratio = 2;
@@ -242,8 +249,9 @@ class _CompressorToolState extends State<CompressorTool> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Quan sát: attack nhanh “cắt” đỉnh đầu của mỗi tiếng trống; attack chậm để đỉnh lọt qua (punch). '
-                      'Release dài khiến gain reduction chưa kịp hồi phục trước tiếng tiếp theo → “pumping”.',
+                      tr(
+                        'Quan sát: attack nhanh “cắt” đỉnh đầu của mỗi tiếng trống; attack chậm để đỉnh lọt qua (punch). Release dài khiến gain reduction chưa kịp hồi phục trước tiếng tiếp theo → “pumping”.',
+                      ),
                       style: tt.bodySmall,
                     ),
                   ],

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/lang.dart';
+
 class TempoTool extends StatefulWidget {
   const TempoTool({super.key});
 
@@ -63,43 +65,43 @@ class _TempoToolState extends State<TempoTool> {
                     FilledButton.icon(
                       onPressed: _tap,
                       icon: const Icon(Icons.touch_app),
-                      label: Text(taps.length < 2 ? 'TAP theo nhịp' : 'TAP (${taps.length})'),
+                      label: Text(taps.length < 2 ? tr('TAP theo nhịp') : 'TAP (${taps.length})'),
                     ),
                     IconButton.filledTonal(onPressed: () => setState(() => bpm = (bpm + 1).clamp(40, 220)), icon: const Icon(Icons.add)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('Công thức: 1 phách = 60.000 / BPM = ${quarter.toStringAsFixed(1)} ms', style: tt.bodySmall),
+                Text(tr('Công thức: 1 phách = 60.000 / BPM = {0} ms', [quarter.toStringAsFixed(1)]), style: tt.bodySmall),
               ],
             ),
           ),
         ),
         const SizedBox(height: 12),
-        Text('Thời gian delay theo nốt', style: tt.titleMedium),
+        Text(tr('Thời gian delay theo nốt'), style: tt.titleMedium),
         const SizedBox(height: 8),
         Card(
           child: Table(
             columnWidths: const {0: FlexColumnWidth(1.6)},
             border: TableBorder(horizontalInside: BorderSide(color: Theme.of(context).dividerColor)),
             children: [
-              _row(['Nốt', 'Thường', 'Chấm (×1.5)', 'Chùm ba (×⅔)'], header: true),
-              for (final v in values) _row([v.$1, _ms(quarter * v.$2), _ms(quarter * v.$2 * 1.5), _ms(quarter * v.$2 * 2 / 3)]),
+              _row([tr('Nốt'), tr('Thường'), tr('Chấm (×1.5)'), tr('Chùm ba (×⅔)')], header: true),
+              for (final v in values) _row([tr(v.$1), _ms(quarter * v.$2), _ms(quarter * v.$2 * 1.5), _ms(quarter * v.$2 * 2 / 3)]),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        Text('Tần số LFO đồng bộ (Hz)', style: tt.titleMedium),
+        Text(tr('Tần số LFO đồng bộ (Hz)'), style: tt.titleMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final v in values.take(6))
-              Chip(label: Text('${v.$1.split(' ').first}: ${(1000 / (quarter * v.$2)).toStringAsFixed(2)} Hz')),
+              Chip(label: Text('${tr(v.$1).split(' ').first}: ${(1000 / (quarter * v.$2)).toStringAsFixed(2)} Hz')),
           ],
         ),
         const SizedBox(height: 16),
-        Text('Gợi ý reverb', style: tt.titleMedium),
+        Text(tr('Gợi ý reverb'), style: tt.titleMedium),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -107,17 +109,17 @@ class _TempoToolState extends State<TempoTool> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('• Pre-delay (1/64): ${_ms(quarter / 16)}  ·  (1/32): ${_ms(quarter / 8)}'),
-                Text('• Decay ngắn (1/2 nốt): ${_ms(quarter * 2)}'),
-                Text('• Decay vừa (1 ô nhịp): ${_ms(quarter * 4)}'),
-                Text('• Decay dài (2 ô nhịp): ${_ms(quarter * 8)}'),
+                Text(tr('• Decay ngắn (1/2 nốt): {0}', [_ms(quarter * 2)])),
+                Text(tr('• Decay vừa (1 ô nhịp): {0}', [_ms(quarter * 4)])),
+                Text(tr('• Decay dài (2 ô nhịp): {0}', [_ms(quarter * 8)])),
                 const SizedBox(height: 6),
-                Text('Reverb “thở” theo nhịp: tổng pre-delay + decay ≈ độ dài một nốt.', style: tt.bodySmall),
+                Text(tr('Reverb “thở” theo nhịp: tổng pre-delay + decay ≈ độ dài một nốt.'), style: tt.bodySmall),
               ],
             ),
           ),
         ),
         const SizedBox(height: 16),
-        Text('Thời lượng bài', style: tt.titleMedium),
+        Text(tr('Thời lượng bài'), style: tt.titleMedium),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -125,10 +127,14 @@ class _TempoToolState extends State<TempoTool> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '1 ô nhịp (4/4) = ${barSec.toStringAsFixed(2)} s · 8 ô = ${(barSec * 8).toStringAsFixed(1)} s · 16 ô = ${(barSec * 16).toStringAsFixed(1)} s',
+                  tr('1 ô nhịp (4/4) = {0} s · 8 ô = {1} s · 16 ô = {2} s', [
+                    barSec.toStringAsFixed(2),
+                    (barSec * 8).toStringAsFixed(1),
+                    (barSec * 16).toStringAsFixed(1),
+                  ]),
                 ),
                 const SizedBox(height: 8),
-                Text('Số ô nhịp: $bars  →  ${total ~/ 60} phút ${(total % 60).toStringAsFixed(0)} giây'),
+                Text(tr('Số ô nhịp: {0}  →  {1} phút {2} giây', [bars, total ~/ 60, (total % 60).toStringAsFixed(0)])),
                 Slider(min: 8, max: 160, divisions: 19, value: bars.toDouble(), onChanged: (v) => setState(() => bars = v.round())),
               ],
             ),

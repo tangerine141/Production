@@ -18,6 +18,7 @@ import 'arrange_tool.dart' show Section, fmtTime;
 import 'beat_sheets.dart';
 import 'beat_fx_panel.dart';
 import 'beat_song_view.dart';
+import '../l10n/lang.dart';
 
 class _Preset {
   final String name;
@@ -300,10 +301,10 @@ class _SequencerToolState extends State<SequencerTool> {
       if (!mounted) return;
       if (widget.initialBeat != null) {
         if (d != null && !d.isEmpty) {
-          final backup = d.copy()..name = '${d.name.trim().isEmpty ? 'Beat' : d.name.trim()} (nháp)';
+          final backup = d.copy()..name = tr('{0} (nháp)', [d.name.trim().isEmpty ? 'Beat' : d.name.trim()]);
           await BeatStore.instance.save(backup);
           if (!mounted) return;
-          _message('Đã cất bản nháp cũ vào thư viện: “${backup.name}”.');
+          _message(tr('Đã cất bản nháp cũ vào thư viện: “{0}”.', [backup.name]));
         }
         beat = widget.initialBeat!.copy();
         _changed();
@@ -312,7 +313,7 @@ class _SequencerToolState extends State<SequencerTool> {
       if (d != null && !d.isEmpty) beat = d;
       if (widget.initialSections != null) {
         final created = applySections(beat, widget.initialSections!);
-        if (created) _message('Đã tạo pattern B cho điệp khúc (nhân bản từ A). Hãy làm B “dày” hơn!');
+        if (created) _message(tr('Đã tạo pattern B cho điệp khúc (nhân bản từ A). Hãy làm B “dày” hơn!'));
       }
       _changed(saveDraft: widget.initialSections != null);
     });
@@ -431,7 +432,7 @@ class _SequencerToolState extends State<SequencerTool> {
   /// Phát bài từ đoạn đang chọn, hoặc lặp riêng đoạn đó.
   Future<void> _playSong() async {
     if (beat.song.isEmpty) {
-      _message('Hãy thêm đoạn hoặc chọn một mẫu bố cục trước khi phát cả bài.');
+      _message(tr('Hãy thêm đoạn hoặc chọn một mẫu bố cục trước khi phát cả bài.'));
       return;
     }
     await _begin(_Mode.song, loop: loopOne);
@@ -598,7 +599,7 @@ class _SequencerToolState extends State<SequencerTool> {
     beat.patterns.add(pat.copy(name: name));
     beat.current = beat.patterns.length - 1;
     _changed();
-    _message('Đã tạo pattern $name (bản sao của ${beat.patterns[beat.current - 1].name}). Thay đổi để tạo đoạn mới!');
+    _message(tr('Đã tạo pattern {0} (bản sao của {1}). Thay đổi để tạo đoạn mới!', [name, beat.patterns[beat.current - 1].name]));
   }
 
   Future<void> _deletePattern() async {
@@ -606,11 +607,11 @@ class _SequencerToolState extends State<SequencerTool> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Xóa pattern ${pat.name}?'),
-        content: const Text('Các đoạn trong bài dùng pattern này cũng bị xóa.'),
+        title: Text(tr('Xóa pattern {0}?', [pat.name])),
+        content: Text(tr('Các đoạn trong bài dùng pattern này cũng bị xóa.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Hủy'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Xóa'))),
         ],
       ),
     );
@@ -635,17 +636,17 @@ class _SequencerToolState extends State<SequencerTool> {
     final name = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Lưu beat'),
+        title: Text(tr('Lưu beat')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           maxLength: 40,
-          decoration: const InputDecoration(labelText: 'Tên beat', hintText: 'vd: Lofi đêm mưa'),
+          decoration: InputDecoration(labelText: tr('Tên beat'), hintText: tr('vd: Lofi đêm mưa')),
           onSubmitted: (v) => Navigator.pop(c, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(c, ctrl.text), child: const Text('Lưu')),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Hủy'))),
+          FilledButton(onPressed: () => Navigator.pop(c, ctrl.text), child: Text(tr('Lưu'))),
         ],
       ),
     );
@@ -656,7 +657,7 @@ class _SequencerToolState extends State<SequencerTool> {
     ProgressService.instance.addCapped('beat', Xp.beatSaved, 3);
     if (!mounted) return;
     setState(() {});
-    _message(overwrite ? 'Đã cập nhật “${beat.name}”' : 'Đã lưu “${beat.name}” vào Beat của tôi');
+    _message(overwrite ? tr('Đã cập nhật “{0}”', [beat.name]) : tr('Đã lưu “{0}” vào Beat của tôi', [beat.name]));
   }
 
   Future<void> _openLibrary() async {
@@ -699,12 +700,12 @@ class _SequencerToolState extends State<SequencerTool> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                child: Text('Gợi ý vòng hợp âm', style: tt.titleLarge),
+                child: Text(tr('Gợi ý vòng hợp âm'), style: tt.titleLarge),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Text(
-                  'Giọng ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} · bấm ▶ để nghe, bấm dòng để dùng.',
+                  tr('Giọng {0} {1} · bấm ▶ để nghe, bấm dòng để dùng.', [noteNames[beat.keyRoot], beat.minor ? tr('thứ') : tr('trưởng')]),
                   style: tt.bodySmall?.copyWith(color: s.textMuted),
                 ),
               ),
@@ -724,14 +725,14 @@ class _SequencerToolState extends State<SequencerTool> {
                       ],
                     ),
                     trailing: IconButton(
-                      tooltip: 'Nghe ${idea.name}',
+                      tooltip: tr('Nghe {0}', [idea.name]),
                       icon: const Icon(Icons.play_circle_outline_rounded),
                       onPressed: () => _auditionProgression(idea.degrees, sevenths: idea.sevenths),
                     ),
                     onTap: () {
                       Navigator.pop(c);
                       _setProgression(idea.degrees, sevenths: idea.sevenths);
-                      _message('Đã dùng vòng ${idea.name}: ${idea.degrees.map((d) => chords[d].name).join(' – ')}');
+                      _message(tr('Đã dùng vòng {0}: {1}', [idea.name, idea.degrees.map((d) => chords[d].name).join(' – ')]));
                     },
                   );
                 }(),
@@ -762,7 +763,7 @@ class _SequencerToolState extends State<SequencerTool> {
                 children: [
                   Text(beat.name, style: tt.titleLarge, overflow: TextOverflow.ellipsis),
                   Text(
-                    '${beat.bpm.round()} BPM · ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} · ${beat.patterns.length} pattern',
+                    '${beat.bpm.round()} BPM · ${noteNames[beat.keyRoot]} ${beat.minor ? tr('thứ') : tr('trưởng')} · ${beat.patterns.length} pattern${isEn && beat.patterns.length != 1 ? 's' : ''}',
                     style: tt.bodySmall?.copyWith(color: s.textMuted),
                   ),
                 ],
@@ -771,7 +772,7 @@ class _SequencerToolState extends State<SequencerTool> {
             FilledButton.icon(
               onPressed: _togglePlay,
               icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
-              label: Text(playing ? 'Dừng' : (mode == _Mode.song ? 'Phát bài' : 'Phát')),
+              label: Text(playing ? tr('Dừng') : (mode == _Mode.song ? tr('Phát bài') : tr('Phát'))),
             ),
           ],
         ),
@@ -780,16 +781,16 @@ class _SequencerToolState extends State<SequencerTool> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            OutlinedButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined, size: 18), label: const Text('Lưu')),
+            OutlinedButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined, size: 18), label: Text(tr('Lưu'))),
             ListenableBuilder(
               listenable: BeatStore.instance,
               builder: (context, _) => OutlinedButton.icon(
                 onPressed: _openLibrary,
                 icon: const Icon(Icons.library_music_outlined, size: 18),
-                label: Text('Beat của tôi (${BeatStore.instance.beats.length})'),
+                label: Text(tr('Beat của tôi ({0})', [BeatStore.instance.beats.length])),
               ),
             ),
-            OutlinedButton.icon(onPressed: _export, icon: const Icon(Icons.ios_share_rounded, size: 18), label: const Text('Xuất')),
+            OutlinedButton.icon(onPressed: _export, icon: const Icon(Icons.ios_share_rounded, size: 18), label: Text(tr('Xuất'))),
           ],
         ),
         const SizedBox(height: 14),
@@ -803,7 +804,9 @@ class _SequencerToolState extends State<SequencerTool> {
                 value: _Mode.song,
                 icon: const Icon(Icons.queue_music_rounded),
                 label: Text(
-                  beat.song.isEmpty ? 'Bài hát' : 'Bài hát · ${(songSec ~/ 60)}:${(songSec % 60).round().toString().padLeft(2, '0')}',
+                  beat.song.isEmpty
+                      ? tr('Bài hát')
+                      : tr('Bài hát · {0}:{1}', [(songSec ~/ 60), (songSec % 60).round().toString().padLeft(2, '0')]),
                 ),
               ),
             ],
@@ -846,11 +849,12 @@ class _SequencerToolState extends State<SequencerTool> {
             padding: const EdgeInsets.all(12),
             child: Text(
               mode == _Mode.song
-                  ? 'Mẹo: bài hay cần tương phản. Verse bớt lớp (bỏ giai điệu), Chorus/Drop bật đủ lớp với pattern B dày hơn. '
-                        'Bridge/Breakdown tắt trống để người nghe “thở” trước cao trào cuối. '
-                        'Build-up: lọc mở dần + riser để “kéo” người nghe vào Drop.'
-                  : 'Gợi ý: phách chính ở bước 1, 5, 9, 13 (số đậm). Bass nên “khóa” với kick. '
-                        'Giai điệu dễ nhớ khi lặp lại một motif ngắn và rơi vào nốt của hợp âm ở phách mạnh.',
+                  ? tr(
+                      'Mẹo: bài hay cần tương phản. Verse bớt lớp (bỏ giai điệu), Chorus/Drop bật đủ lớp với pattern B dày hơn. Bridge/Breakdown tắt trống để người nghe “thở” trước cao trào cuối. Build-up: lọc mở dần + riser để “kéo” người nghe vào Drop.',
+                    )
+                  : tr(
+                      'Gợi ý: phách chính ở bước 1, 5, 9, 13 (số đậm). Bass nên “khóa” với kick. Giai điệu dễ nhớ khi lặp lại một motif ngắn và rơi vào nốt của hợp âm ở phách mạnh.',
+                    ),
               style: tt.bodySmall,
             ),
           ),
@@ -875,12 +879,16 @@ class _SequencerToolState extends State<SequencerTool> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Đang sửa pattern $name cho đoạn ${sec.label}', style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(tr('Đang sửa pattern {0} cho đoạn {1}', [name, sec.label]), style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(
             shared > 1
-                ? 'Pattern này dùng ở $shared đoạn, sửa ở đây sẽ đổi cả $shared đoạn. Bấm Phát để nghe lặp đoạn ${sec.label}.'
-                : 'Chỉ đoạn này dùng pattern $name. Bấm Phát để nghe lặp đoạn ${sec.label}.',
+                ? tr('Pattern này dùng ở {0} đoạn, sửa ở đây sẽ đổi cả {1} đoạn. Bấm Phát để nghe lặp đoạn {2}.', [
+                    shared,
+                    shared,
+                    sec.label,
+                  ])
+                : tr('Chỉ đoạn này dùng pattern {0}. Bấm Phát để nghe lặp đoạn {1}.', [name, sec.label]),
             style: TextStyle(fontSize: 12.5, color: s.textMuted, height: 1.4),
           ),
           const SizedBox(height: 10),
@@ -891,13 +899,13 @@ class _SequencerToolState extends State<SequencerTool> {
               FilledButton.icon(
                 onPressed: _backToSong,
                 icon: const Icon(Icons.queue_music_rounded, size: 18),
-                label: const Text('Về bài hát'),
+                label: Text(tr('Về bài hát')),
               ),
               if (shared > 1 && beat.patterns.length < Beat.maxPatterns)
                 OutlinedButton.icon(
                   onPressed: () => _splitPattern(i),
                   icon: const Icon(Icons.call_split_rounded, size: 18),
-                  label: const Text('Tách riêng cho đoạn này'),
+                  label: Text(tr('Tách riêng cho đoạn này')),
                 ),
             ],
           ),
@@ -922,18 +930,18 @@ class _SequencerToolState extends State<SequencerTool> {
           child: Row(
             children: [
               IconButton(
-                tooltip: 'Đoạn trước',
+                tooltip: tr('Đoạn trước'),
                 onPressed: i > 0 && !editing ? () => _selectSection(i - 1) : null,
                 icon: const Icon(Icons.skip_previous_rounded),
               ),
               IconButton.filled(
                 key: const Key('transport-play'),
-                tooltip: playing ? 'Dừng nghe' : 'Nghe từ đoạn này',
+                tooltip: playing ? tr('Dừng nghe') : tr('Nghe từ đoạn này'),
                 onPressed: _togglePlay,
                 icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
               ),
               IconButton(
-                tooltip: 'Đoạn sau',
+                tooltip: tr('Đoạn sau'),
                 onPressed: i < beat.song.length - 1 && !editing ? () => _selectSection(i + 1) : null,
                 icon: const Icon(Icons.skip_next_rounded),
               ),
@@ -950,7 +958,7 @@ class _SequencerToolState extends State<SequencerTool> {
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                     Text(
-                      '${fmtTime(at)} / ${fmtTime(beat.songBars * _barSec)} · ô ${first + 1}–${first + sec.bars}',
+                      tr('{0} / {1} · ô {2}–{3}', [fmtTime(at), fmtTime(beat.songBars * _barSec), first + 1, first + sec.bars]),
                       style: TextStyle(fontSize: 12, color: s.textMuted),
                     ),
                   ],
@@ -958,7 +966,7 @@ class _SequencerToolState extends State<SequencerTool> {
               ),
               IconButton(
                 key: const Key('loop-section'),
-                tooltip: 'Lặp riêng đoạn này',
+                tooltip: tr('Lặp riêng đoạn này'),
                 isSelected: editing || loopOne,
                 onPressed: editing ? null : () => _setLoop(!loopOne),
                 icon: const Icon(Icons.repeat_rounded),
@@ -974,7 +982,7 @@ class _SequencerToolState extends State<SequencerTool> {
   Widget _tempo() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('BPM: ${beat.bpm.round()}  ·  1 ô nhịp = ${_barSec.toStringAsFixed(2)} s'),
+      Text(tr('BPM: {0}  ·  1 ô nhịp = {1} s', [beat.bpm.round(), _barSec.toStringAsFixed(2)])),
       Slider(
         min: 60,
         max: 180,
@@ -985,7 +993,7 @@ class _SequencerToolState extends State<SequencerTool> {
           _changed();
         },
       ),
-      Text('Swing: ${(beat.swing * 100).round()}%  (≈ ${(50 + beat.swing * 25).round()}% theo cách tính của DAW)'),
+      Text(tr('Swing: {0}%  (≈ {1}% theo cách tính của DAW)', [(beat.swing * 100).round(), (50 + beat.swing * 25).round()])),
       Slider(
         value: beat.swing,
         onChanged: (v) {
@@ -1013,13 +1021,13 @@ class _SequencerToolState extends State<SequencerTool> {
             },
           ),
         if (beat.patterns.length < Beat.maxPatterns)
-          ActionChip(avatar: const Icon(Icons.copy_rounded, size: 16), label: const Text('Nhân bản'), onPressed: _addPattern),
+          ActionChip(avatar: const Icon(Icons.copy_rounded, size: 16), label: Text(tr('Nhân bản')), onPressed: _addPattern),
         if (beat.patterns.length > 1)
-          IconButton(tooltip: 'Xóa pattern ${pat.name}', onPressed: _deletePattern, icon: const Icon(Icons.delete_outline_rounded)),
+          IconButton(tooltip: tr('Xóa pattern {0}', [pat.name]), onPressed: _deletePattern, icon: const Icon(Icons.delete_outline_rounded)),
       ],
     ),
     const SizedBox(height: 12),
-    Text(beat.patterns.length > 1 ? 'Mẫu thể loại (nạp vào pattern ${pat.name})' : 'Mẫu theo thể loại', style: tt.labelLarge),
+    Text(beat.patterns.length > 1 ? tr('Mẫu thể loại (nạp vào pattern {0})', [pat.name]) : tr('Mẫu theo thể loại'), style: tt.labelLarge),
     const SizedBox(height: 6),
     Wrap(
       spacing: 8,
@@ -1035,7 +1043,7 @@ class _SequencerToolState extends State<SequencerTool> {
           ),
         ActionChip(
           avatar: const Icon(Icons.clear, size: 16),
-          label: const Text('Xóa'),
+          label: Text(tr('Xóa')),
           onPressed: () {
             for (final t in tracks) {
               pat.drums[t]!.fillRange(0, Pattern.steps, 0);
@@ -1043,16 +1051,16 @@ class _SequencerToolState extends State<SequencerTool> {
             pat.bass.fillRange(0, Pattern.steps, -1);
             pat.melody.fillRange(0, Pattern.steps, -1);
             pat.chordHits.fillRange(0, Pattern.steps, false);
-            if (beat.patterns.length == 1) beat.name = 'Beat mới';
+            if (beat.patterns.length == 1) beat.name = tr('Beat mới');
             _changed();
           },
         ),
       ],
     ),
     const SizedBox(height: 16),
-    _sectionHeader(Icons.grid_on_rounded, 'Trống', s.primary, tt),
+    _sectionHeader(Icons.grid_on_rounded, tr('Trống'), s.primary, tt),
     Text(
-      'Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Chạm tên kênh để tắt tiếng, giữ để nghe thử.',
+      tr('Chạm ô để bật/tắt. Nhấn giữ để đổi velocity (mạnh/nhẹ). Chạm tên kênh để tắt tiếng, giữ để nghe thử.'),
       style: tt.bodySmall?.copyWith(color: s.textMuted),
     ),
     const SizedBox(height: 8),
@@ -1075,7 +1083,7 @@ class _SequencerToolState extends State<SequencerTool> {
         Expanded(
           child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         ),
-        if (track != null) _trackLabel(track, 'Bật tiếng', Theme.of(context).colorScheme),
+        if (track != null) _trackLabel(track, tr('Bật tiếng'), Theme.of(context).colorScheme),
       ],
     ),
   );
@@ -1131,7 +1139,7 @@ class _SequencerToolState extends State<SequencerTool> {
             const SizedBox(width: 4),
             Expanded(
               child: Text(
-                isMuted && label == 'Bật tiếng' ? 'Đang tắt' : label,
+                isMuted && label == tr('Bật tiếng') ? tr('Đang tắt') : label,
                 style: const TextStyle(fontSize: 12),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1206,7 +1214,7 @@ class _SequencerToolState extends State<SequencerTool> {
       }
     }
     return [
-      _sectionHeader(Icons.piano_rounded, 'Hợp âm', color, tt, track: chordTrack),
+      _sectionHeader(Icons.piano_rounded, tr('Hợp âm'), color, tt, track: chordTrack),
       Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -1215,7 +1223,9 @@ class _SequencerToolState extends State<SequencerTool> {
           DropdownButton<int>(
             value: beat.keyRoot,
             underline: const SizedBox.shrink(),
-            items: [for (var k = 0; k < 12; k++) DropdownMenuItem(value: k, child: Text('Giọng ${noteNames[k]}'))],
+            items: [
+              for (var k = 0; k < 12; k++) DropdownMenuItem(value: k, child: Text(tr('Giọng {0}', [noteNames[k]]))),
+            ],
             onChanged: (v) {
               beat.keyRoot = v ?? 0;
               _changed();
@@ -1223,9 +1233,9 @@ class _SequencerToolState extends State<SequencerTool> {
           ),
           SegmentedButton<bool>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: true, label: Text('Thứ')),
-              ButtonSegment(value: false, label: Text('Trưởng')),
+            segments: [
+              ButtonSegment(value: true, label: Text(tr('Thứ'))),
+              ButtonSegment(value: false, label: Text(tr('Trưởng'))),
             ],
             selected: {beat.minor},
             onSelectionChanged: (v) {
@@ -1234,7 +1244,7 @@ class _SequencerToolState extends State<SequencerTool> {
             },
           ),
           FilterChip(
-            label: const Text('Hợp âm 7'),
+            label: Text(tr('Hợp âm 7')),
             selected: beat.chord7,
             onSelected: (v) {
               beat.chord7 = v;
@@ -1244,7 +1254,7 @@ class _SequencerToolState extends State<SequencerTool> {
         ],
       ),
       const SizedBox(height: 10),
-      Text('Vòng hợp âm (mỗi hợp âm 1 ô nhịp)', style: tt.labelLarge),
+      Text(tr('Vòng hợp âm (mỗi hợp âm 1 ô nhịp)'), style: tt.labelLarge),
       const SizedBox(height: 6),
       Row(
         children: [
@@ -1253,7 +1263,7 @@ class _SequencerToolState extends State<SequencerTool> {
               child: Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: PopupMenuButton<int>(
-                  tooltip: 'Đổi hợp âm ô ${slot + 1}',
+                  tooltip: tr('Đổi hợp âm ô {0}', [slot + 1]),
                   onSelected: (v) {
                     if (v < 0) {
                       pat.progression.removeAt(slot);
@@ -1265,7 +1275,7 @@ class _SequencerToolState extends State<SequencerTool> {
                   },
                   itemBuilder: (_) => [
                     for (var d = 0; d < 7; d++) PopupMenuItem(value: d, child: Text('${beat.chordRoman(d)}  ·  ${beat.chordName(d)}')),
-                    if (pat.progression.length > 1) ...[const PopupMenuDivider(), const PopupMenuItem(value: -1, child: Text('Bỏ ô này'))],
+                    if (pat.progression.length > 1) ...[const PopupMenuDivider(), PopupMenuItem(value: -1, child: Text(tr('Bỏ ô này')))],
                   ],
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
@@ -1293,7 +1303,7 @@ class _SequencerToolState extends State<SequencerTool> {
             ),
           if (pat.progression.length < Pattern.maxChords)
             IconButton.outlined(
-              tooltip: 'Thêm hợp âm',
+              tooltip: tr('Thêm hợp âm'),
               onPressed: () {
                 pat.progression.add(pat.progression.last);
                 _changed();
@@ -1310,18 +1320,18 @@ class _SequencerToolState extends State<SequencerTool> {
           FilledButton.tonalIcon(
             onPressed: _showSuggestions,
             icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
-            label: const Text('Gợi ý vòng hợp âm'),
+            label: Text(tr('Gợi ý vòng hợp âm')),
           ),
           OutlinedButton.icon(
             onPressed: () => _auditionProgression(List.of(pat.progression)),
             icon: const Icon(Icons.hearing_rounded, size: 18),
-            label: const Text('Nghe vòng'),
+            label: Text(tr('Nghe vòng')),
           ),
         ],
       ),
       const SizedBox(height: 12),
       _gridRow(
-        label: Text('Nhịp đánh', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        label: Text(tr('Nhịp đánh'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
         on: (i) => pat.chordHits[i] || held[i],
         strength: (i) => pat.chordHits[i] ? 1 : 0.3,
         onTap: (i) {
@@ -1400,7 +1410,7 @@ class _SequencerToolState extends State<SequencerTool> {
       for (var row = Pattern.bassRows - 1; row >= 0; row--)
         _gridRow(
           label: Text(
-            '${row == 0 || row == 7 ? 'Gốc' : '${row + 1}'} · ${midiName(beat.bassMidi(row, chordDegree: firstChord))}',
+            '${row == 0 || row == 7 ? tr('Gốc') : '${row + 1}'} · ${midiName(beat.bassMidi(row, chordDegree: firstChord))}',
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: row % 7 == 0 ? FontWeight.w800 : FontWeight.w500,
@@ -1416,8 +1426,10 @@ class _SequencerToolState extends State<SequencerTool> {
         ),
       const SizedBox(height: 4),
       Text(
-        'Bass đi theo hợp âm: hàng “Gốc” là nốt gốc của hợp âm đang chơi, các hàng khác tính theo bậc từ nốt gốc '
-        '(tên nốt hiển thị theo hợp âm đầu ${beat.chordName(firstChord)}). Nốt tự ngân tới nốt kế tiếp.',
+        tr(
+          'Bass đi theo hợp âm: hàng “Gốc” là nốt gốc của hợp âm đang chơi, các hàng khác tính theo bậc từ nốt gốc (tên nốt hiển thị theo hợp âm đầu {0}). Nốt tự ngân tới nốt kế tiếp.',
+          [beat.chordName(firstChord)],
+        ),
         style: tt.bodySmall?.copyWith(color: s.textMuted),
       ),
     ];
@@ -1434,7 +1446,7 @@ class _SequencerToolState extends State<SequencerTool> {
       }
     }
     return [
-      _sectionHeader(Icons.music_note_rounded, 'Giai điệu', color, tt, track: melodyTrack),
+      _sectionHeader(Icons.music_note_rounded, tr('Giai điệu'), color, tt, track: melodyTrack),
       Wrap(
         spacing: 8,
         runSpacing: 6,
@@ -1481,7 +1493,7 @@ class _SequencerToolState extends State<SequencerTool> {
               _changed();
             },
             icon: const Icon(Icons.casino_outlined, size: 18),
-            label: const Text('Gợi ý giai điệu'),
+            label: Text(tr('Gợi ý giai điệu')),
           ),
           OutlinedButton.icon(
             onPressed: () {
@@ -1489,14 +1501,16 @@ class _SequencerToolState extends State<SequencerTool> {
               _changed();
             },
             icon: const Icon(Icons.clear, size: 18),
-            label: const Text('Xóa giai điệu'),
+            label: Text(tr('Xóa giai điệu')),
           ),
         ],
       ),
       const SizedBox(height: 4),
       Text(
-        'Các hàng là nốt trong âm giai ${noteNames[beat.keyRoot]} ${beat.minor ? 'thứ' : 'trưởng'} (đậm = chủ âm) nên luôn “đúng giọng”. '
-        'Giai điệu 1 ô nhịp lặp lại trên mọi hợp âm — kiểu riff/motif rất phổ biến.',
+        tr(
+          'Các hàng là nốt trong âm giai {0} {1} (đậm = chủ âm) nên luôn “đúng giọng”. Giai điệu 1 ô nhịp lặp lại trên mọi hợp âm — kiểu riff/motif rất phổ biến.',
+          [noteNames[beat.keyRoot], beat.minor ? tr('thứ') : tr('trưởng')],
+        ),
         style: tt.bodySmall?.copyWith(color: s.textMuted),
       ),
     ];
@@ -1507,8 +1521,8 @@ class _SequencerToolState extends State<SequencerTool> {
     final channels = [
       for (final d in tracks) (trackKey(d), d.label),
       (bassTrack, 'Bass'),
-      (chordTrack, 'Hợp âm'),
-      (melodyTrack, 'Giai điệu'),
+      (chordTrack, tr('Hợp âm')),
+      (melodyTrack, tr('Giai điệu')),
     ];
     return Card(
       child: Theme(
@@ -1516,7 +1530,7 @@ class _SequencerToolState extends State<SequencerTool> {
         child: ExpansionTile(
           leading: Icon(Icons.tune_rounded, color: s.primary),
           title: const Text('Mixer', style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('Âm lượng từng kênh', style: tt.bodySmall?.copyWith(color: s.textMuted)),
+          subtitle: Text(tr('Âm lượng từng kênh'), style: tt.bodySmall?.copyWith(color: s.textMuted)),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
             for (final (key, label) in channels)

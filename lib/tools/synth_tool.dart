@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/audio_service.dart';
 import '../services/dsp.dart';
 import '../widgets/piano_keyboard.dart';
+import '../l10n/lang.dart';
 
 class SynthTool extends StatefulWidget {
   const SynthTool({super.key});
@@ -156,7 +157,7 @@ class _SynthToolState extends State<SynthTool> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Dạng sóng', style: tt.labelMedium),
+                  Text(tr('Dạng sóng'), style: tt.labelMedium),
                   SizedBox(
                     height: 70,
                     child: CustomPaint(painter: _WavePainter(wave, cs), size: Size.infinite),
@@ -205,7 +206,7 @@ class _SynthToolState extends State<SynthTool> {
         sl('Decay', '${(d * 1000).round()} ms', d, 0.01, 2, (v) => d = v),
         sl('Sustain', '${(s * 100).round()} %', s, 0, 1, (v) => s = v),
         sl('Release', '${(r * 1000).round()} ms', r, 0.01, 3, (v) => r = v),
-        sl('Giữ phím', '${(hold * 1000).round()} ms', hold, 0.1, 2.5, (v) => hold = v),
+        sl(tr('Giữ phím'), '${(hold * 1000).round()} ms', hold, 0.1, 2.5, (v) => hold = v),
         const SizedBox(height: 8),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -213,22 +214,23 @@ class _SynthToolState extends State<SynthTool> {
           runSpacing: 4,
           children: [
             IconButton(onPressed: octave > 1 ? () => setState(() => octave--) : null, icon: const Icon(Icons.chevron_left)),
-            Text('Quãng tám C$octave', style: tt.titleSmall),
+            Text(tr('Quãng tám C{0}', [octave]), style: tt.titleSmall),
             IconButton(onPressed: octave < 6 ? () => setState(() => octave++) : null, icon: const Icon(Icons.chevron_right)),
             FilledButton.tonal(
               onPressed: () {
                 final root = (octave + 1) * 12 + 9; // A
                 _play([root, root + 3, root + 7]);
               },
-              child: const Text('Hợp âm Am'),
+              child: Text(tr('Hợp âm Am')),
             ),
           ],
         ),
         PianoKeyboard(startMidi: (octave + 1) * 12, octaves: 1, onTap: (m) => _play([m]), height: 130),
         const SizedBox(height: 12),
         Text(
-          'Mẹo: Âm thanh được tạo bằng chính synth subtractive viết trong app (oscillator → filter → amp). '
-          'Đặt “Env amount” > 0 và Sustain = 0 để nghe filter envelope tạo tiếng pluck.',
+          tr(
+            'Mẹo: Âm thanh được tạo bằng chính synth subtractive viết trong app (oscillator → filter → amp). Đặt “Env amount” > 0 và Sustain = 0 để nghe filter envelope tạo tiếng pluck.',
+          ),
           style: tt.bodySmall,
         ),
       ],

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_style.dart';
 import 'sequencer_tool.dart';
 import 'tool_registry.dart';
+import '../l10n/lang.dart';
 
 /// Một đoạn trong bố cục bài hát.
 class Section {
@@ -161,7 +162,7 @@ class _ArrangeToolState extends State<ArrangeTool> {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
       children: [
-        Text('Mẫu bố cục', style: tt.labelLarge),
+        Text(tr('Mẫu bố cục'), style: tt.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -172,17 +173,17 @@ class _ArrangeToolState extends State<ArrangeTool> {
           ],
         ),
         const SizedBox(height: 12),
-        Text('Tempo: ${bpm.round()} BPM  ·  1 ô nhịp = ${barSec.toStringAsFixed(2)} s'),
+        Text(tr('Tempo: {0} BPM  ·  1 ô nhịp = {1} s', [bpm.round(), barSec.toStringAsFixed(2)])),
         Slider(min: 60, max: 180, divisions: 120, value: bpm, onChanged: (v) => setState(() => bpm = v.roundToDouble())),
         Row(
           children: [
-            _fig(context, fmtTime(totalBars * barSec), 'Thời lượng'),
-            _fig(context, '$totalBars', 'Ô nhịp'),
-            _fig(context, '${sections.length}', 'Đoạn'),
+            _fig(context, fmtTime(totalBars * barSec), tr('Thời lượng')),
+            _fig(context, '$totalBars', tr('Ô nhịp')),
+            _fig(context, '${sections.length}', tr('Đoạn')),
           ],
         ),
         const SizedBox(height: 14),
-        Text('Đường năng lượng', style: tt.labelLarge),
+        Text(tr('Đường năng lượng'), style: tt.labelLarge),
         const SizedBox(height: 8),
         // Dòng thời gian: độ rộng theo số ô nhịp, độ cao theo năng lượng.
         SizedBox(
@@ -219,11 +220,11 @@ class _ArrangeToolState extends State<ArrangeTool> {
         ),
         const SizedBox(height: 6),
         Text(
-          'In = Intro · V = Verse · C = Chorus · H = Hook · Br = Bridge · Bd = Breakdown · Up = Build-up. Cao = nhiều năng lượng.',
+          tr('In = Intro · V = Verse · C = Chorus · H = Hook · Br = Bridge · Bd = Breakdown · Up = Build-up. Cao = nhiều năng lượng.'),
           style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11),
         ),
         const SizedBox(height: 16),
-        Text('Các đoạn', style: tt.labelLarge),
+        Text(tr('Các đoạn'), style: tt.labelLarge),
         const SizedBox(height: 6),
         for (var i = 0; i < sections.length; i++) ...[
           () {
@@ -233,7 +234,7 @@ class _ArrangeToolState extends State<ArrangeTool> {
           }(),
         ],
         const SizedBox(height: 12),
-        Text('Thêm đoạn', style: tt.labelLarge),
+        Text(tr('Thêm đoạn'), style: tt.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -260,16 +261,16 @@ class _ArrangeToolState extends State<ArrangeTool> {
                   ),
                 ),
           icon: const Icon(Icons.queue_music_rounded),
-          label: const Text('Dựng bài này trong Beat Studio'),
+          label: Text(tr('Dựng bài này trong Beat Studio')),
         ),
         const SizedBox(height: 16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              'Quy tắc vàng: đoạn dài 4/8/16 ô nhịp; cứ 8 ô nhịp nên có thay đổi (thêm/bớt một lớp). '
-              'Chorus/Drop đầu tiên nên đến trước phút thứ 1 với nhạc phát hành streaming. '
-              'Đường năng lượng nên có “sóng”: lên – xuống – lên cao hơn.',
+              tr(
+                'Quy tắc vàng: đoạn dài 4/8/16 ô nhịp; cứ 8 ô nhịp nên có thay đổi (thêm/bớt một lớp). Chorus/Drop đầu tiên nên đến trước phút thứ 1 với nhạc phát hành streaming. Đường năng lượng nên có “sóng”: lên – xuống – lên cao hơn.',
+              ),
               style: tt.bodySmall,
             ),
           ),
@@ -320,14 +321,14 @@ class _ArrangeToolState extends State<ArrangeTool> {
                       children: [
                         Text(sec.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                         Text(
-                          'Ô nhịp $startBar · ${fmtTime(startSec)} · ${'●' * sec.energy}${'○' * (5 - sec.energy)}',
+                          tr('Ô nhịp {0} · {1} · {2}{3}', [startBar, fmtTime(startSec), '●' * sec.energy, '○' * (5 - sec.energy)]),
                           style: TextStyle(fontSize: 12, color: s.textMuted),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Bớt ô nhịp',
+                    tooltip: tr('Bớt ô nhịp'),
                     visualDensity: VisualDensity.compact,
                     onPressed: sec.bars > 1 ? () => setState(() => sec.bars = sec.bars > 4 ? sec.bars - 4 : sec.bars ~/ 2) : null,
                     icon: const Icon(Icons.remove_circle_outline),
@@ -341,7 +342,7 @@ class _ArrangeToolState extends State<ArrangeTool> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Thêm ô nhịp',
+                    tooltip: tr('Thêm ô nhịp'),
                     visualDensity: VisualDensity.compact,
                     onPressed: sec.bars < 64 ? () => setState(() => sec.bars = sec.bars < 4 ? sec.bars * 2 : sec.bars + 4) : null,
                     icon: const Icon(Icons.add_circle_outline),
@@ -352,7 +353,7 @@ class _ArrangeToolState extends State<ArrangeTool> {
                 const SizedBox(height: 6),
                 Padding(
                   padding: const EdgeInsets.only(left: 16, right: 8),
-                  child: Text(sectionTips[sec.name] ?? '', style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(tr(sectionTips[sec.name] ?? ''), style: Theme.of(context).textTheme.bodySmall),
                 ),
                 Align(
                   alignment: Alignment.centerRight,
@@ -362,7 +363,7 @@ class _ArrangeToolState extends State<ArrangeTool> {
                       selected = null;
                     }),
                     icon: const Icon(Icons.delete_outline, size: 18),
-                    label: const Text('Xóa đoạn'),
+                    label: Text(tr('Xóa đoạn')),
                   ),
                 ),
               ],

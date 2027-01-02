@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/beat.dart';
 import '../theme/app_style.dart';
 import 'arrange_tool.dart' show Section, SongTemplate, songTemplates, sectionPalette, sectionTips, fmtTime;
+import '../l10n/lang.dart';
 
 const layerIcons = {
   Layer.drums: Icons.grid_on_rounded,
@@ -56,8 +57,8 @@ class SongView extends StatelessWidget {
     onChanged();
     onMessage(
       created
-          ? 'Đã dựng bố cục ${t.name}. Pattern B (điệp khúc) được nhân bản từ A — hãy làm B “dày” hơn!'
-          : 'Đã dựng bố cục ${t.name} từ các pattern hiện có.',
+          ? tr('Đã dựng bố cục {0}. Pattern B (điệp khúc) được nhân bản từ A — hãy làm B “dày” hơn!', [t.name])
+          : tr('Đã dựng bố cục {0} từ các pattern hiện có.', [t.name]),
     );
   }
 
@@ -70,7 +71,7 @@ class SongView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Dựng từ mẫu bố cục', style: tt.labelLarge),
+        Text(tr('Dựng từ mẫu bố cục'), style: tt.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -82,7 +83,9 @@ class SongView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Mẫu lấy từ công cụ “Bố cục bài hát”: đoạn nhẹ (Intro, Verse) dùng pattern A với ít lớp, đoạn cao trào (Chorus, Drop) dùng pattern B đầy đủ.',
+          tr(
+            'Mẫu lấy từ công cụ “Bố cục bài hát”: đoạn nhẹ (Intro, Verse) dùng pattern A với ít lớp, đoạn cao trào (Chorus, Drop) dùng pattern B đầy đủ.',
+          ),
           style: tt.bodySmall?.copyWith(color: s.textMuted),
         ),
         const SizedBox(height: 14),
@@ -94,10 +97,12 @@ class SongView extends StatelessWidget {
                 children: [
                   Icon(Icons.queue_music_rounded, size: 40, color: s.primary),
                   const SizedBox(height: 8),
-                  Text('Bài hát chưa có đoạn nào', style: tt.titleMedium),
+                  Text(tr('Bài hát chưa có đoạn nào'), style: tt.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Chọn một mẫu bố cục ở trên, hoặc thêm từng đoạn ở dưới. Mỗi đoạn chơi một pattern (A, B…) trong vài ô nhịp, với các lớp nhạc cụ bạn chọn.',
+                    tr(
+                      'Chọn một mẫu bố cục ở trên, hoặc thêm từng đoạn ở dưới. Mỗi đoạn chơi một pattern (A, B…) trong vài ô nhịp, với các lớp nhạc cụ bạn chọn.',
+                    ),
                     textAlign: TextAlign.center,
                     style: tt.bodySmall?.copyWith(color: s.textMuted),
                   ),
@@ -108,9 +113,9 @@ class SongView extends StatelessWidget {
         else ...[
           Row(
             children: [
-              _fig(context, fmtTime(beat.songBars * barSec), 'Thời lượng'),
-              _fig(context, '${beat.songBars}', 'Ô nhịp'),
-              _fig(context, '${beat.song.length}', 'Đoạn'),
+              _fig(context, fmtTime(beat.songBars * barSec), tr('Thời lượng')),
+              _fig(context, '${beat.songBars}', tr('Ô nhịp')),
+              _fig(context, '${beat.song.length}', tr('Đoạn')),
             ],
           ),
           const SizedBox(height: 12),
@@ -176,7 +181,7 @@ class SongView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Chạm một đoạn để chọn/nhảy tới · giữ ⠿ để kéo đổi thứ tự · cao = nhiều lớp · màu = pattern',
+            tr('Chạm một đoạn để chọn/nhảy tới · giữ ⠿ để kéo đổi thứ tự · cao = nhiều lớp · màu = pattern'),
             style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11.5),
           ),
           const SizedBox(height: 10),
@@ -211,7 +216,7 @@ class SongView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 10),
-        Text('Thêm đoạn', style: tt.labelLarge),
+        Text(tr('Thêm đoạn'), style: tt.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -357,16 +362,19 @@ class _SectionCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Tooltip(
-                          message: sectionTips[sec.label] ?? '',
+                          message: tr(sectionTips[sec.label] ?? ''),
                           child: Text(sec.label, style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
-                        Text('Ô nhịp $startBar · ${fmtTime((startBar - 1) * barSec)}', style: TextStyle(fontSize: 12, color: s.textMuted)),
+                        Text(
+                          tr('Ô nhịp {0} · {1}', [startBar, fmtTime((startBar - 1) * barSec)]),
+                          style: TextStyle(fontSize: 12, color: s.textMuted),
+                        ),
                       ],
                     ),
                   ),
                   if (selected) ...[
                     IconButton(
-                      tooltip: 'Bớt ô nhịp',
+                      tooltip: tr('Bớt ô nhịp'),
                       visualDensity: VisualDensity.compact,
                       onPressed: sec.bars > 1
                           ? () {
@@ -385,7 +393,7 @@ class _SectionCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Thêm ô nhịp',
+                      tooltip: tr('Thêm ô nhịp'),
                       visualDensity: VisualDensity.compact,
                       onPressed: sec.bars < 64
                           ? () {
@@ -397,17 +405,17 @@ class _SectionCard extends StatelessWidget {
                     ),
                   ] else ...[
                     Text(
-                      '${sec.bars} ô',
+                      tr('{0} ô', [sec.bars]),
                       style: TextStyle(fontSize: 12, color: s.textMuted, fontWeight: FontWeight.w700),
                     ),
                     IconButton(
-                      tooltip: 'Nghe lặp đoạn ${index + 1}',
+                      tooltip: tr('Nghe lặp đoạn {0}', [index + 1]),
                       onPressed: onListen,
                       icon: Icon(Icons.play_circle_outline_rounded, color: s.primary),
                     ),
                   ],
                   PopupMenuButton<String>(
-                    tooltip: 'Tùy chọn đoạn',
+                    tooltip: tr('Tùy chọn đoạn'),
                     icon: const Icon(Icons.more_vert_rounded),
                     onSelected: (v) {
                       switch (v) {
@@ -425,13 +433,13 @@ class _SectionCard extends StatelessWidget {
                       onChanged();
                     },
                     itemBuilder: (_) => [
-                      if (index > 0) const PopupMenuItem(value: 'up', child: Text('Đưa lên')),
-                      if (index < beat.song.length - 1) const PopupMenuItem(value: 'down', child: Text('Đưa xuống')),
-                      const PopupMenuItem(value: 'dup', child: Text('Nhân bản')),
-                      const PopupMenuItem(value: 'del', child: Text('Xóa đoạn')),
+                      if (index > 0) PopupMenuItem(value: 'up', child: Text(tr('Đưa lên'))),
+                      if (index < beat.song.length - 1) PopupMenuItem(value: 'down', child: Text(tr('Đưa xuống'))),
+                      PopupMenuItem(value: 'dup', child: Text(tr('Nhân bản'))),
+                      PopupMenuItem(value: 'del', child: Text(tr('Xóa đoạn'))),
                       const PopupMenuDivider(),
                       for (final (name, _) in sectionPalette)
-                        if (name != sec.label) PopupMenuItem(value: 'label:$name', child: Text('Đổi tên → $name')),
+                        if (name != sec.label) PopupMenuItem(value: 'label:$name', child: Text(tr('Đổi tên → {0}', [name]))),
                     ],
                   ),
                 ],
@@ -475,7 +483,7 @@ class _SectionCard extends StatelessWidget {
                               ),
                               selectedColor: s.secondary,
                               side: BorderSide(color: sec.layers.contains(l) ? s.secondary : s.cardBorder),
-                              tooltip: sec.layers.contains(l) ? 'Tắt ${l.label}' : 'Bật ${l.label}',
+                              tooltip: sec.layers.contains(l) ? tr('Tắt {0}', [l.label]) : tr('Bật {0}', [l.label]),
                               selected: sec.layers.contains(l),
                               onSelected: (v) {
                                 v ? sec.layers.add(l) : sec.layers.remove(l);
@@ -491,7 +499,7 @@ class _SectionCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           PopupMenuButton<SectionAuto>(
-                            tooltip: 'Automation của đoạn',
+                            tooltip: tr('Automation của đoạn'),
                             initialValue: sec.auto,
                             onSelected: (v) {
                               sec.auto = v;
@@ -549,7 +557,7 @@ class _SectionCard extends StatelessWidget {
                             ),
                             selectedColor: s.tertiary,
                             side: BorderSide(color: sec.riser ? s.tertiary : s.cardBorder),
-                            tooltip: 'Tiếng “vút” noise quét lên ở 4 ô nhịp cuối đoạn — báo hiệu sắp tới cao trào',
+                            tooltip: tr('Tiếng “vút” noise quét lên ở 4 ô nhịp cuối đoạn — báo hiệu sắp tới cao trào'),
                             selected: sec.riser,
                             onSelected: (v) {
                               sec.riser = v;
@@ -566,12 +574,12 @@ class _SectionCard extends StatelessWidget {
                           FilledButton.icon(
                             onPressed: onListen,
                             icon: const Icon(Icons.repeat_rounded, size: 18),
-                            label: const Text('Nghe lặp đoạn này'),
+                            label: Text(tr('Nghe lặp đoạn này')),
                           ),
                           OutlinedButton.icon(
                             onPressed: onEdit,
                             icon: const Icon(Icons.edit_rounded, size: 18),
-                            label: Text('Sửa pattern ${beat.patterns[sec.pattern].name}'),
+                            label: Text(tr('Sửa pattern {0}', [beat.patterns[sec.pattern].name])),
                           ),
                         ],
                       ),

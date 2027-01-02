@@ -9,6 +9,7 @@ import '../theme/app_style.dart';
 import '../widgets/styled.dart';
 import 'lesson_screen.dart';
 import 'quiz_view.dart';
+import '../l10n/lang.dart';
 
 double levelProgress(Level l) {
   final p = ProgressService.instance;
@@ -61,7 +62,7 @@ class LevelScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'CẤP ĐỘ ${idx + 1}',
+                                  tr('CẤP ĐỘ {0}', [idx + 1]),
                                   style: TextStyle(color: s.ink(c), fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.5),
                                 ),
                                 Text(level.title, style: tt.headlineSmall),
@@ -82,7 +83,7 @@ class LevelScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SectionTitle('Các bài học'),
+                SectionTitle(tr('Các bài học')),
                 for (final (n, chapter) in level.chapters.indexed) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
@@ -90,7 +91,7 @@ class LevelScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Chương ${n + 1} · ${chapter.title}',
+                          tr('Chương {0} · {1}', [n + 1, chapter.title]),
                           style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: s.ink(c)),
                         ),
                         const SizedBox(height: 2),
@@ -111,7 +112,7 @@ class LevelScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => AppScaffold(
-                          appBar: AppBar(title: Text('Thi tổng kết · ${level.title}')),
+                          appBar: AppBar(title: Text(tr('Thi tổng kết · {0}', [level.title]))),
                           body: SafeArea(
                             child: MaxWidth(
                               child: QuizView(quizId: 'exam_${level.id}', questions: all.sublist(0, math.min(15, all.length))),
@@ -129,9 +130,9 @@ class LevelScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Bài thi tổng kết', style: tt.titleLarge),
+                            Text(tr('Bài thi tổng kết'), style: tt.titleLarge),
                             Text(
-                              examBest == null ? '15 câu ngẫu nhiên từ toàn bộ cấp độ' : 'Điểm cao nhất: $examBest%',
+                              examBest == null ? tr('15 câu ngẫu nhiên từ toàn bộ cấp độ') : tr('Điểm cao nhất: {0}%', [examBest]),
                               style: tt.bodySmall?.copyWith(color: s.textMuted),
                             ),
                           ],
@@ -221,7 +222,7 @@ class _TimelineItem extends StatelessWidget {
                     children: [
                       _Pill(
                         Icons.menu_book_rounded,
-                        p.theoryDone(lesson.id) ? 'Đã học' : '${lesson.minutes} phút',
+                        p.theoryDone(lesson.id) ? tr('Đã học') : tr('{0} phút', [lesson.minutes]),
                         p.theoryDone(lesson.id),
                       ),
                       _Pill(
@@ -229,7 +230,7 @@ class _TimelineItem extends StatelessWidget {
                         '${p.practiceCount(lesson.id)}/${lesson.practice.length}',
                         p.practiceCount(lesson.id) >= lesson.practice.length,
                       ),
-                      _Pill(Icons.quiz_rounded, q == null ? '${lesson.quiz.length} câu' : '$q%', (q ?? 0) >= 70),
+                      _Pill(Icons.quiz_rounded, q == null ? tr('{0} câu', [lesson.quiz.length]) : '$q%', (q ?? 0) >= 70),
                     ],
                   ),
                 ],
