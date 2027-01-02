@@ -332,6 +332,69 @@ void main() {
       expect(find.text('Bài hát chưa có đoạn nào'), findsOneWidget);
     });
 
+    testWidgets('Bài hát: chọn đoạn, nghe từ đoạn đó, lặp đoạn, sửa pattern, kéo đổi thứ tự', (t) async {
+      final played = <(String, Float32List)>[];
+      AudioService.instance.testHook = (k, s, _) => played.add((k, s));
+      await open(t);
+      await tapText(t, 'Bài hát');
+      await tapText(t, 'Pop / V-pop');
+      final pop = songTemplates.firstWhere((x) => x.name == 'Pop / V-pop');
+      final beat = Beat(bpm: 124);
+      final bar = BeatEngine.barSamples(beat);
+      final total = pop.sections.fold<int>(0, (a, s) => a + s.bars);
+      Future<void> press(Finder f) async {
+        await t.tap(f);
+        await t.pump(const Duration(milliseconds: 100));
+      }
+
+      // Chạm đoạn thứ 3 trên dòng thời gian rồi phát: nghe từ đúng đoạn đó tới hết.
+      await tapF(t, find.byKey(const Key('timeline-2')));
+      expect(find.textContaining('3. ${pop.sections[2].name}'), findsOneWidget);
+      await press(find.byKey(const Key('transport-play')));
+      final skipped = pop.sections[0].bars + pop.sections[1].bars;
+      expect(played.last.$1, 'track');
+      expect(played.last.$2.length, closeTo((total - skipped) * bar + 2 * kSampleRate, 64));
+      // Đang phát, bấm “đoạn sau”: nhảy sang đoạn 4 ngay.
+      await press(find.byTooltip('Đoạn sau'));
+      expect(played.last.$2.length, closeTo((total - skipped - pop.sections[2].bars) * bar + 2 * kSampleRate, 64));
+      // Bật lặp: chỉ phát riêng đoạn đang chọn.
+      await press(find.byKey(const Key('loop-section')));
+      expect(played.last.$1, 'loop');
+      expect(played.last.$2.length, pop.sections[3].bars * bar);
+      await press(find.byKey(const Key('transport-play'))); // dừng
+
+      // Sửa pattern của đoạn: mở lưới, nghe vẫn là đoạn đó, đổi nốt thì dựng lại.
+      await tapText(t, 'Sửa pattern B');
+      await reveal(t, find.textContaining('Đang sửa pattern B cho đoạn ${pop.sections[3].name}'));
+      await press(find.byKey(const Key('transport-play')));
+      expect(played.last.$1, 'loop');
+      expect(played.last.$2.length, pop.sections[3].bars * bar);
+      await press(find.byKey(const Key('transport-play')));
+      // Tách riêng để sửa không đụng đoạn khác.
+      await tapText(t, 'Tách riêng cho đoạn này');
+      await t.pump(const Duration(seconds: 1));
+      var draft = (await BeatStore.instance.loadDraft())!;
+      expect(draft.patterns.map((p) => p.name), ['A', 'B', 'C']);
+      expect(draft.song.where((s) => s.pattern == 2), hasLength(1));
+      await tapText(t, 'Về bài hát');
+
+      // Kéo đoạn đầu xuống dưới đoạn thứ hai.
+      await reveal(t, find.byKey(const Key('drag-0')));
+      final gesture = await t.startGesture(t.getCenter(find.byKey(const Key('drag-0'))));
+      await t.pump(const Duration(milliseconds: 200));
+      for (var i = 0; i < 8; i++) {
+        await gesture.moveBy(const Offset(0, 10));
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      await t.pump(const Duration(milliseconds: 400));
+      await gesture.up();
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 1));
+      draft = (await BeatStore.instance.loadDraft())!;
+      expect(draft.song.first.label, pop.sections[1].name);
+      expect(draft.song[1].label, pop.sections[0].name);
+    });
+
     testWidgets('Từ “Bố cục bài hát” mở thẳng Beat Studio với bố cục đã chọn', (t) async {
       t.view.physicalSize = const Size(390, 844);
       t.view.devicePixelRatio = 1;

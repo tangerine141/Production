@@ -223,6 +223,9 @@ abstract final class BeatEngine {
         BarPlay(b.patterns[b.song[s].pattern.clamp(0, b.patterns.length - 1)], i, b.song[s].layers, section: s),
   ];
 
+  /// Riêng đoạn [s] của bài (để nghe lặp khi chỉnh).
+  static List<BarPlay> sectionPlan(Beat b, int s) => songPlan(b).where((p) => p.section == s).toList();
+
   static bool _on(Beat b, BarPlay play, Layer layer, String track) => play.layers.contains(layer) && !b.muted.contains(track);
 
   /// Trộn nguồn vào buffer; [wrap] = phần đuôi quay về đầu (dùng cho vòng lặp).

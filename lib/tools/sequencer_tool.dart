@@ -13,7 +13,8 @@ import '../services/dsp.dart';
 import '../services/music_theory.dart';
 import '../services/progress_service.dart';
 import '../theme/app_style.dart';
-import 'arrange_tool.dart' show Section;
+import '../widgets/styled.dart';
+import 'arrange_tool.dart' show Section, fmtTime;
 import 'beat_sheets.dart';
 import 'beat_fx_panel.dart';
 import 'beat_song_view.dart';
@@ -283,6 +284,13 @@ class _SequencerToolState extends State<SequencerTool> {
   double _loopSec = 0;
   final _rnd = math.Random();
 
+  // Chế độ bài hát. Giữ theo đối tượng đoạn để kéo đổi thứ tự vẫn đúng đoạn.
+  SongSection? _picked; // đoạn đang chọn
+  SongSection? _editing; // đoạn đang sửa pattern
+  bool loopOne = false; // chỉ nghe lặp đoạn đang chọn
+  bool _looping = false; // bản đang phát có lặp một đoạn không
+  Float32List? _songData; // bản dựng cả bài, dùng lại khi nhảy đoạn
+
   @override
   void initState() {
     super.initState();
@@ -328,7 +336,14 @@ class _SequencerToolState extends State<SequencerTool> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          // Nổi phía trên thanh phát để không che nút.
+          behavior: beat.song.isNotEmpty && mode == _Mode.song ? SnackBarBehavior.floating : null,
+          margin: beat.song.isNotEmpty && mode == _Mode.song ? const EdgeInsets.fromLTRB(12, 0, 12, 76) : null,
+        ),
+      );
   }
 
   void _loadBeat(Beat b) {
@@ -337,6 +352,7 @@ class _SequencerToolState extends State<SequencerTool> {
   }
 
   void _changed({bool saveDraft = true}) {
+    _songData = null;
     setState(() {});
     if (saveDraft) {
       _draftTimer?.cancel();
@@ -348,29 +364,37 @@ class _SequencerToolState extends State<SequencerTool> {
   }
 
   // ---------------------------------------------------------------- phát
-  Future<void> _restart() async {
+  /// Vị trí đoạn đang chọn (0 nếu chưa chọn).
+  int get _sel => math.max(0, beat.song.indexWhere((s) => identical(s, _picked)));
+
+  /// Đoạn đang được sửa pattern, hoặc null.
+  int? get _editIndex {
+    final i = beat.song.indexWhere((s) => identical(s, _editing));
+    return i >= 0 && beat.song[i].pattern == beat.current ? i : null;
+  }
+
+  int _startBar(int section) => beat.song.take(section).fold(0, (a, s) => a + s.bars);
+
+  /// Dựng lại và phát. [from] = vị trí (giây); bỏ trống thì giữ nguyên chỗ đang nghe.
+  Future<void> _restart({double? from}) async {
     if (playMode == _Mode.song && beat.song.isEmpty) return _stop();
     // Giữ nguyên vị trí tương đối để chỉnh khi đang phát không bị “nhảy” về đầu.
-    var pos = 0.0;
-    if (_start != null && _loopSec > 0) {
+    var pos = from ?? 0.0;
+    if (from == null && _start != null && _loopSec > 0) {
       final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
-      pos = playMode == _Mode.song ? el : (el % _loopSec);
+      pos = playMode == _Mode.song && !_looping ? el : (el % _loopSec);
     }
-    if (playMode == _Mode.song) {
-      final data = BeatEngine.renderSong(beat);
+    if (playMode == _Mode.song && !_looping) {
+      final data = _songData ??= BeatEngine.renderSong(beat);
       _loopSec = beat.songBars * _barSec;
       if (pos >= _loopSec) pos = 0;
       _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
-      if (pos == 0) {
-        await AudioService.instance.playTrack(data);
-      } else {
-        // Bỏ phần đã phát rồi phát tiếp từ vị trí cũ.
-        final from = (pos * kSampleRate).round().clamp(0, data.length - 1);
-        await AudioService.instance.playTrack(data.sublist(from));
-      }
+      // Bỏ phần trước vị trí cần nghe.
+      final skip = (pos * kSampleRate).round().clamp(0, data.length - 1);
+      await AudioService.instance.playTrack(skip == 0 ? data : data.sublist(skip));
     } else {
       final old = _loopSec;
-      final data = BeatEngine.renderLoop(beat);
+      final data = playMode == _Mode.song ? BeatEngine.renderPlan(beat, BeatEngine.sectionPlan(beat, _sel)) : BeatEngine.renderLoop(beat);
       _loopSec = data.length / kSampleRate;
       if (old > 0 && old != _loopSec) pos = pos % _loopSec;
       _start = DateTime.now().subtract(Duration(microseconds: (pos * 1e6).round()));
@@ -380,6 +404,8 @@ class _SequencerToolState extends State<SequencerTool> {
 
   Future<void> _stop() async {
     _ticker?.cancel();
+    // Dừng ở đâu thì chọn đoạn đó, để sửa tiếp ngay.
+    if (playing && playMode == _Mode.song && _songPos.$1 >= 0) _picked = beat.song[_songPos.$1];
     await AudioService.instance.stopLoop();
     _start = null;
     _loopSec = 0;
@@ -393,24 +419,50 @@ class _SequencerToolState extends State<SequencerTool> {
 
   Future<void> _togglePlay() async {
     if (playing) return _stop();
-    if (mode == _Mode.song && beat.song.isEmpty) {
+    if (mode == _Mode.song) return _playSong();
+    final edit = _editIndex;
+    if (edit != null) {
+      _picked = beat.song[edit];
+      return _begin(_Mode.song, loop: true);
+    }
+    return _begin(_Mode.pattern);
+  }
+
+  /// Phát bài từ đoạn đang chọn, hoặc lặp riêng đoạn đó.
+  Future<void> _playSong() async {
+    if (beat.song.isEmpty) {
       _message('Hãy thêm đoạn hoặc chọn một mẫu bố cục trước khi phát cả bài.');
       return;
     }
+    await _begin(_Mode.song, loop: loopOne);
+  }
+
+  Future<void> _begin(_Mode kind, {bool loop = false}) async {
+    _ticker?.cancel();
+    _debounce?.cancel();
+    final from = kind == _Mode.song && !loop ? _startBar(_sel) * _barSec : 0.0;
     setState(() {
       playing = true;
-      playMode = mode;
+      playMode = kind;
+      _looping = loop;
+      step = -1;
+      playBar = -1;
     });
-    await _restart();
+    _start = null;
+    _loopSec = 0;
+    await _restart(from: from);
+    if (!mounted || !playing) return;
     _ticker = Timer.periodic(const Duration(milliseconds: 20), (_) {
       if (_start == null) return;
-      final el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
-      if (playMode == _Mode.song && el >= _loopSec) {
-        _stop();
+      var el = DateTime.now().difference(_start!).inMicroseconds / 1e6;
+      if (playMode == _Mode.song && !_looping && el >= _loopSec) {
+        _stop().then((_) => _picked = null); // hết bài: quay về đầu
         return;
       }
+      if (_looping) el %= _loopSec;
       final s = (el / _stepSec).floor() % Pattern.steps;
-      final bar = playMode == _Mode.song ? (el / _barSec).floor() : (el / _barSec).floor() % pat.bars;
+      final n = (el / _barSec).floor();
+      final bar = playMode == _Mode.pattern ? n % pat.bars : (_looping ? _startBar(_sel) + n : n);
       if (s != step || bar != playBar) {
         setState(() {
           step = s;
@@ -418,6 +470,55 @@ class _SequencerToolState extends State<SequencerTool> {
         });
       }
     });
+  }
+
+  /// Chọn đoạn; nếu đang phát thì nhảy tới đó ngay.
+  void _selectSection(int i) {
+    if (i < 0 || i >= beat.song.length) return;
+    setState(() => _picked = beat.song[i]);
+    if (playing && playMode == _Mode.song) _begin(_Mode.song, loop: _looping);
+  }
+
+  void _listenSection(int i) {
+    setState(() {
+      _picked = beat.song[i];
+      loopOne = true;
+    });
+    _begin(_Mode.song, loop: true);
+  }
+
+  void _setLoop(bool value) {
+    setState(() => loopOne = value);
+    if (playing && playMode == _Mode.song) _begin(_Mode.song, loop: value);
+  }
+
+  /// Mở lưới sửa đúng pattern của đoạn; nút Phát sẽ lặp đoạn này.
+  void _editSection(int i) {
+    final wasPlaying = playing;
+    if (playing) _stop();
+    setState(() {
+      _picked = _editing = beat.song[i];
+      beat.current = beat.song[i].pattern;
+      mode = _Mode.pattern;
+    });
+    if (wasPlaying) _begin(_Mode.song, loop: true);
+  }
+
+  void _backToSong() {
+    if (playing) _stop();
+    setState(() {
+      _editing = null;
+      mode = _Mode.song;
+    });
+  }
+
+  /// Cho đoạn đang sửa một pattern riêng, sửa không ảnh hưởng đoạn khác.
+  void _splitPattern(int i) {
+    if (beat.patterns.length >= Beat.maxPatterns) return;
+    final name = String.fromCharCode('A'.codeUnitAt(0) + beat.patterns.length);
+    beat.patterns.add(pat.copy(name: name));
+    beat.current = beat.song[i].pattern = beat.patterns.length - 1;
+    _changed();
   }
 
   /// Ô nhịp đang phát → (đoạn, ô nhịp trong pattern) khi phát cả bài.
@@ -648,8 +749,10 @@ class _SequencerToolState extends State<SequencerTool> {
     final tt = Theme.of(context).textTheme;
     final s = context.style;
     final songSec = beat.songBars * _barSec;
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+    final edit = mode == _Mode.pattern ? _editIndex : null;
+    final transport = beat.song.isNotEmpty && (mode == _Mode.song || edit != null);
+    final list = ListView(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + (transport ? 0 : MediaQuery.paddingOf(context).bottom)),
       children: [
         Row(
           children: [
@@ -707,15 +810,30 @@ class _SequencerToolState extends State<SequencerTool> {
             selected: {mode},
             onSelectionChanged: (v) {
               if (playing) _stop();
-              setState(() => mode = v.first);
+              setState(() {
+                mode = v.first;
+                _editing = null;
+              });
             },
           ),
         ),
         const SizedBox(height: 14),
         if (mode == _Mode.song)
-          SongView(beat: beat, playingSection: playing ? _songPos.$1 : -1, onChanged: _changed, onMessage: _message)
-        else
+          SongView(
+            beat: beat,
+            playingSection: playing ? _songPos.$1 : -1,
+            selected: _sel,
+            playhead: playing && playBar >= 0 ? (playBar + step / Pattern.steps) / math.max(1, beat.songBars) : null,
+            onSelect: _selectSection,
+            onListen: _listenSection,
+            onEdit: _editSection,
+            onChanged: _changed,
+            onMessage: _message,
+          )
+        else ...[
+          if (edit != null) _editBanner(edit),
           ..._patternEditor(cs, tt, s),
+        ],
         const SizedBox(height: 14),
         _tempo(),
         const SizedBox(height: 8),
@@ -738,6 +856,118 @@ class _SequencerToolState extends State<SequencerTool> {
           ),
         ),
       ],
+    );
+    return Column(
+      children: [
+        Expanded(child: list),
+        if (transport) _transport(edit ?? (playing && _songPos.$1 >= 0 ? _songPos.$1 : _sel), editing: edit != null),
+      ],
+    );
+  }
+
+  Widget _editBanner(int i) {
+    final s = context.style;
+    final sec = beat.song[i];
+    final shared = beat.song.where((e) => e.pattern == sec.pattern).length;
+    final name = beat.patterns[sec.pattern].name;
+    return StyledCard(
+      borderColor: s.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Đang sửa pattern $name cho đoạn ${sec.label}', style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(
+            shared > 1
+                ? 'Pattern này dùng ở $shared đoạn, sửa ở đây sẽ đổi cả $shared đoạn. Bấm Phát để nghe lặp đoạn ${sec.label}.'
+                : 'Chỉ đoạn này dùng pattern $name. Bấm Phát để nghe lặp đoạn ${sec.label}.',
+            style: TextStyle(fontSize: 12.5, color: s.textMuted, height: 1.4),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: _backToSong,
+                icon: const Icon(Icons.queue_music_rounded, size: 18),
+                label: const Text('Về bài hát'),
+              ),
+              if (shared > 1 && beat.patterns.length < Beat.maxPatterns)
+                OutlinedButton.icon(
+                  onPressed: () => _splitPattern(i),
+                  icon: const Icon(Icons.call_split_rounded, size: 18),
+                  label: const Text('Tách riêng cho đoạn này'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Thanh phát cố định: lùi/tới đoạn, phát, lặp đoạn.
+  Widget _transport(int i, {required bool editing}) {
+    final s = context.style;
+    final sec = beat.song[i];
+    final first = _startBar(i);
+    final at = playing && playBar >= 0 ? playBar * _barSec + (step % 16) * _stepSec : first * _barSec;
+    return Material(
+      color: s.cardDecoration().color,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Đoạn trước',
+                onPressed: i > 0 && !editing ? () => _selectSection(i - 1) : null,
+                icon: const Icon(Icons.skip_previous_rounded),
+              ),
+              IconButton.filled(
+                key: const Key('transport-play'),
+                tooltip: playing ? 'Dừng nghe' : 'Nghe từ đoạn này',
+                onPressed: _togglePlay,
+                icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+              ),
+              IconButton(
+                tooltip: 'Đoạn sau',
+                onPressed: i < beat.song.length - 1 && !editing ? () => _selectSection(i + 1) : null,
+                icon: const Icon(Icons.skip_next_rounded),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${i + 1}. ${sec.label} · pattern ${beat.patterns[sec.pattern].name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                    ),
+                    Text(
+                      '${fmtTime(at)} / ${fmtTime(beat.songBars * _barSec)} · ô ${first + 1}–${first + sec.bars}',
+                      style: TextStyle(fontSize: 12, color: s.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const Key('loop-section'),
+                tooltip: 'Lặp riêng đoạn này',
+                isSelected: editing || loopOne,
+                onPressed: editing ? null : () => _setLoop(!loopOne),
+                icon: const Icon(Icons.repeat_rounded),
+                selectedIcon: Icon(Icons.repeat_on_rounded, color: s.primary),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

@@ -29,9 +29,25 @@ bool applySections(Beat beat, List<Section> sections) {
 class SongView extends StatelessWidget {
   final Beat beat;
   final int playingSection;
+  final int selected;
+  final double? playhead; // 0..1 trên cả bài
+  final void Function(int section) onSelect;
+  final void Function(int section) onListen;
+  final void Function(int section) onEdit;
   final VoidCallback onChanged;
   final void Function(String message) onMessage;
-  const SongView({super.key, required this.beat, required this.onChanged, required this.onMessage, this.playingSection = -1});
+  const SongView({
+    super.key,
+    required this.beat,
+    required this.selected,
+    required this.onSelect,
+    required this.onListen,
+    required this.onEdit,
+    required this.onChanged,
+    required this.onMessage,
+    this.playhead,
+    this.playingSection = -1,
+  });
 
   Color _patternColor(StyleTokens s, int i) => [s.secondary, s.primary, s.tertiary, s.levelColor(0)][i % 4];
 
@@ -98,38 +114,60 @@ class SongView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // Dòng thời gian: rộng theo ô nhịp, cao theo số lớp đang bật, màu theo pattern.
+          // Dòng thời gian: rộng theo ô nhịp, cao theo số lớp đang bật, màu theo pattern. Chạm để chọn đoạn.
           SizedBox(
             height: 72,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            child: Stack(
               children: [
-                for (var i = 0; i < beat.song.length; i++)
-                  Expanded(
-                    flex: beat.song[i].bars,
-                    child: Container(
-                      height: 14 + 14.0 * beat.song[i].layers.length,
-                      margin: const EdgeInsets.symmetric(horizontal: 1),
-                      decoration: BoxDecoration(
-                        color: _patternColor(s, beat.song[i].pattern).withValues(alpha: playingSection == i ? 1 : 0.7),
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(s.radius < 10 ? 2 : 6)),
-                        border: playingSection == i ? Border.all(color: s.text, width: 2) : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          if (beat.song[i].hasFx)
-                            Positioned.fill(
-                              child: CustomPaint(painter: AutoPainter(beat.song[i].auto, riser: beat.song[i].riser)),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < beat.song.length; i++)
+                      Expanded(
+                        flex: beat.song[i].bars,
+                        child: GestureDetector(
+                          key: Key('timeline-$i'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onSelect(i),
+                          child: Container(
+                            height: 72,
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              width: double.infinity,
+                              height: 14 + 14.0 * beat.song[i].layers.length,
+                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              decoration: BoxDecoration(
+                                color: _patternColor(s, beat.song[i].pattern).withValues(alpha: selected == i ? 1 : 0.6),
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(s.radius < 10 ? 2 : 6)),
+                                border: selected == i || playingSection == i ? Border.all(color: s.text, width: 2) : null,
+                              ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  if (beat.song[i].hasFx)
+                                    Positioned.fill(
+                                      child: CustomPaint(painter: AutoPainter(beat.song[i].auto, riser: beat.song[i].riser)),
+                                    ),
+                                  Text(
+                                    beat.patterns[beat.song[i].pattern].name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.clip,
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
+                                  ),
+                                ],
+                              ),
                             ),
-                          Text(
-                            beat.patterns[beat.song[i].pattern].name,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
                           ),
-                        ],
+                        ),
+                      ),
+                  ],
+                ),
+                if (playhead != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Align(
+                        alignment: Alignment(playhead!.clamp(0.0, 1.0) * 2 - 1, 0),
+                        child: Container(key: const Key('playhead'), width: 2.5, color: s.text),
                       ),
                     ),
                   ),
@@ -138,24 +176,39 @@ class SongView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Cao = nhiều lớp nhạc cụ hơn · màu = pattern · nét trắng = automation',
-            style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11),
+            'Chạm một đoạn để chọn/nhảy tới · giữ ⠿ để kéo đổi thứ tự · cao = nhiều lớp · màu = pattern',
+            style: tt.bodySmall?.copyWith(color: s.textMuted, fontSize: 11.5),
           ),
           const SizedBox(height: 10),
-          for (var i = 0; i < beat.song.length; i++)
-            () {
-              final start = bar;
-              bar += beat.song[i].bars;
-              return _SectionCard(
-                key: ObjectKey(beat.song[i]),
-                beat: beat,
-                index: i,
-                startBar: start,
-                playing: playingSection == i,
-                color: _patternColor(s, beat.song[i].pattern),
-                onChanged: onChanged,
-              );
-            }(),
+          ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            onReorderItem: (from, to) {
+              beat.song.insert(to, beat.song.removeAt(from));
+              onChanged();
+            },
+            children: [
+              for (var i = 0; i < beat.song.length; i++)
+                () {
+                  final start = bar;
+                  bar += beat.song[i].bars;
+                  return _SectionCard(
+                    key: ObjectKey(beat.song[i]),
+                    beat: beat,
+                    index: i,
+                    startBar: start,
+                    selected: selected == i,
+                    playing: playingSection == i,
+                    color: _patternColor(s, beat.song[i].pattern),
+                    onSelect: () => onSelect(i),
+                    onListen: () => onListen(i),
+                    onEdit: () => onEdit(i),
+                    onChanged: onChanged,
+                  );
+                }(),
+            ],
+          ),
         ],
         const SizedBox(height: 10),
         Text('Thêm đoạn', style: tt.labelLarge),
@@ -243,16 +296,24 @@ class _SectionCard extends StatelessWidget {
   final Beat beat;
   final int index;
   final int startBar;
+  final bool selected;
   final bool playing;
   final Color color;
+  final VoidCallback onSelect;
+  final VoidCallback onListen;
+  final VoidCallback onEdit;
   final VoidCallback onChanged;
   const _SectionCard({
     super.key,
     required this.beat,
     required this.index,
     required this.startBar,
+    required this.selected,
     required this.playing,
     required this.color,
+    required this.onSelect,
+    required this.onListen,
+    required this.onEdit,
     required this.onChanged,
   });
 
@@ -266,210 +327,259 @@ class _SectionCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(s.radius),
-        side: BorderSide(color: playing ? s.primary : s.cardBorder, width: playing ? 2 : 1),
+        side: BorderSide(color: selected || playing ? s.primary : s.cardBorder, width: selected || playing ? 2 : 1),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 6,
-                  height: 36,
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Tooltip(
-                        message: sectionTips[sec.label] ?? '',
-                        child: Text(sec.label, style: const TextStyle(fontWeight: FontWeight.w800)),
-                      ),
-                      Text('Ô nhịp $startBar · ${fmtTime((startBar - 1) * barSec)}', style: TextStyle(fontSize: 12, color: s.textMuted)),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Bớt ô nhịp',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: sec.bars > 1
-                      ? () {
-                          sec.bars = sec.bars > 4 ? sec.bars - 4 : sec.bars ~/ 2;
-                          onChanged();
-                        }
-                      : null,
-                  icon: const Icon(Icons.remove_circle_outline),
-                ),
-                SizedBox(
-                  width: 24,
-                  child: Text(
-                    '${sec.bars}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Thêm ô nhịp',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: sec.bars < 64
-                      ? () {
-                          sec.bars = sec.bars < 4 ? sec.bars * 2 : sec.bars + 4;
-                          onChanged();
-                        }
-                      : null,
-                  icon: const Icon(Icons.add_circle_outline),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: 'Tùy chọn đoạn',
-                  icon: const Icon(Icons.more_vert_rounded),
-                  onSelected: (v) {
-                    switch (v) {
-                      case 'up':
-                        beat.song.insert(index - 1, beat.song.removeAt(index));
-                      case 'down':
-                        beat.song.insert(index + 1, beat.song.removeAt(index));
-                      case 'dup':
-                        beat.song.insert(index + 1, sec.copy());
-                      case 'del':
-                        beat.song.removeAt(index);
-                      default:
-                        sec.label = v.substring(6);
-                    }
-                    onChanged();
-                  },
-                  itemBuilder: (_) => [
-                    if (index > 0) const PopupMenuItem(value: 'up', child: Text('Đưa lên')),
-                    if (index < beat.song.length - 1) const PopupMenuItem(value: 'down', child: Text('Đưa xuống')),
-                    const PopupMenuItem(value: 'dup', child: Text('Nhân bản')),
-                    const PopupMenuItem(value: 'del', child: Text('Xóa đoạn')),
-                    const PopupMenuDivider(),
-                    for (final (name, _) in sectionPalette)
-                      if (name != sec.label) PopupMenuItem(value: 'label:$name', child: Text('Đổi tên → $name')),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (var p = 0; p < beat.patterns.length; p++)
-                  ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(beat.patterns[p].name),
-                    selected: sec.pattern == p,
-                    onSelected: (_) {
-                      sec.pattern = p;
-                      onChanged();
-                    },
-                  ),
-                const SizedBox(width: 4),
-                for (final l in Layer.values)
-                  FilterChip(
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
-                    avatar: Icon(layerIcons[l], size: 15, color: sec.layers.contains(l) ? Colors.white : s.textMuted),
-                    label: Text(
-                      l.label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: sec.layers.contains(l) ? FontWeight.w700 : FontWeight.w400,
-                        color: sec.layers.contains(l) ? Colors.white : s.textMuted,
-                        decoration: sec.layers.contains(l) ? null : TextDecoration.lineThrough,
-                      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(s.radius),
+        onTap: selected ? null : onSelect,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      child: Icon(Icons.drag_indicator_rounded, key: Key('drag-$index'), color: s.textMuted),
                     ),
-                    selectedColor: s.secondary,
-                    side: BorderSide(color: sec.layers.contains(l) ? s.secondary : s.cardBorder),
-                    tooltip: sec.layers.contains(l) ? 'Tắt ${l.label}' : 'Bật ${l.label}',
-                    selected: sec.layers.contains(l),
-                    onSelected: (v) {
-                      v ? sec.layers.add(l) : sec.layers.remove(l);
-                      onChanged();
-                    },
                   ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                PopupMenuButton<SectionAuto>(
-                  tooltip: 'Automation của đoạn',
-                  initialValue: sec.auto,
-                  onSelected: (v) {
-                    sec.auto = v;
-                    onChanged();
-                  },
-                  itemBuilder: (_) => [
-                    for (final a in SectionAuto.values)
-                      PopupMenuItem(
-                        value: a,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(autoIcons[a], color: a == sec.auto ? s.primary : null),
-                          title: Text(a.label),
-                          subtitle: Text(a.tip, style: const TextStyle(fontSize: 11)),
-                        ),
-                      ),
-                  ],
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: sec.auto == SectionAuto.none ? null : s.tertiary.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 20),
-                      border: Border.all(color: sec.auto == SectionAuto.none ? s.cardBorder : s.tertiary),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  Container(
+                    width: 6,
+                    height: 36,
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(autoIcons[sec.auto], size: 16, color: sec.auto == SectionAuto.none ? s.textMuted : s.text),
-                        const SizedBox(width: 6),
-                        Text(
-                          sec.auto == SectionAuto.none ? 'Automation' : sec.auto.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: sec.auto == SectionAuto.none ? FontWeight.w400 : FontWeight.w700,
-                            color: sec.auto == SectionAuto.none ? s.textMuted : s.text,
-                          ),
+                        Tooltip(
+                          message: sectionTips[sec.label] ?? '',
+                          child: Text(sec.label, style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
-                        Icon(Icons.arrow_drop_down_rounded, size: 18, color: s.textMuted),
+                        Text('Ô nhịp $startBar · ${fmtTime((startBar - 1) * barSec)}', style: TextStyle(fontSize: 12, color: s.textMuted)),
                       ],
                     ),
                   ),
-                ),
-                FilterChip(
-                  visualDensity: VisualDensity.compact,
-                  showCheckmark: false,
-                  avatar: Icon(Icons.north_east_rounded, size: 15, color: sec.riser ? Colors.white : s.textMuted),
-                  label: Text(
-                    'Riser',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: sec.riser ? FontWeight.w700 : FontWeight.w400,
-                      color: sec.riser ? Colors.white : s.textMuted,
+                  if (selected) ...[
+                    IconButton(
+                      tooltip: 'Bớt ô nhịp',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: sec.bars > 1
+                          ? () {
+                              sec.bars = sec.bars > 4 ? sec.bars - 4 : sec.bars ~/ 2;
+                              onChanged();
+                            }
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
                     ),
+                    SizedBox(
+                      width: 24,
+                      child: Text(
+                        '${sec.bars}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Thêm ô nhịp',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: sec.bars < 64
+                          ? () {
+                              sec.bars = sec.bars < 4 ? sec.bars * 2 : sec.bars + 4;
+                              onChanged();
+                            }
+                          : null,
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ] else ...[
+                    Text(
+                      '${sec.bars} ô',
+                      style: TextStyle(fontSize: 12, color: s.textMuted, fontWeight: FontWeight.w700),
+                    ),
+                    IconButton(
+                      tooltip: 'Nghe lặp đoạn ${index + 1}',
+                      onPressed: onListen,
+                      icon: Icon(Icons.play_circle_outline_rounded, color: s.primary),
+                    ),
+                  ],
+                  PopupMenuButton<String>(
+                    tooltip: 'Tùy chọn đoạn',
+                    icon: const Icon(Icons.more_vert_rounded),
+                    onSelected: (v) {
+                      switch (v) {
+                        case 'up':
+                          beat.song.insert(index - 1, beat.song.removeAt(index));
+                        case 'down':
+                          beat.song.insert(index + 1, beat.song.removeAt(index));
+                        case 'dup':
+                          beat.song.insert(index + 1, sec.copy());
+                        case 'del':
+                          beat.song.removeAt(index);
+                        default:
+                          sec.label = v.substring(6);
+                      }
+                      onChanged();
+                    },
+                    itemBuilder: (_) => [
+                      if (index > 0) const PopupMenuItem(value: 'up', child: Text('Đưa lên')),
+                      if (index < beat.song.length - 1) const PopupMenuItem(value: 'down', child: Text('Đưa xuống')),
+                      const PopupMenuItem(value: 'dup', child: Text('Nhân bản')),
+                      const PopupMenuItem(value: 'del', child: Text('Xóa đoạn')),
+                      const PopupMenuDivider(),
+                      for (final (name, _) in sectionPalette)
+                        if (name != sec.label) PopupMenuItem(value: 'label:$name', child: Text('Đổi tên → $name')),
+                    ],
                   ),
-                  selectedColor: s.tertiary,
-                  side: BorderSide(color: sec.riser ? s.tertiary : s.cardBorder),
-                  tooltip: 'Tiếng “vút” noise quét lên ở 4 ô nhịp cuối đoạn — báo hiệu sắp tới cao trào',
-                  selected: sec.riser,
-                  onSelected: (v) {
-                    sec.riser = v;
-                    onChanged();
-                  },
+                ],
+              ),
+              if (selected)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (var p = 0; p < beat.patterns.length; p++)
+                            ChoiceChip(
+                              visualDensity: VisualDensity.compact,
+                              label: Text(beat.patterns[p].name),
+                              selected: sec.pattern == p,
+                              onSelected: (_) {
+                                sec.pattern = p;
+                                onChanged();
+                              },
+                            ),
+                          const SizedBox(width: 4),
+                          for (final l in Layer.values)
+                            FilterChip(
+                              visualDensity: VisualDensity.compact,
+                              showCheckmark: false,
+                              avatar: Icon(layerIcons[l], size: 15, color: sec.layers.contains(l) ? Colors.white : s.textMuted),
+                              label: Text(
+                                l.label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: sec.layers.contains(l) ? FontWeight.w700 : FontWeight.w400,
+                                  color: sec.layers.contains(l) ? Colors.white : s.textMuted,
+                                  decoration: sec.layers.contains(l) ? null : TextDecoration.lineThrough,
+                                ),
+                              ),
+                              selectedColor: s.secondary,
+                              side: BorderSide(color: sec.layers.contains(l) ? s.secondary : s.cardBorder),
+                              tooltip: sec.layers.contains(l) ? 'Tắt ${l.label}' : 'Bật ${l.label}',
+                              selected: sec.layers.contains(l),
+                              onSelected: (v) {
+                                v ? sec.layers.add(l) : sec.layers.remove(l);
+                                onChanged();
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          PopupMenuButton<SectionAuto>(
+                            tooltip: 'Automation của đoạn',
+                            initialValue: sec.auto,
+                            onSelected: (v) {
+                              sec.auto = v;
+                              onChanged();
+                            },
+                            itemBuilder: (_) => [
+                              for (final a in SectionAuto.values)
+                                PopupMenuItem(
+                                  value: a,
+                                  child: ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(autoIcons[a], color: a == sec.auto ? s.primary : null),
+                                    title: Text(a.label),
+                                    subtitle: Text(a.tip, style: const TextStyle(fontSize: 11)),
+                                  ),
+                                ),
+                            ],
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: sec.auto == SectionAuto.none ? null : s.tertiary.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(s.radius < 10 ? 4 : 20),
+                                border: Border.all(color: sec.auto == SectionAuto.none ? s.cardBorder : s.tertiary),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(autoIcons[sec.auto], size: 16, color: sec.auto == SectionAuto.none ? s.textMuted : s.text),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    sec.auto == SectionAuto.none ? 'Automation' : sec.auto.label,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: sec.auto == SectionAuto.none ? FontWeight.w400 : FontWeight.w700,
+                                      color: sec.auto == SectionAuto.none ? s.textMuted : s.text,
+                                    ),
+                                  ),
+                                  Icon(Icons.arrow_drop_down_rounded, size: 18, color: s.textMuted),
+                                ],
+                              ),
+                            ),
+                          ),
+                          FilterChip(
+                            visualDensity: VisualDensity.compact,
+                            showCheckmark: false,
+                            avatar: Icon(Icons.north_east_rounded, size: 15, color: sec.riser ? Colors.white : s.textMuted),
+                            label: Text(
+                              'Riser',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: sec.riser ? FontWeight.w700 : FontWeight.w400,
+                                color: sec.riser ? Colors.white : s.textMuted,
+                              ),
+                            ),
+                            selectedColor: s.tertiary,
+                            side: BorderSide(color: sec.riser ? s.tertiary : s.cardBorder),
+                            tooltip: 'Tiếng “vút” noise quét lên ở 4 ô nhịp cuối đoạn — báo hiệu sắp tới cao trào',
+                            selected: sec.riser,
+                            onSelected: (v) {
+                              sec.riser = v;
+                              onChanged();
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: onListen,
+                            icon: const Icon(Icons.repeat_rounded, size: 18),
+                            label: const Text('Nghe lặp đoạn này'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: onEdit,
+                            icon: const Icon(Icons.edit_rounded, size: 18),
+                            label: Text('Sửa pattern ${beat.patterns[sec.pattern].name}'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
