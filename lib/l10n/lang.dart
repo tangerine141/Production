@@ -39,10 +39,14 @@ class LangController extends ChangeNotifier {
 bool get isEn => LangController.instance.lang == AppLang.en;
 
 final _slot = RegExp(r'\{(\d+)\}');
+final _counted = RegExp(r'\{(\d+)\} (day|bar|section|question|semitone|pattern|step|point|lesson|genre|second)s\b');
 
 /// Câu giao diện theo ngôn ngữ đang chọn. [vi] là câu tiếng Việt gốc (cũng là khóa tra bản dịch);
 /// `{0}`, `{1}`… được thay bằng [args].
 String tr(String vi, [List<Object?> args = const []]) {
-  final text = isEn ? (enUi[vi] ?? vi) : vi;
-  return args.isEmpty ? text : text.replaceAllMapped(_slot, (m) => '${args[int.parse(m[1]!)]}');
+  var text = isEn ? (enUi[vi] ?? vi) : vi;
+  if (args.isEmpty) return text;
+  // Tiếng Anh: đếm 1 thì dùng số ít (“1 bar”, không phải “1 bars”).
+  if (isEn) text = text.replaceAllMapped(_counted, (m) => '${args[int.parse(m[1]!)]}' == '1' ? '{${m[1]}} ${m[2]}' : m[0]!);
+  return text.replaceAllMapped(_slot, (m) => '${args[int.parse(m[1]!)]}');
 }

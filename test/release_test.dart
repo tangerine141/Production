@@ -433,4 +433,15 @@ void main() {
     expect(await compute(BeatEngine.renderSection, (beat, 0)), isNotEmpty);
     expect(await compute(BeatEngine.exportWavJob, (beat, 1, false)), BeatEngine.exportWav(beat, bars: 1));
   });
+
+  test('tiếng Anh dùng số ít khi đếm 1', () async {
+    SharedPreferences.setMockInitialValues({});
+    await LangController.instance.set(AppLang.en);
+    expect(tr('{0} ngày liên tiếp', [1]), '1 day in a row');
+    expect(tr('{0} ngày liên tiếp', [2]), '2 days in a row');
+    expect(tr('{0} ô nhịp', [1]), '1 bar');
+    expect(tr('Cả bài: {0} đoạn, {1} ô nhịp ≈ {2}.', [1, 8, '0:16']), 'Whole song: 1 section, 8 bars ≈ 0:16.');
+    await LangController.instance.set(AppLang.vi);
+    expect(tr('{0} ngày liên tiếp', [1]), '1 ngày liên tiếp');
+  });
 }
